@@ -1,0 +1,1694 @@
+[
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\E-CPU-main\\README.md",
+    "source_name": "E-CPU-main/README.md",
+    "heading": "E-CPU",
+    "start_line": 3,
+    "end_line": 4,
+    "text": "E-CPU: This README now links mathematical claims to exact source and tests through the [implementation-first documentation procedure](docs/IMPLEMENTATION_FIRST_DOCUMENTATION.md). That procedure keeps evidence and next experiments explicit while allowing readers to diagnose current capability from its formulas and APIs.",
+    "chunk_sha256": "43b6c515a1a74654"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\E-CPU-main\\README.md",
+    "source_name": "E-CPU-main/README.md",
+    "heading": "Foundational proposition: the internet is the computer",
+    "start_line": 7,
+    "end_line": 7,
+    "text": "Foundational proposition: the internet is the computer: **E-CPU is not intended merely to distribute computation across conventional machines. It aims to discover, describe, form, and navigate computation within the information architecture that already constitutes the internet.** Communication paths, signal propagation, ports, queues, observers, and interfaces can provide lawful information relations; a processor is one possible realizer, not a privileged computational unit. A path may carry unchanged digital bytes while transforming a physical signal under another Ground. The computational role is defined by an **admitted, observable relation**, not by whether the component looks like a CPU.",
+    "chunk_sha256": "4586b72776167544"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\E-CPU-main\\README.md",
+    "source_name": "E-CPU-main/README.md",
+    "heading": "Foundational proposition: the internet is the computer",
+    "start_line": 9,
+    "end_line": 9,
+    "text": "Foundational proposition: the internet is the computer: **Host = observer; path = architecture.** A host can be any identified locus with a declared information operation. Several such loci and their connecting media may jointly realize a Ground without any one locus containing the whole E-CPU. This does **not** imply that passive links run arbitrary programs, that signal distortion is automatically useful computation, or that public network infrastructure can be used without permission. Mathematical laws, measured physical effects, receiver authority, and recovery evidence must each be established independently.",
+    "chunk_sha256": "0b7394901a179133"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\E-CPU-main\\README.md",
+    "source_name": "E-CPU-main/README.md",
+    "heading": "Foundational proposition: the internet is the computer",
+    "start_line": 11,
+    "end_line": 11,
+    "text": "Foundational proposition: the internet is the computer: **Capacity precedes recognition.** An information path may already support a realizable transition, observation, or retention relation before it has ever encountered an E-CPU description. E-CPU does not need to install itself everywhere to make that capacity mathematically addressable: it can discover a relation, construct its Ground, and navigate what its verified structure permits. Admission and authority determine which effects can be accepted; they do not create the underlying relationship. See [Latent Path Capacity](docs/LATENT_PATH_CAPACITY.md) for the formal distinction, communication-state model and executable experiment.",
+    "chunk_sha256": "e04c776593ba450f"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\E-CPU-main\\README.md",
+    "source_name": "E-CPU-main/README.md",
+    "heading": "Foundational proposition: the internet is the computer",
+    "start_line": 13,
+    "end_line": 16,
+    "text": "Foundational proposition: the internet is the computer: See [The Internet Is the Computer](docs/THE_INTERNET_IS_THE_COMPUTER.md) for the full proposition, its relation to E-CPU's existing observer/path systems, and a falsifiable experimental programme. **CONTINUOUS-001: recoverable, navigable computational sessions.** A [revision-independent rejoin address](docs/CONTINUOUS_SESSION_OBSERVER_REJOIN.md) now binds the existing M3 session identity, artifact, state schema, and fixed quorum membership without tying the session to a process, network connection, backend fingerprint or mutable checkpoint tip. `mailcpu.continuous_session` navigates explicit observer-host offers over directed, typed, lease-bounded communication paths; receiver-local admission gates every selected host/channel. Attachment revali",
+    "chunk_sha256": "ebe194bf6cd956f5"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\E-CPU-main\\README.md",
+    "source_name": "E-CPU-main/README.md",
+    "heading": "Foundational proposition: the internet is the computer",
+    "start_line": 20,
+    "end_line": 20,
+    "text": "Foundational proposition: the internet is the computer: [INTERNET-001](docs/INTERNET_NATIVE_GROUND_001.md) now exercises a pre-existing Internet service as an observer-host rather than installing an E-CPU worker there. An authorized Git service publishes a content-addressed object and conditionally advances a versioned ref; a separate observer checks the resulting state over HTTPS against externally retained exact identities. The experiment establishes a real **Internet service-state** relation, not arithmetic by routers or optical fiber, and does not treat logical-time navigation as instantaneous physical propagation.",
+    "chunk_sha256": "9eb0b8a2c57a567e"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\E-CPU-main\\README.md",
+    "source_name": "E-CPU-main/README.md",
+    "heading": "Foundational proposition: the internet is the computer",
+    "start_line": 22,
+    "end_line": 22,
+    "text": "Foundational proposition: the internet is the computer: [INTERNET-002](docs/INTERNET_NATIVE_GROUND_002.md) now exercises **native state-space navigation in an already-existing Internet Git service**: two controlled branches and a two-parent merge produce a small causal graph whose ancestry, divergence and unique merge-base operations are evaluated by GitHub itself. Nine live queries matched a separately written oracle, with all twelve commit objects and three reference heads checked; its read-only verifier and HTTP conditional-response probe explicitly separate real service computation, native protocol state and still-unverified physical-path transformations.",
+    "chunk_sha256": "a647a36ecb1c8076"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\E-CPU-main\\README.md",
+    "source_name": "E-CPU-main/README.md",
+    "heading": "Foundational proposition: the internet is the computer",
+    "start_line": 24,
+    "end_line": 24,
+    "text": "Foundational proposition: the internet is the computer: [INTERNET-003](docs/INTERNET_NATIVE_GROUND_003.md) tests a **real active intermediary as a retained computational Ground**, using separate Nginx origin and caching proxy processes over localhost TCP. A configured, pre-existing HTTP implementation provides gzip, conditional and byte-range responses, and keeps answering version-pinned observations after the origin is terminated (80/80 local checks). Changed-source observations refuse even when the proxy still serves an old representation. This is controlled protocol and intermediary computation, **not a WAN path measurement or passive-fiber logic**; a separate public-HTTPS conditional probe remains subject to hosted verification.",
+    "chunk_sha256": "e7cae0d391709c56"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\E-CPU-main\\README.md",
+    "source_name": "E-CPU-main/README.md",
+    "heading": "Foundational proposition: the internet is the computer",
+    "start_line": 26,
+    "end_line": 26,
+    "text": "Foundational proposition: the internet is the computer: [INTERNET-005](docs/INTERNET_005_FREE_FABRIC_CONTINUITY.md) introduces a **free, GitHub-bootstrapped Internet computational checkpoint experiment**: native Git graph and HTTP conditional operators supply independently checked remote observations; a separate branch retains bounded content-verified workspace revisions using GitHub blob-SHA compare-and-swap. Pull-request tests are read-only; a manual or best-effort scheduled Actions runner may publish one verified successor and end, with the next runner rejoining from saved state. **This is not an always-on E-CPU process, M3 quorum recovery, or physical WAN path computation**; live consecutive-run evidence is required before claiming hosted continuity.",
+    "chunk_sha256": "2cdeff4e751d93ad"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\E-CPU-main\\README.md",
+    "source_name": "E-CPU-main/README.md",
+    "heading": "Foundational proposition: the internet is the computer",
+    "start_line": 28,
+    "end_line": 28,
+    "text": "Foundational proposition: the internet is the computer: [INTERNET-006](docs/INTERNET_006_NATIVE_ONLINE_DAG.md) advances this to a **native E-CPU computation DAG reconstructed across independent GitHub Actions runner lifetimes**. Each live quantum commits one ready Git/HTTP-derived operation into the original `NavigableComputationDAG` snapshot, publishes a Git-blob-SHA-fenced checkpoint, and ends. An exact committed genesis forbids accidental workspace reset; the final node forms a native `ObserverPathStage` witness from verified service evidence. The four-operation online proof and hosted recovery remain pending CI; this is single-administrator Git state, not M3 quorum or an always-on physical CPU.",
+    "chunk_sha256": "8b8ac206554f4fa6"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\E-CPU-main\\README.md",
+    "source_name": "E-CPU-main/README.md",
+    "heading": "Foundational proposition: the internet is the computer",
+    "start_line": 30,
+    "end_line": 30,
+    "text": "Foundational proposition: the internet is the computer: [INTERNET-007](docs/INTERNET_007_ONLINE_INTENTIONS.md) moves from fixed GitHub demonstrations to **receiver-admitted, zero-dollar online research intentions**. Public manifests describe a bounded native E-CPU `NavigableComputationDAG` over pinned Git/HTTP service relations and exact Ground composition. An explicit genesis and Git blob-SHA-fenced durable checkpoint let fresh hosted runners advance one ready semantic operation without redoing accepted results. Two example intentions connect E-CPU/VGI and IFS/VL-I. The operator language is receiver-controlled rather than arbitrary code supplied by a repository; private state, independent M3 quorum, and authenticated physical Internet peers remain separate next-stage developments. Hosted live conti",
+    "chunk_sha256": "279fbe31969d7b4f"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\E-CPU-main\\README.md",
+    "source_name": "E-CPU-main/README.md",
+    "heading": "Foundational proposition: the internet is the computer",
+    "start_line": 32,
+    "end_line": 32,
+    "text": "Foundational proposition: the internet is the computer: [INTERNET-007-PROOF](docs/INTERNET_007_INDEPENDENT_PROOF.md) adds an **independent Git-history continuity auditor**: read the actual historical Git blobs, reconstruct Git SHA-1 content identities, verify every native DAG checkpoint and predecessor, require distinct GitHub Actions run identities, and corroborate runs through GitHub's read-only Actions API. Full acceptance requires genesis and five successful separate executions; queued workflows and revision-zero storage are **not proof of hosted continuity**.",
+    "chunk_sha256": "aa3bd3d248e63909"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\E-CPU-main\\README.md",
+    "source_name": "E-CPU-main/README.md",
+    "heading": "Foundational proposition: the internet is the computer",
+    "start_line": 34,
+    "end_line": 34,
+    "text": "Foundational proposition: the internet is the computer: [INTERNET-007-CONTINUE](docs/INTERNET_007_INDEPENDENT_PROOF.md#bounded-online-continuation-and-automatic-independent-audit) allows a **verified nonterminal GitHub online quantum** to request one separate successor through a sanctioned `workflow_dispatch` event. The source-controlled policy binds the exact manifest, operation, repository, revision and successful checkpoint publication, terminates at the last operation, and permits scheduled/manual recovery after a dispatch failure. An independent read-only `workflow_run` proof follows successful hosted completion. The original GitHub queue still needs to run before this can establish multi-run continuity.",
+    "chunk_sha256": "68e72dd3d9c65ffe"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\E-CPU-main\\README.md",
+    "source_name": "E-CPU-main/README.md",
+    "heading": "Foundational proposition: the internet is the computer",
+    "start_line": 36,
+    "end_line": 36,
+    "text": "Foundational proposition: the internet is the computer: [PATH-GROUND-001](docs/PATH_GROUND_001_COMMUNICATION_OBSERVATION.md) is the first evidence-scoped test: a live local TCP path is observed as both byte-stream transport and bounded endpoint timing, while a separately labeled numerical transfer kernel exercises calibration and held-out refusal. This **does not** claim computation inside physical optical fiber; it supplies the observation contract for such a future experiment.",
+    "chunk_sha256": "9e77e62af1afb135"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\E-CPU-main\\README.md",
+    "source_name": "E-CPU-main/README.md",
+    "heading": "Foundational proposition: the internet is the computer",
+    "start_line": 38,
+    "end_line": 39,
+    "text": "Foundational proposition: the internet is the computer: [TENSOR-PATH-001](docs/TENSOR_COMPUTATION_PATHS.md) extends E-GPU with bounded SIMT integer matrix tiles **and a distinct path-native tensor FIR operator**. A receiver-bound characterized path supplies each convolution response directly; SIMT is not invoked on that route. The synthetic reference proves the interface and verification logic, while physical in-medium tensor computation still requires independent instrument evidence. [PATH-GROUND-002](docs/PATH_GROUND_002_KERNEL_NATIVE_PROJECTION.md) tests a **real Internet-protocol information operation** on an owned local IPv4/UDP kernel stack: connected-socket source selection and queued-datagram retention. It compares a bypass with kernel filtering, recovers an affine Ground **from selected rec",
+    "chunk_sha256": "ebb0240e548c7c75"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\E-CPU-main\\README.md",
+    "source_name": "E-CPU-main/README.md",
+    "heading": "Foundational proposition: the internet is the computer",
+    "start_line": 41,
+    "end_line": 41,
+    "text": "Foundational proposition: the internet is the computer: [PATH-GROUND-003](docs/PATH_GROUND_003_CONDITIONAL_HTTP.md) extends the Internet-computer experiment to a **real public HTTPS observer-host operation**: GitHub's representation-specific ETag comparison (`200 \u2192 304 \u2192 200` under an exact commit-pinned file and changed request predicates). E-CPU independently binds the selected response to the same Git content through raw HTTPS, Git blob SHA-1, and its existing immutable computational-object store. The state predicate is an Internet service operation, **not** an assertion of arithmetic inside passive fiber; full live conditional CI is pending.",
+    "chunk_sha256": "3c1d7c53e7c1c3d5"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\E-CPU-main\\README.md",
+    "source_name": "E-CPU-main/README.md",
+    "heading": "Foundational proposition: the internet is the computer",
+    "start_line": 43,
+    "end_line": 43,
+    "text": "Foundational proposition: the internet is the computer: [PATH-GROUND-004](docs/PATH_GROUND_004_IPV4_FORWARDING.md) tests a **native in-network transition** rather than a remote worker: Linux IPv4 kernel forwarding decrements packet TTL inside intermediate routing namespaces **without a MailCPU forwarding operator** (separate local E-CPU observer scripts measure real packet headers). Real `AF_PACKET` ingress/egress headers and receiver-side `IP_RECVTTL` observations are checked against **direct, L2-bridge, one-router and two-router** paths, making L2 transit without TTL transformation a necessary negative control; the existing `Law` navigator and native `ChannelObservation` distinguish mathematical Ground, route evidence, and a topology-dependent intention. Privileged multi-hop CI remains the proof o",
+    "chunk_sha256": "83828012e7511c4c"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\E-CPU-main\\README.md",
+    "source_name": "E-CPU-main/README.md",
+    "heading": "Foundational proposition: the internet is the computer",
+    "start_line": 46,
+    "end_line": 46,
+    "text": "Foundational proposition: the internet is the computer: [PATH-GROUND-005](docs/PATH_GROUND_005_AUTHENTICATED_ROUTER_WITNESS.md) adds a **cryptographically authenticated observer-host evidence path** atop native router before/after measurements: four distinct P-256 test leaf credentials and real MailCPU mutual-TLS sessions sign exact source/route/Ground/policy-bound raw capture commitments under receiver-issued challenges. The receiver independently revalidates the packets, provenance permission, and E-CPU `ObserverPathStage` receipts before admitting any observation. A signature identifies the test credential that made a claim; it is **not** proof of honest hardware measurement or independently administered Internet hosts. The credentialed multi-process Linux CI experiment is pending.",
+    "chunk_sha256": "4d86e214fbef2c87"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\E-CPU-main\\README.md",
+    "source_name": "E-CPU-main/README.md",
+    "heading": "Foundational proposition: the internet is the computer",
+    "start_line": 48,
+    "end_line": 48,
+    "text": "Foundational proposition: the internet is the computer: [PATH-GROUND-006](docs/PATH_GROUND_006_CAPTURE_TIME_ATTESTATION.md) moves from signing saved captures to **signing each raw Ethernet observation as it arrives at the actual observer's AF_PACKET receive boundary**. Receiver-preissued Ground/policy/challenge plans and sensor-held P-256 test keys create a chained, per-packet signed record. The receiver and an E-CPU-free auditor independently compare the 48 expected signatures against actual direct/L2/one/two-router traces and admit only fully verified native path witnesses. Its isolated Linux runner remains **one administrative and physical test environment**, not yet a demonstration of independently operated Internet sensors; privileged CI is the proof obligation.",
+    "chunk_sha256": "05330bbbd747b0f4"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\E-CPU-main\\README.md",
+    "source_name": "E-CPU-main/README.md",
+    "heading": "Foremost capability: form computational environments from available substrates",
+    "start_line": 53,
+    "end_line": 53,
+    "text": "Foremost capability: form computational environments from available substrates: **E-CPU must be able to actively form the computational environment it needs, not only discover one that already exists.** At first bootstrap, no CPU, Python process, operating system, virtual machine, network protocol, or specific host topology is a privileged native substrate. A *host* is an identifiable observer: a locus with an admitted information relation. It may begin as a port, interpreter, queue, sensor, storage medium, process, service, or composition of such resources. The substrate provides mechanisms; E-CPU gives admitted mechanisms a computational organization.",
+    "chunk_sha256": "f31ca8f756b09922"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\E-CPU-main\\README.md",
+    "source_name": "E-CPU-main/README.md",
+    "heading": "Foremost capability: form computational environments from available substrates",
+    "start_line": 55,
+    "end_line": 59,
+    "text": "Foremost capability: form computational environments from available substrates: The intended bootstrap is **observe \u2192 qualify \u2192 construct \u2192 admit \u2192 navigate \u2192 verify \u2192 retain/recover**: 1. **Observe and qualify** what the receiving environment can actually distinguish, transform, transport, retain, or interpret, including the bounds and provenance of those observations. 2. **Construct or impose a realization** when the environment supports it: install a bounded interpreter seed, configure an active port or queue, compose multiple observer-host fragments, or construct a higher-level operator from verified primitive transitions. Do not require a preinstalled E-CPU-specific handler. 3. **Admit locally, then navigate** the desired Ground and intention under receiver-owned authority. Route and capability",
+    "chunk_sha256": "0fe5ba64bf3a13cf"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\E-CPU-main\\README.md",
+    "source_name": "E-CPU-main/README.md",
+    "heading": "Foremost capability: form computational environments from available substrates",
+    "start_line": 60,
+    "end_line": 62,
+    "text": "Foremost capability: form computational environments from available substrates: 4. **Verify observations and preserve continuity** independently of placement. The Ground and intention identify the computation; implementations, physical work, costs, receipts, and recoverable state remain separately accountable as substrates change. **Ground-native** refers to a valid operation or observation within an admitted Computational Ground. **Implementation-native** refers only to the mechanism presently used to realize it. E-CPU should make the first independent of the second: its Python package, MailCPU instruction machine, TLS fabric, and Hypervisor implementations are *realizers*, not requirements for every future E-CPU bootstrap.",
+    "chunk_sha256": "a25343bcff021cd1"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\E-CPU-main\\README.md",
+    "source_name": "E-CPU-main/README.md",
+    "heading": "Foremost capability: form computational environments from available substrates",
+    "start_line": 64,
+    "end_line": 64,
+    "text": "Foremost capability: form computational environments from available substrates: This is a **foremost development objective**, not a claim that every receptive medium can execute code. A passive carrier may contribute transport; a writable medium may retain a formed seed; an active observer with sufficient permitted transitions may become an execution locus. Whether a resource can be formed into a given role must be demonstrated by actual transitions, bounded observation, and current authority. General active formation across arbitrary physical substrates remains in development.",
+    "chunk_sha256": "d1ee7a93ab64ccbb"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\E-CPU-main\\README.md",
+    "source_name": "E-CPU-main/README.md",
+    "heading": "Foremost capability: form computational environments from available substrates",
+    "start_line": 66,
+    "end_line": 68,
+    "text": "Foremost capability: form computational environments from available substrates: See [Communication Host Model](docs/COMMUNICATION_HOST_MODEL.md), [Computational State-Space Architecture](docs/COMPUTATIONAL_STATE_SPACE_ARCHITECTURE.md), and [Substrate-adaptive bootstrap](docs/SUBSTRATE_ADAPTIVE_BOOTSTRAP.md). [Observer-host path cohesion](docs/OBSERVER_HOST_PATH_COHESION.md) now connects existing channel observations and native observer receipts into an independently checked path witness. Passive carriers cannot silently claim to transform information; observer-host transitions require exact representation and Ground continuity plus receiver-owned admission. This is path-level evidence, not a new authority or a claim of physical-host independence. The SAB-008 and SAB-009 experiments extend this direc",
+    "chunk_sha256": "6214b4dbfa4bede5"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\E-CPU-main\\README.md",
+    "source_name": "E-CPU-main/README.md",
+    "heading": "The intention",
+    "start_line": 73,
+    "end_line": 75,
+    "text": "The intention: A finite description can denote a very large or infinite family of states and operations. A recurrence can describe a sequence without storing each term. A transition grammar can describe many possible paths without enumerating them. A mathematical domain can be represented through its laws and supported observations. E-CPU aims to hold and navigate this described computational capacity.",
+    "chunk_sha256": "77fed8883059e60f"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\E-CPU-main\\README.md",
+    "source_name": "E-CPU-main/README.md",
+    "heading": "The intention",
+    "start_line": 77,
+    "end_line": 77,
+    "text": "The intention: An input gives a Ground context. Its language, structure, values, assumptions, and intention constrain which part of the described space is relevant. An observer then specifies what information is sought. E-CPU selects how to obtain it: direct evaluation, inverse navigation, indexing, transformation, or traversal of an explicitly described path.",
+    "chunk_sha256": "06e1c0c07899f651"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\E-CPU-main\\README.md",
+    "source_name": "E-CPU-main/README.md",
+    "heading": "The intention",
+    "start_line": 79,
+    "end_line": 81,
+    "text": "The intention: The intent is not to materialize every possible state. It is to describe the laws and representations that make states addressable, then resolve the state or information required by a request. This goal is relative to the computational languages and Grounds admitted by E-CPU. Expanding that descriptive and operational capacity is active development.",
+    "chunk_sha256": "e0e753c182523fec"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\E-CPU-main\\README.md",
+    "source_name": "E-CPU-main/README.md",
+    "heading": "The intention",
+    "start_line": 83,
+    "end_line": 83,
+    "text": "The intention: **127-Fabric (FAB-006/007/008):** [Kernel-native address arithmetic and observation-formed truth Grounds](docs/FAB_008_OBSERVATION_FORMED_LOOPBACK.md) execute finite operations through Linux socket filters, express results as selected paths with empty UDP payloads, and form a seven-instruction full-adder selector from 72 native NAND observations. The new Ground was locally checked across all 65,536 byte additions; native SAB policy and receipt integration is covered by dedicated Linux CI. The current realization coordinates dependent gates in userspace.",
+    "chunk_sha256": "a7d7dc416e75493c"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\E-CPU-main\\README.md",
+    "source_name": "E-CPU-main/README.md",
+    "heading": "The computational model",
+    "start_line": 87,
+    "end_line": 100,
+    "text": "The computational model: A Computational Ground can be described as: \\[ G=(\\mathcal L,\\Sigma_G,\\Delta_G,\\mathcal I_G,\\mathcal O_G,\\mathcal C_G,\\mathcal E_G,\\nu_G) \\] - \\(\\mathcal L\\): description and representation language. - \\(\\Sigma_G\\): state-space denoted by valid descriptions. - \\(\\Delta_G\\): admitted transformations and transitions. - \\(\\mathcal I_G\\): invariants and admissibility rules. - \\(\\mathcal O_G\\): observers, output projections, and predicates. - \\(\\mathcal C_G\\): navigation, realization, communication, and verification costs. - \\(\\mathcal E_G\\): evidence supporting the Ground and its operations. - \\(\\nu_G\\): Ground version and schema identity.",
+    "chunk_sha256": "224c2dff9b09083d"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\E-CPU-main\\README.md",
+    "source_name": "E-CPU-main/README.md",
+    "heading": "The computational model",
+    "start_line": 102,
+    "end_line": 110,
+    "text": "The computational model: An interpreted input constrains that space: \\[ \\Sigma_{G|x,c} = \\{s\\in\\Sigma_G\\mid D_x(s)\\land\\mathcal I_G(s)\\}. \\] A request identifies the relevant system Ground, computational Ground, description, intention, state reference, logical coordinate, and requested observation. Its semantic identity remains independent of the physical host selected to realize it.",
+    "chunk_sha256": "a151b63e67167ecf"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\E-CPU-main\\README.md",
+    "source_name": "E-CPU-main/README.md",
+    "heading": "The computational model",
+    "start_line": 112,
+    "end_line": 113,
+    "text": "The computational model: For the complete model, the reading order and mathematical connections, see [Computational State-Space Architecture](docs/COMPUTATIONAL_STATE_SPACE_ARCHITECTURE.md) and [System Mathematical Map](docs/SYSTEM_MATHEMATICAL_MAP.md).",
+    "chunk_sha256": "0a06c83a8e7fb945"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\E-CPU-main\\README.md",
+    "source_name": "E-CPU-main/README.md",
+    "heading": "Observation, execution, and time",
+    "start_line": 116,
+    "end_line": 124,
+    "text": "Observation, execution, and time: Observation can be computation. A passive read retrieves a value that is already materialized. An active observation can evaluate a law at a coordinate, resolve a symbolic reference, project a representation, test a predicate, or find the coordinate whose state satisfies a requested condition. For an admitted Ground: \\[ y=\\operatorname{Observe}(G,D,\\mathcal O,t). \\]",
+    "chunk_sha256": "031d248f092e449e"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\E-CPU-main\\README.md",
+    "source_name": "E-CPU-main/README.md",
+    "heading": "Observation, execution, and time",
+    "start_line": 126,
+    "end_line": 128,
+    "text": "Observation, execution, and time: The answer may be obtained without generating every earlier state. When a direct law or inverse exists, the system can navigate to the requested information and verify it. When no direct method applies, it can traverse an explicitly described path using the declared resource policy. Logical time, scheduler ticks, physical duration, and causal order are kept as distinct coordinates. Navigation is about reaching a state or observation in the described computation, not assuming that all forms of time are interchangeable.",
+    "chunk_sha256": "82ee0276ee44fbf3"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\E-CPU-main\\README.md",
+    "source_name": "E-CPU-main/README.md",
+    "heading": "Observation, execution, and time",
+    "start_line": 130,
+    "end_line": 130,
+    "text": "Observation, execution, and time: A sensor stream or communication path can be treated as an observed orbit of a particular transform system. E-CPU now has an initial implementation that carries quorum-approved samples and temporal provenance into a candidate Ground, then selects, navigates, and verifies the requested observation through receiver-side authority. Its latency is represented as a vector of comparable clock relations, not forced into one duration. See [Observed Orbit Pipeline](docs/OBSERVED_ORBIT_PIPELINE.md).",
+    "chunk_sha256": "3c192cf732ce1049"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\E-CPU-main\\README.md",
+    "source_name": "E-CPU-main/README.md",
+    "heading": "Observation, execution, and time",
+    "start_line": 132,
+    "end_line": 133,
+    "text": "Observation, execution, and time: \"In transit\" refers to the logical path through which descriptions, state references, observations, transformations, and evidence move. Communication carries the information; observer-hosts on the path interpret it or perform admitted transitions.",
+    "chunk_sha256": "f8821df283f62ee3"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\E-CPU-main\\README.md",
+    "source_name": "E-CPU-main/README.md",
+    "heading": "The computational path",
+    "start_line": 136,
+    "end_line": 160,
+    "text": "The computational path: ```text External input or observation | v Ground and context interpretation | v Constrained computational state-space | v Requested observation / intention | v Navigation strategy selection direct | inverse | index | transform | traverse | v E-CPU realization path | v Verification and accepted observation | v Output translation to the connected system ```",
+    "chunk_sha256": "235279b87aaecfdc"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\E-CPU-main\\README.md",
+    "source_name": "E-CPU-main/README.md",
+    "heading": "The computational path",
+    "start_line": 162,
+    "end_line": 163,
+    "text": "The computational path: A single path may use several logical hosts. One can translate an input, another resolve a generative state, another evaluate a transition, and another verify or render the result. The host that performs a transition is not required to own the computation's full semantic identity or history.",
+    "chunk_sha256": "d67aaa2c6105c677"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\E-CPU-main\\README.md",
+    "source_name": "E-CPU-main/README.md",
+    "heading": "What E-CPU is being built from",
+    "start_line": 166,
+    "end_line": 174,
+    "text": "What E-CPU is being built from: The current architecture already contains several important components of this model. | Architectural role | Existing E-CPU systems | |---|---| | Generative state descriptions | Structural Memory, law certification, Virtual Grounds, Composed Virtual Grounds | | Semantic identity and context | Computational addresses, Ground fingerprints, typed workloads, content-addressed objects | | Observation | Observer contracts, observer receipts, contextual orbit projections | | Typed observation intake | Resolver, timing, delay, temporal and phase observation records; quorum-gated event admission | | Intent and Ground-family hints | Structural intent embeddings and advisory generator-family suggestions, checked by deterministic law recovery |",
+    "chunk_sha256": "8bbccfc692bfde72"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\E-CPU-main\\README.md",
+    "source_name": "E-CPU-main/README.md",
+    "heading": "What E-CPU is being built from",
+    "start_line": 175,
+    "end_line": 180,
+    "text": "What E-CPU is being built from: | Ground comparison and composition | Composed Virtual Ground projections and predictive description selection against independent observations | | State-space navigation | Direct orbit evaluation, inverse navigation, process path indexes, formal reachability | | Description and operation translation | Semantic translation contracts, MailCPU program dataflow compilation, VGI task compilation | | Description selection | Predictive description selection over independently observed composed states | | Path selection | Evidence-path resolver, computational fabric route resolver, placement profiles | | Realization | Virtual Layer, Transit workers, E-GPU methods, VGI interpreter, MailCPU runtime |",
+    "chunk_sha256": "34ecf85c5c17a1d2"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\E-CPU-main\\README.md",
+    "source_name": "E-CPU-main/README.md",
+    "heading": "What E-CPU is being built from",
+    "start_line": 181,
+    "end_line": 184,
+    "text": "What E-CPU is being built from: | Continuity | Persistent computational sessions, Structural Memory revisions, recovery lineage, transferable execution claims | | Verification | Paired observation checks, independent operation oracles, receipts, replay and quorum evidence | These components have distinct semantics and state owners. Their value comes from composing them through explicit identities and contracts, not from forcing every domain into one instruction set.",
+    "chunk_sha256": "a519abc99bea36df"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\E-CPU-main\\README.md",
+    "source_name": "E-CPU-main/README.md",
+    "heading": "Verified hosted systems: many VL-64 runtimes and living VL-I",
+    "start_line": 188,
+    "end_line": 196,
+    "text": "Verified hosted systems: many VL-64 runtimes and living VL-I: [SOI-003\u2013006](docs/VL64_HOSTED_VM_FLEET.md) admits the actual 65,460-byte VL-64 source core as a content-addressed M2 computational artifact and hosts its real operations through E-CPU's original Hypervisor. A Linux capacity benchmark ran **64 independent HeadlessOS/VM instances with 64 distinct Python interpreter hosts**, while a synchronized experiment required all **64 hosts to be simultaneously alive and runtime-ready** before executing 384 genuine VL-64 operations. An independently measured mean Python RSS of about 46 MB per worker is distinguished from its 8 KiB native VM guest working set. E-CPU M3 preserves bounded mutable real VL-64 PageSpace",
+    "chunk_sha256": "b8e33a4a90de9cf7"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\E-CPU-main\\README.md",
+    "source_name": "E-CPU-main/README.md",
+    "heading": "Verified hosted systems: many VL-64 runtimes and living VL-I",
+    "start_line": 197,
+    "end_line": 207,
+    "text": "Verified hosted systems: many VL-64 runtimes and living VL-I: application memory through fresh worker-process replacement. [SOI-007/008](docs/VLI_TEMPORAL_OS_HOSTING.md) moves from component hosting to **continuous intelligence state**. It admits all 65 source modules of the original VL-I runtime, runs the original TIME-001 Ground and TIME-002 LiveTemporalObserver in disposable, separately executing Python hosts, and keeps their accepted causal history, changing interpretations and intention-directed rational navigation in quorum-verified HeadlessOS state. Eight new hosts successfully advanced one evolving Ground across two interpretation epochs. The original TIME-005 Ed25519 publisher protocol now also admits signed source observations under an M3-pinned public key; every",
+    "chunk_sha256": "ebe6d542b3ab5ec7"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\E-CPU-main\\README.md",
+    "source_name": "E-CPU-main/README.md",
+    "heading": "Verified hosted systems: many VL-64 runtimes and living VL-I",
+    "start_line": 208,
+    "end_line": 218,
+    "text": "Verified hosted systems: many VL-64 runtimes and living VL-I: signed historical source packet is reverified after rehosting, while the publisher private key never enters the worker. [SOI-009](docs/VLI_NEURAL_MODEL_RUNTIME_CONTINUITY.md) hosts the **actual original VL-I COORD-002 neural model runtime** with its full VLD-generated ReLU weights, independent whole-domain verification, forward evaluation, VLD response DAG and causal conversation checkpoints. The model description, generated-weight identity, rendered response views, and original conversation history are reconstructed from the M3-committed HeadlessOS on new interpreter processes. Tests also run distinct M3 model sessions concurrently, preserve the original living TIME-001 Ground in the same OS,",
+    "chunk_sha256": "3ef4c946dd23848c"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\E-CPU-main\\README.md",
+    "source_name": "E-CPU-main/README.md",
+    "heading": "Verified hosted systems: many VL-64 runtimes and living VL-I",
+    "start_line": 219,
+    "end_line": 230,
+    "text": "Verified hosted systems: many VL-64 runtimes and living VL-I: and exercise hard worker kills, forged output refusal, stale CAS and exact idempotent replay. This proves full execution and continuation of the *described finite neural model*; original large pretrained model weights, Qwen recurrent/KV state and full decoder continuation are the next independently qualified neural tier. [SOI-010](docs/VLI_QWEN_CAUSAL_M1_PAGES.md) now extends model continuity to **original VL-I Qwen causal state**: six GDN recurrent and convolution layers and two gated GQA attention KV histories are serialized by their original VL-I/VL-64 checkpoint routines into E-CPU's immutable 4-KiB M1 page store. A genuine worker process can publish its eight-layer state, die by hard kill, and have a fresh",
+    "chunk_sha256": "b3bea5bb2ecf7b10"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\E-CPU-main\\README.md",
+    "source_name": "E-CPU-main/README.md",
+    "heading": "Verified hosted systems: many VL-64 runtimes and living VL-I",
+    "start_line": 231,
+    "end_line": 236,
+    "text": "Verified hosted systems: many VL-64 runtimes and living VL-I: Python interpreter reconstruct all layer states and continue the next token position with the same result/causal head as uninterrupted execution. This first test uses the published tiny F32 Qwen architecture fixture; carrying actual original 27B trained tensor ranges and quorum-fenced whole-decoder execution is the next verified model-host tier.",
+    "chunk_sha256": "6ac16aee0d2e45f4"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\E-CPU-main\\README.md",
+    "source_name": "E-CPU-main/README.md",
+    "heading": "Verified hosted systems: many VL-64 runtimes and living VL-I",
+    "start_line": 238,
+    "end_line": 248,
+    "text": "Verified hosted systems: many VL-64 runtimes and living VL-I: [SOI-011](docs/VLI_QWEN_M3_CAUSAL_SESSION.md) connects the same **original VL-I Qwen eight-layer causal state to M3**: all six GDN recurrent/convolution histories and two GQA KV histories are transferred as immutable M1 objects, while the *accepted* numerical model head and layer checkpoints live inside a full quorum-fenced native E-CPU HeadlessOS session. Distinct real Qwen worker processes can resume different token positions; a late old worker cannot overwrite a newer accepted M3 revision even if its mathematical output is correct. Host-specific source range-read records are kept separate from the model's stable numerical/causal state identity. The first verified source is the original tiny F32 Qwen architecture",
+    "chunk_sha256": "e0ace25bf2b4528c"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\E-CPU-main\\README.md",
+    "source_name": "E-CPU-main/README.md",
+    "heading": "Verified hosted systems: many VL-64 runtimes and living VL-I",
+    "start_line": 249,
+    "end_line": 260,
+    "text": "Verified hosted systems: many VL-64 runtimes and living VL-I: fixture, not pretrained 27B inference; see the linked document for the qualified original-weight and full-decoder path. [AIG-001](docs/ADDRESSABLE_INTELLIGENCE_AIG001.md) explores **intention-compiled intelligence from externally hosted model structure**. Using VL-64's actual source-qualified SmolLM2 BF16 trained tensor observations, E-CPU forms an exact integer-certified pairwise Q-projection operator for a requested model behavior; the original four-row projection is an independent numerical reference, not a mandatory execution path. The same qualified behavior observations become a new VLD-generated VL-I neural model, which E-CPU hosts through its existing M2/M3 process-replacement and quorum authority.",
+    "chunk_sha256": "323cfe180d940a9e"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\E-CPU-main\\README.md",
+    "source_name": "E-CPU-main/README.md",
+    "heading": "Verified hosted systems: many VL-64 runtimes and living VL-I",
+    "start_line": 261,
+    "end_line": 271,
+    "text": "Verified hosted systems: many VL-64 runtimes and living VL-I: This distinguishes reconstructing a particular pretrained behavior from forming an original stateful processor from the observed model's computational structure. [HSS-002](docs/HOSTED_EXTERNAL_SURFACES.md) refines the external-model research direction to **source-local data and Virtual Layer interpretation**. A large model is an immutable externally hosted address space, not a byte payload to bring into E-CPU. From only its source-host metadata descriptions, a receiver forms typed structural Grounds, virtual file/layer coordinates, and a three-frame intention/realization control stream; model weight payload reads are **zero**. The same source-relative operation runs through",
+    "chunk_sha256": "c0d3f7564dc3f807"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\E-CPU-main\\README.md",
+    "source_name": "E-CPU-main/README.md",
+    "heading": "Verified hosted systems: many VL-64 runtimes and living VL-I",
+    "start_line": 272,
+    "end_line": 278,
+    "text": "Verified hosted systems: many VL-64 runtimes and living VL-I: the original native Hypervisor-governed VirtualLayerRuntime and is reconstructable by a new observer using source identities alone. The first live observation uses DeepSeek's 48-shard external repository: 510.31 GB declared source data, with structural navigation independent of the model payload size. Full trained numerical behavior calls for a separately qualified source-local interpreter or sufficient mathematical law; model data relocation is not the intended execution mechanism.",
+    "chunk_sha256": "1609ceb64cbafe6d"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\E-CPU-main\\README.md",
+    "source_name": "E-CPU-main/README.md",
+    "heading": "Verified hosted systems: many VL-64 runtimes and living VL-I",
+    "start_line": 280,
+    "end_line": 285,
+    "text": "Verified hosted systems: many VL-64 runtimes and living VL-I: The verified implementations distinguish native MailCPU instruction execution, host-bound Python interpretation, signed source provenance, logical application-state durability and physical source truth. The [VL-I hosting document](docs/VLI_TEMPORAL_OS_HOSTING.md) identifies the next measurable developments for full model-runtime execution and independent-machine continuity.",
+    "chunk_sha256": "5bf11fab440362f5"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\E-CPU-main\\README.md",
+    "source_name": "E-CPU-main/README.md",
+    "heading": "In development",
+    "start_line": 289,
+    "end_line": 295,
+    "text": "In development: E-CPU is not being defined as a conventional VM with a distributed scheduler added around it. MailCPU's instruction machine remains one concrete execution environment and one way to represent and realize selected work. The larger architecture is in development through these connected efforts: - **Ground language:** a shared versioned description for domains, state variables, transformations, observers, invariants, costs, and evidence, while retaining domain-specific mathematics. - **Input and output interpretation:** typed translators for programs, equations, signals, model requests, tensors, and application state. - **Ground construction:** integrate observation-driven induction, counterexample refinement, and explicit known, unknown, and ambiguous transitions.",
+    "chunk_sha256": "f0daf643bb9ec946"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\E-CPU-main\\README.md",
+    "source_name": "E-CPU-main/README.md",
+    "heading": "In development",
+    "start_line": 296,
+    "end_line": 300,
+    "text": "In development: - **Observation and intention:** express requests for target states, outputs, predicates, comparisons, and logical-time coordinates. - **Navigation strategy selection:** select direct evaluation, inversion, indexing, formal analysis, or explicit traversal based on the admitted Ground and requested observation. - **Compositional verification:** verify complete paths across translations, state transitions, observers, and hosts. - **Network-wide semantic resolution:** locate compatible Grounds, state descriptions, observers, translators, and physical realizers across the fabric. - **Active host formation (foremost):** derive suitable execution/observation roles from qualified primitive operations; construct needed E-CPU runtime fragments on authorized receiving surfaces, then independen",
+    "chunk_sha256": "dbd38502b9fe178f"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\E-CPU-main\\README.md",
+    "source_name": "E-CPU-main/README.md",
+    "heading": "In development",
+    "start_line": 301,
+    "end_line": 303,
+    "text": "In development: - **General model computation:** develop actual tensor and model-operation Grounds, including stateful model sessions, then demonstrate useful workloads through E-CPU. The current foundations are substantial, but the complete general description-to-observation path is still in active development. Current implementation and evidence are distinguished in the specifications rather than implied by the architectural goal.",
+    "chunk_sha256": "9f72ec0f3f6ad27a"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\E-CPU-main\\README.md",
+    "source_name": "E-CPU-main/README.md",
+    "heading": "A concrete executable starting point",
+    "start_line": 307,
+    "end_line": 309,
+    "text": "A concrete executable starting point: The repository retains an importable Python package named mailcpu. It currently provides deterministic instruction semantics, HeadlessOS, typed workloads, Structural Memory, contextual navigation, computational sessions, Transit and the authenticated computational fabric. For example, the package can assemble a small instruction description:",
+    "chunk_sha256": "a0f672a4f7e94a88"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\E-CPU-main\\README.md",
+    "source_name": "E-CPU-main/README.md",
+    "heading": "A concrete executable starting point",
+    "start_line": 311,
+    "end_line": 325,
+    "text": "A concrete executable starting point: ```python from mailcpu import assemble program = assemble( \"\"\" SET left, 19 SET right, 23 ADD answer, left, right HALT \"\"\" ) ``` This is one current computational representation inside E-CPU. The architectural goal is to make such descriptions one member of a much wider family of Grounds and navigable state-spaces.",
+    "chunk_sha256": "02c7817d6f4b2bde"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\E-CPU-main\\README.md",
+    "source_name": "E-CPU-main/README.md",
+    "heading": "Run and verify",
+    "start_line": 328,
+    "end_line": 336,
+    "text": "Run and verify: ```sh python -m mailcpu demo python -m pytest python scripts/verify_invariants.py python scripts/verify_repo.py ``` The package and CLI remain under active development. See [docs/README.md](docs/README.md) for specifications, experiments, and executable examples.",
+    "chunk_sha256": "9d253a77192a0649"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\E-CPU-main\\README.md",
+    "source_name": "E-CPU-main/README.md",
+    "heading": "Repository guide",
+    "start_line": 339,
+    "end_line": 343,
+    "text": "Repository guide: - [Computational State-Space Architecture](docs/COMPUTATIONAL_STATE_SPACE_ARCHITECTURE.md) \u2014 intended model, mathematical structure, existing mechanisms, development sequence, and first experiment. - [System Mathematical Map](docs/SYSTEM_MATHEMATICAL_MAP.md) \u2014 mathematics already represented across the codebase. - [State-Space Navigation](docs/STATE_SPACE_NAVIGATION.md) \u2014 symbolic capacity, finite paths, and logical-time navigation. - [Operational Semantics and State-Space](docs/OPERATIONAL_SEMANTICS_AND_STATE_SPACE.md) \u2014 portable operation meaning and contextual realization. - [Semantic Translation](docs/SEMANTIC_TRANSLATION.md) \u2014 preservation of observations between representations.",
+    "chunk_sha256": "26842d9eebafe874"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\E-CPU-main\\README.md",
+    "source_name": "E-CPU-main/README.md",
+    "heading": "Repository guide",
+    "start_line": 344,
+    "end_line": 348,
+    "text": "Repository guide: - [Structural Memory](docs/STRUCTURAL_MEMORY.md) \u2014 admitted generative descriptions and state reads. - [LENS-001: reversible observation-frame Grounds](docs/LENS_GROUND_001.md) \u2014 opt-in framed affine reconstruction, certification, inverse navigation, and revision-pinned receipts. - [Predictive Description Selection](docs/PREDICTIVE_DESCRIPTION_SELECTION.md) \u2014 evaluate competing state descriptions against observed system states. - [Computational Addressing](docs/COMPUTATIONAL_ADDRESSING.md) \u2014 semantic requests separated from physical placement. - [Communication Streams as Computational Substrate](docs/COMMUNICATION_STREAM_COMPUTATION.md) \u2014 observer-hosts and in-transit operations.",
+    "chunk_sha256": "62c0193b7bfe8f8b"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\E-CPU-main\\README.md",
+    "source_name": "E-CPU-main/README.md",
+    "heading": "Repository guide",
+    "start_line": 349,
+    "end_line": 352,
+    "text": "Repository guide: - [Computational Fabric](docs/COMPUTATIONAL_FABRIC.md) \u2014 authenticated paths and remote realization. - [Persistent Computational Sessions](docs/COMPUTATIONAL_SESSIONS_AND_STATE.md) \u2014 state continuity and continuation. - [VGI Virtual Layer](docs/VGI_VIRTUAL_LAYER.md) \u2014 one hosted signal-state Ground and interpreter. - [Neural Graph Bridge](docs/NEURAL_GRAPH_BRIDGE.md) \u2014 project HFR-002 typed neural topology into MailCPU's content-addressed computation DAG without loading tensor payloads.",
+    "chunk_sha256": "6b56dd88349856b8"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\E-CPU-main\\README.md",
+    "source_name": "E-CPU-main/README.md",
+    "heading": "Development principle",
+    "start_line": 356,
+    "end_line": 356,
+    "text": "Development principle: Prefer the smallest verified capability that increases the amount of computation E-CPU can describe, interpret, navigate, or observe. Keep domain meaning separate from physical placement. Measure actual work and communication costs. Preserve ambiguity when evidence is incomplete. Compose new mechanisms from existing Ground, observer, translation, navigation, realization, and recovery contracts.",
+    "chunk_sha256": "07efae3dc04965f9"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\E-CPU-main\\README.md",
+    "source_name": "E-CPU-main/README.md",
+    "heading": "Constructive neural weight realization",
+    "start_line": 360,
+    "end_line": 360,
+    "text": "Constructive neural weight realization: A bounded, no-training construction now lives in [docs/WEIGHT_SPACE_PROGRAMMING.md](docs/WEIGHT_SPACE_PROGRAMMING.md) and [mailcpu/weight_space.py](mailcpu/weight_space.py). It compiles two-input XOR/AND into two distinct 10,000-parameter ReLU architectures (2\u201385\u2013112\u20131 and 2\u201317\u2013254\u201321\u20131), records active versus total parameters, and demonstrates a two-weight XOR-to-AND intervention in both layouts. The tests compare them with the E-CPU reference and queue interpreters and use the existing semantic-translation contract for per-case exact checks. This is a finite constructive proof-of-mechanics, not a general neural compiler or a training replacement.",
+    "chunk_sha256": "c707fcdf5260077c"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\E-CPU-main\\README.md",
+    "source_name": "E-CPU-main/README.md",
+    "heading": "Finite-state transition neural synthesis",
+    "start_line": 364,
+    "end_line": 364,
+    "text": "Finite-state transition neural synthesis: [The finite transition compiler](docs/FINITE_TRANSITION_SPACE.md) converts complete Boolean transition tables and typed Boolean expression DAGs into exact ReLU weights, produces an executable MailCPU reference program from the same finite table, and supports digest-bound local transition interventions. It includes a liveness-compacted DAG compiler that prunes input and intermediate features no longer needed by future expressions. It is exercised on a reset-dominant two-bit counter and compared against VGI and both MailCPU execution backends.",
+    "chunk_sha256": "24cf393614343020"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\E-CPU-main\\README.md",
+    "source_name": "E-CPU-main/README.md",
+    "heading": "Stateful transition runtime",
+    "start_line": 368,
+    "end_line": 368,
+    "text": "Stateful transition runtime: [The stateful transition runtime](docs/STATEFUL_TRANSITION_RUNTIME.md) executes typed Boolean transition programs through their liveness-compiled ReLU realization while maintaining live state, logical ticks, model revisions, and a SHA-256-linked event history. It preserves state across compatible model revisions and verifies snapshots by replaying every recorded step and revision.",
+    "chunk_sha256": "5c0b29b0967cb83a"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\E-CPU-main\\README.md",
+    "source_name": "E-CPU-main/README.md",
+    "heading": "Stateful transition trajectory bridge",
+    "start_line": 372,
+    "end_line": 372,
+    "text": "Stateful transition trajectory bridge: [The trajectory bridge](docs/STATEFUL_TRANSITION_TRAJECTORY.md) exports stateful step/revision events through the existing indexed `TrajectoryWriter`, projects the same events into E-CPU's `EventJournal`, and restores the runtime only after validating the trajectory receipts, manifest digest and original runtime replay chain. It also supports verified logical-time seek across same-tick model revisions.",
+    "chunk_sha256": "d2b791c393cfc981"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\E-CPU-main\\README.md",
+    "source_name": "E-CPU-main/README.md",
+    "heading": "Sparse finite-transition execution",
+    "start_line": 377,
+    "end_line": 377,
+    "text": "Sparse finite-transition execution: [The sparse transition realization](docs/SPARSE_TRANSITION_REALIZATION.md) converts an existing exact table, direct-DAG, or liveness-compacted ReLU transition model into a digest-bound sparse weight representation. It skips zero-weight products while preserving the dense source model and declared architecture as provenance. The E-CPU transition tests exhaustively compare dense and sparse executions across the counter, a one-row revision, and a deterministic generated Boolean program corpus. Stored parameters and structural operation counts are exposed separately; hardware speedup and runtime savings remain to be measured.",
+    "chunk_sha256": "87f2a8d2ec1843bc"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\R-CPU-main\\README.md",
+    "source_name": "R-CPU-main/README.md",
+    "heading": "R-CPU",
+    "start_line": 3,
+    "end_line": 7,
+    "text": "R-CPU: **Real-Substrate Localhost Virtual Machine** \u2014 a physical-signal substrate whose observations can be interpreted by the Virtual Layer and admitted by E-CPU authority. R-CPU explores a different computational boundary from a conventional instruction processor: > A physical medium supplies observations; a separate semantic and authority path decides whether those observations may change accepted computational state.",
+    "chunk_sha256": "9de7b450b6c5ff06"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\R-CPU-main\\README.md",
+    "source_name": "R-CPU-main/README.md",
+    "heading": "R-CPU",
+    "start_line": 9,
+    "end_line": 9,
+    "text": "R-CPU: The repository contains a Tier 0 complex-baseband simulator with channel drift and noise-derived uncertainty, pilot-based channel estimation and equalization, an evidence-refusal gate, an in-memory lineage coordinator, a thin Signal8 representation bridge, a Tier 1 acoustic QPSK demodulation / optional live loopback receive path, M17 Golay(24,12,8) / RRC physical-link FEC primitives, passive thermal capture / RC baseline utilities, PSA bounded feature/state operators, a Triplet reversible-quaternion software reference, a Tier 4 Virtual Layer / E-CPU authority bridge, and regression tests.",
+    "chunk_sha256": "7e1ab1b264153a86"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\R-CPU-main\\README.md",
+    "source_name": "R-CPU-main/README.md",
+    "heading": "Architecture",
+    "start_line": 13,
+    "end_line": 17,
+    "text": "Architecture: 1. **Physical substrate:** emitters and a measured medium produce complex IQ observations. 2. **Signal interpretation:** pilot-based equalization and the refusal gate check observations against an explicit signal constellation and conservative uncertainty policy. 3. **Signal/state representation:** PSA and Signal8 preserve measured features, phase, provenance and uncertainty. 4. **Experimental Triplet language:** continuous S\u00b3 operations and an exact binary-icosahedral group backend provide reversible, phase-addressed instruction experiments. 5. **Semantic execution:** an admitted observation or derived representation can be presented to a Virtual Layer / E-CPU computation as an input.",
+    "chunk_sha256": "a85d89cbfa635a1d"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\R-CPU-main\\README.md",
+    "source_name": "R-CPU-main/README.md",
+    "heading": "Architecture",
+    "start_line": 18,
+    "end_line": 20,
+    "text": "Architecture: 6. **Receiver authority:** accepted state changes, durable effects, signatures, quorum certificates and recovery belong to the existing receiver-owned authority systems. R-CPU does not duplicate receiver authority, durable consensus, or the Hypervisor. Triplet is an experimental reversible operator language and reference interpreter; it is not yet a physical computer or a complete general-purpose ISA.",
+    "chunk_sha256": "130b3e90f78f84af"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\R-CPU-main\\README.md",
+    "source_name": "R-CPU-main/README.md",
+    "heading": "Implemented signal law",
+    "start_line": 24,
+    "end_line": 33,
+    "text": "Implemented signal law: For symbol tick t, the Tier 0 simulator evolves medium gain and phase state phi_med[t] = phi_med[t-1] + delta_phi + eta_phi[t] g_med[t] = g_med[t-1] * exp(alpha_g + eta_g[t]) and computes d_i[t] = g_med[t] exp(j phi_med[t]) * g_i exp(j phi_i) x[i,t] s[t] = sum_i d_i[t] + sum_i r_i exp(j psi_i) d_i[t-1] + r_med exp(j psi_med) s[t-1] y[t] = s[t] + n[t]",
+    "chunk_sha256": "146c5fb6f55e5758"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\R-CPU-main\\README.md",
+    "source_name": "R-CPU-main/README.md",
+    "heading": "Implemented signal law",
+    "start_line": 35,
+    "end_line": 35,
+    "text": "Implemented signal law: where g and phi are direct-path gain and phase, r and psi describe one-tick multipath echoes (which persist across silent ticks), and n is complex Gaussian noise with per-axis standard deviation sigma. The simulator advances ticks once and contiguously after its initial tick; staged bursts cannot be skipped, and a returned tick cannot be changed or re-observed.",
+    "chunk_sha256": "c2e9e428bbf359d6"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\R-CPU-main\\README.md",
+    "source_name": "R-CPU-main/README.md",
+    "heading": "Implemented signal law",
+    "start_line": 37,
+    "end_line": 37,
+    "text": "Implemented signal law: The observation envelope carries a non-negative IQ uncertainty radius epsilon. For complex AWGN with per-axis standard deviation sigma, the Tier 0 simulator reports a Rayleigh-calibrated uncertainty radius epsilon = k * sigma (default k = 3.0, covering 1 - exp(-k^2 / 2) ~= 98.89% of 2D noise realizations), which collapses to 0.0 only when sigma = 0.0.",
+    "chunk_sha256": "c24f00eb98c7e987"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\R-CPU-main\\README.md",
+    "source_name": "R-CPU-main/README.md",
+    "heading": "Implemented signal law",
+    "start_line": 39,
+    "end_line": 46,
+    "text": "Implemented signal law: The unit-energy QPSK symbols are Q0 = (1 + j) / sqrt(2) Q1 = (-1 + j) / sqrt(2) Q2 = (-1 - j) / sqrt(2) Q3 = (1 - j) / sqrt(2) For configured exact quorum q, ideal constructive targets are q Qk. The gate requires exactly q distinct source labels, rejects the destructive null zone, and authorizes only samples strictly inside one non-overlapping target disk:",
+    "chunk_sha256": "49b671136bb25782"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\R-CPU-main\\README.md",
+    "source_name": "R-CPU-main/README.md",
+    "heading": "Implemented signal law",
+    "start_line": 48,
+    "end_line": 50,
+    "text": "Implemented signal law: |y[t] - q Qk| + epsilon < acceptance_radius Fewer than q distinct source labels yield INSUFFICIENT_QUORUM; more than q, destructive interference, and off-lattice samples yield CONFLICT. Source labels are claims inside the observation envelope, not authenticated identities. A real receiver must bind physical sources to independently trusted identities before treating them as a security quorum.",
+    "chunk_sha256": "ae52484ba09880e2"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\R-CPU-main\\README.md",
+    "source_name": "R-CPU-main/README.md",
+    "heading": "Pilot-based channel estimation and equalization",
+    "start_line": 54,
+    "end_line": 60,
+    "text": "Pilot-based channel estimation and equalization: The `rcpu.channel_est` module estimates an unknown flat-fading complex channel from known pilot targets `x_k` and measured observations `y_k`: h_hat = (sum_k conj(x_k) * y_k) / (sum_k |x_k|^2) r_k = y_k - h_hat * x_k sigma_hat = sqrt(sum_k |r_k|^2 / (2 * (M - 1))) (M >= 2 pilots) By default at least 2 pilots are required so residual variance has at least 2 real degrees of freedom and a 1-pilot exact fit cannot falsely claim zero noise. Equalizing an observation `z_hat = y / h_hat` propagates both pre-equalization noise and channel-estimate uncertainty (plus optional per-tick drift margin) into a conservative post-equalization `uncertainty_radius`:",
+    "chunk_sha256": "5c5e7e64f234086b"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\R-CPU-main\\README.md",
+    "source_name": "R-CPU-main/README.md",
+    "heading": "Pilot-based channel estimation and equalization",
+    "start_line": 62,
+    "end_line": 64,
+    "text": "Pilot-based channel estimation and equalization: eps_eq = (eps_n + eps_h_eff * |z_hat|) / (|h_hat| - eps_h_eff) When effective channel uncertainty reaches `|h_hat|`, the channel is unidentifiable and equalization either raises `ChannelEstimationError` (`strict=True`) or outputs an observation whose uncertainty radius forces downstream refusal (`strict=False`). `PilotChannelTracker` maintains a sliding pilot window for drifting channels.",
+    "chunk_sha256": "bd28d0d184c61be0"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\R-CPU-main\\README.md",
+    "source_name": "R-CPU-main/README.md",
+    "heading": "Signal8 correspondence",
+    "start_line": 68,
+    "end_line": 77,
+    "text": "Signal8 correspondence: R-CPU's four QPSK phase positions are the odd eighth-turn coordinates in the Virtual Layer's Signal8 algebra: | R-CPU symbol | Signal8 coordinate | Phase | |---|---:|---:| | Q0 | 1 | 45 degrees | | Q1 | 3 | 135 degrees | | Q2 | 5 | 225 degrees | | Q3 | 7 | 315 degrees | The rcpu.signal8 module contains only this mapping and an observation adapter. It does not duplicate Signal8 arithmetic or observer reframing. The signal8_components function preserves measured phase without snapping it to a constellation symbol and keeps amplitude / observation provenance separately. When an observation carries a positive IQ uncertainty radius epsilon > 0, the adapter derives a conservative phase-error bound asin(epsilon / |y|) when the uncertainty disk excludes the origin (or pi radians when",
+    "chunk_sha256": "2b1fe103049cd3de"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\R-CPU-main\\README.md",
+    "source_name": "R-CPU-main/README.md",
+    "heading": "Signal8 correspondence",
+    "start_line": 79,
+    "end_line": 82,
+    "text": "Signal8 correspondence: components.to_virtual_layer_value(SignalPhasorValue) The Signal8 backend remains the source of truth for observer reframing, phasor arithmetic and three-valued branch semantics.",
+    "chunk_sha256": "8ba20a8b5e338dce"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\R-CPU-main\\README.md",
+    "source_name": "R-CPU-main/README.md",
+    "heading": "Acoustic QPSK receive path",
+    "start_line": 85,
+    "end_line": 87,
+    "text": "Acoustic QPSK receive path: The `rcpu.acoustic` module implements a pure-stdlib QPSK acoustic transmit/receive pipeline plus an optional live loopback capture path: - **Offline WAV and PCM loopback (`AcousticCaptureSubstrate`, `load_acoustic_wav_substrate`, `demodulate_qpsk_wav`):** supports both plain WAV files generated by `rcpu.tier1_probe.generate_acoustic_qpsk_wav` and pilot-framed packets (`generate_framed_qpsk_wav`, defaulting to the 6-symbol aperiodic low-sidelobe preamble `DEFAULT_PILOT_PREAMBLE = (\"Q0\", \"Q0\", \"Q1\", \"Q3\", \"Q2\", \"Q1\")` to avoid periodic 1-symbol sync slips). Uses a single-pass complex baseband prefix sum for phase-invariant matched-filter frame synchronization (`find_frame_start`, rejecting dead/silent buffers below `min_sync_score`), exact 2x2 OLS quadrature demodulation (`",
+    "chunk_sha256": "fed4ebb1eaa907b2"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\R-CPU-main\\README.md",
+    "source_name": "R-CPU-main/README.md",
+    "heading": "Acoustic QPSK receive path",
+    "start_line": 88,
+    "end_line": 88,
+    "text": "Acoustic QPSK receive path: - **Optional live speaker-to-microphone capture (`list_audio_devices`, `capture_live_acoustic_loopback`, `rcpu.acoustic_experiment`):** lazily imports optional `sounddevice` and `numpy` (core `rcpu` remains zero-dependency), runs concurrent `sounddevice.playrec` transmission and capture with leading stream-warmup silence (`capture_lead_s`, default `0.40` s to absorb OS microphone fade-in transients) and trailing capture padding (`capture_tail_s`, default `0.65` s to absorb Windows MME ~0.41 s round-trip latency without truncating the received frame), records physical input/output device and host-API provenance with `is_live_capture=True`, and saves raw captured WAVs + SHA-256 manifests for auditable offline replay. See [`docs/ACOUSTIC_LOOPBACK_EXPERIMENT.md`](docs/ACOUSTI",
+    "chunk_sha256": "2146e42eef4eabf2"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\R-CPU-main\\README.md",
+    "source_name": "R-CPU-main/README.md",
+    "heading": "Tier 4 Virtual Layer and E-CPU authority bridge",
+    "start_line": 92,
+    "end_line": 98,
+    "text": "Tier 4 Virtual Layer and E-CPU authority bridge: The `rcpu.vl_bridge` module connects R-CPU observations to the sibling Virtual Layer (`vl.authority`, `vl.signal`) and E-CPU (`mailcpu.observation`) authority paths via dependency injection (zero mandatory dependencies): - `VirtualLayerAuthorityBridge.admit_observation` evaluates: 1. `QAMRefusalGate` (signal quorum + open disk + closed uncertainty ball), 2. `rcpu.signal8` + optional `vl.signal.Signal8Backend.observe_symbol` (Voronoi ambiguity check and observer-covariant coordinate verification), 3. `vl.authority.ReceiverHypervisor` (requires `EpistemicStatus.CERTIFIED_GROUND`, admitted ground fingerprint, and cost within receiver ceiling), 4. `vl.authority.EffectLedger.execute_idempotent` (serialized under a bridge lock with pre-WAL CAS and quorum me",
+    "chunk_sha256": "0e2f0fcabb082709"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\R-CPU-main\\README.md",
+    "source_name": "R-CPU-main/README.md",
+    "heading": "Tier 4 Virtual Layer and E-CPU authority bridge",
+    "start_line": 99,
+    "end_line": 100,
+    "text": "Tier 4 Virtual Layer and E-CPU authority bridge: - `to_ecpu_phase_observation` projects an `AUTHORIZED` R-CPU decision (`Q0`\u2013`Q3`) into E-CPU's `mailcpu.observation.PhaseObservation`.",
+    "chunk_sha256": "3c88455bbb363986"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\R-CPU-main\\README.md",
+    "source_name": "R-CPU-main/README.md",
+    "heading": "State transition and limits",
+    "start_line": 103,
+    "end_line": 103,
+    "text": "State transition and limits: RCPUCoordinator provides a process-local example of evidence-gated state mutation. It uses a lock, optional predecessor / generation checks, and an in-memory observation-digest replay cache. A refused observation leaves registers, generation and high-water digest unchanged. The QAM gate admits only when the complete closed uncertainty ball is strictly contained in one acceptance disk; uncertainty intersecting the destructive null zone or a target boundary is refused.",
+    "chunk_sha256": "4bbe0bac7199746d"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\R-CPU-main\\README.md",
+    "source_name": "R-CPU-main/README.md",
+    "heading": "State transition and limits",
+    "start_line": 105,
+    "end_line": 105,
+    "text": "State transition and limits: The in-memory coordinator cache is lost on restart and is not durable replay protection. The coordinator does not authenticate source labels or persist effects. Production integration must use `VirtualLayerAuthorityBridge` backed by the existing Virtual Layer receiver-owned authority, write-ahead effect ledger, compare-and-swap state and quorum / continuity contracts. Signal agreement and authority quorum are different concepts:",
+    "chunk_sha256": "a6853532fb818960"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\R-CPU-main\\README.md",
+    "source_name": "R-CPU-main/README.md",
+    "heading": "State transition and limits",
+    "start_line": 107,
+    "end_line": 109,
+    "text": "State transition and limits: - **Signal quorum:** a configured number of distinct source labels contributed to one measured composite. - **Authority quorum:** trusted, independently admitted authorities certify a state transition under a persistent lineage.",
+    "chunk_sha256": "59d7d7c04279f690"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\R-CPU-main\\README.md",
+    "source_name": "R-CPU-main/README.md",
+    "heading": "PSA-0.1 cross-modal feature and state layer",
+    "start_line": 112,
+    "end_line": 118,
+    "text": "PSA-0.1 cross-modal feature and state layer: The `rcpu.psa` module adds a modality-neutral scalar feature contract alongside (not in place of) the complex-IQ observation path. It provides: - `ChannelDescriptor` for source identity, units, nominal rate, freshness and affine calibration provenance; - `TimedScalarSample` and `FeatureFrame` for monotonic timestamps, explicit missing samples, sample coverage and feature uncertainty bounds; - a reference scalar encoder for level, slope and mean-square energy; - bounded recurrent `StateBlock` updates with elapsed-time decay, sparse coupling and conservative uncertainty propagation; - deterministic floating-point operators and saturating signed Q16.16 reference arithmetic.",
+    "chunk_sha256": "45de45d8da95a20c"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\R-CPU-main\\README.md",
+    "source_name": "R-CPU-main/README.md",
+    "heading": "PSA-0.1 cross-modal feature and state layer",
+    "start_line": 120,
+    "end_line": 120,
+    "text": "PSA-0.1 cross-modal feature and state layer: The first encoder is intentionally small. It does not perform spectral analysis, microphone capture, sensor attestation, or authority decisions. A valid sample must carry an explicit finite uncertainty bound; unknown uncertainty is not silently treated as zero. Partial feature frames require explicit opt-in at the state transition. See [`docs/PSA_RCPU_SPEC.md`](docs/PSA_RCPU_SPEC.md) for the equations, data contract and acceptance criteria.",
+    "chunk_sha256": "21eda61499c73734"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\R-CPU-main\\README.md",
+    "source_name": "R-CPU-main/README.md",
+    "heading": "Triplet-0.1 reversible quaternion language",
+    "start_line": 124,
+    "end_line": 129,
+    "text": "Triplet-0.1 reversible quaternion language: The new `rcpu.triplet` module develops the machine as a software reference: - exact binary icosahedral group (120 unit quaternions) in `Z[phi]`, with a phase-addressed finite interpreter and exact multiplication table; - an exact `TwoIBranchProgram` evaluator whose Boolean-selected, non-commutative group word becomes a deliberately lossy Feistel `F` while preserving exact pair reversal; - continuous unit-quaternion arithmetic with distinct S\u00b3 spinor and SO(3) orientation metrics, canonical IMU innovations, and the two-complex-channel representation; - Feistel reversible rounds that admit arbitrary, including non-injective, deterministic transforms;",
+    "chunk_sha256": "56c717bafdbe2857"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\R-CPU-main\\README.md",
+    "source_name": "R-CPU-main/README.md",
+    "heading": "Triplet-0.1 reversible quaternion language",
+    "start_line": 130,
+    "end_line": 134,
+    "text": "Triplet-0.1 reversible quaternion language: - phase snapshots retained by both continuous and finite interpreters so reverse execution restores registers and the original phase clock; - ground/innovation extraction from an IMU-style geodesic prediction, including an uncertainty- and provenance-preserving adapter from PSA feature frames; - metric-aware instruction drift contracts, full Feistel product-space Jacobian estimates, and two-register directional return residuals; - a versioned `TripletProgram` JSON operator language with canonical serialization, SHA-256 program identity, closed built-in opcodes and no dynamic code evaluation; - guarded hemisphere selection whose uncertainty-derived branch guard defers ambiguous input without committing a partial round;",
+    "chunk_sha256": "631a6e6384b45c0d"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\R-CPU-main\\README.md",
+    "source_name": "R-CPU-main/README.md",
+    "heading": "Triplet-0.1 reversible quaternion language",
+    "start_line": 135,
+    "end_line": 147,
+    "text": "Triplet-0.1 reversible quaternion language: - a runnable synthetic vibration-emulation demonstration via `python -m rcpu.triplet_demo` or the `rcpu-triplet-demo` console command. A minimal program can be serialized, reloaded and replayed: ~~~json { \"version\": \"triplet-0.1\", \"instructions\": [ {\"address\": 0, \"opcode\": \"COLLAPSE\", \"phase_advance_rad\": 0.25}, {\"address\": 1, \"opcode\": \"PHASE_RIGHT\", \"axis\": [0, 0, 1], \"gain_rad\": 0.04} ] } ~~~",
+    "chunk_sha256": "6b45bffbccb8454f"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\R-CPU-main\\README.md",
+    "source_name": "R-CPU-main/README.md",
+    "heading": "Triplet-0.1 reversible quaternion language",
+    "start_line": 149,
+    "end_line": 150,
+    "text": "Triplet-0.1 reversible quaternion language: The software inverse and a physical wavefield return are separate mechanisms. A passing software round-trip does not demonstrate physical time reversal or computation in a vibrating medium. The implementation and physical experiment contract are documented in [`docs/TRIPLET_0_1.md`](docs/TRIPLET_0_1.md).",
+    "chunk_sha256": "3ddf14db69b489f2"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\R-CPU-main\\README.md",
+    "source_name": "R-CPU-main/README.md",
+    "heading": "Tiers and evidence",
+    "start_line": 153,
+    "end_line": 157,
+    "text": "Tiers and evidence: | Tier | Status | Scope | |---|---|---| | 0 | Implemented | Deterministic software IQ simulation with drift, persistent echoes, Rayleigh uncertainty, pilot channel estimation, refusal-gated state demo, PSA scalar reference, M17 Golay/RRC FEC, and Triplet software reference | | 1 | Implemented (offline & single-host live loopback verified) | Passive thermal/CPU capture, replay and RC baseline; QPSK WAV generation, pilot-synchronized acoustic demodulator / equalizer, `sounddevice` live speaker-to-mic loopback driver, and archived Windows 11 empirical WAVs + Tier 4 replay (`docs/ACOUSTIC_LOOPBACK_EXPERIMENT.md`) | | 2 | Proposed | Independently controlled physical emitters and receivers |",
+    "chunk_sha256": "70270e3d8ed452ab"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\R-CPU-main\\README.md",
+    "source_name": "R-CPU-main/README.md",
+    "heading": "Tiers and evidence",
+    "start_line": 158,
+    "end_line": 161,
+    "text": "Tiers and evidence: | 3 | Proposed | Calibrated heterogeneous physical domains | | 4 | Implemented (integration bridge) | `rcpu.vl_bridge` wiring into Virtual Layer `Signal8Backend`, `ReceiverHypervisor`, `EffectLedger`, `CasQuantumRegister`, `Ed25519QuorumCluster`, and E-CPU `PhaseObservation` | No physical RF computation, hardware attestation, distributed network consensus, or performance advantage is claimed by the current implementation. Live acoustic loopback behavior depends on physical speaker/microphone hardware and room acoustics and is verified separately from offline WAV tests.",
+    "chunk_sha256": "8ee8df2b2c3e79dd"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\R-CPU-main\\README.md",
+    "source_name": "R-CPU-main/README.md",
+    "heading": "Install and run",
+    "start_line": 165,
+    "end_line": 172,
+    "text": "Install and run: Python 3.10 or newer; no mandatory runtime dependencies (`sounddevice` and `numpy` are optional for live audio loopback). python -m pip install -e . python -m rcpu.demo python -m rcpu.triplet_demo python -m unittest discover -s tests -v The Tier 0 demo exercises constructive agreement, destructive cancellation and off-lattice refusal. The Triplet demo uses synthetic IMU-style data to derive an innovation, execute a serialized phase-addressed program containing a lossy instruction, and uncompute the register pair and phase clock. It also evaluates an exact Boolean branching word in 2I and uses it as a lossy Feistel transform. It is a software experiment, not a physical vibration-computation claim. The Triplet-specific test module exercises exact group closure, 2I branch-product order",
+    "chunk_sha256": "2c6917cd91f06698"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\R-CPU-main\\README.md",
+    "source_name": "R-CPU-main/README.md",
+    "heading": "Repository layout",
+    "start_line": 176,
+    "end_line": 183,
+    "text": "Repository layout: - rcpu/address_space.py \u2014 domain registry and observation envelope - rcpu/sim_iq.py \u2014 deterministic IQ channel simulator (drift, echoes, Rayleigh uncertainty) - rcpu/channel_est.py \u2014 pilot-based channel estimator, equalizer and sliding tracker - rcpu/qam_gate.py \u2014 exact-count quorum and refusal gate - rcpu/signal8.py \u2014 Virtual Layer Signal8 representation bridge - rcpu/acoustic.py \u2014 QPSK acoustic demodulator, pilot sync, WAV substrate and optional live loopback - rcpu/acoustic_experiment.py \u2014 reproducible live acoustic loopback capture battery and SHA-256-verified offline/Tier-4 replay - rcpu/vl_bridge.py \u2014 Tier 4 Virtual Layer authority & E-CPU observation bridge",
+    "chunk_sha256": "9e460b732a95a2d9"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\R-CPU-main\\README.md",
+    "source_name": "R-CPU-main/README.md",
+    "heading": "Repository layout",
+    "start_line": 184,
+    "end_line": 192,
+    "text": "Repository layout: - rcpu/coordinator.py \u2014 in-memory evidence-gated state transition - rcpu/psa.py \u2014 bounded feature/state contracts and reference operators - rcpu/triplet.py \u2014 exact 2I backend, continuous quaternions and reversible interpreter - rcpu/tier1_probe.py \u2014 host probes and acoustic WAV generator - rcpu/thermal.py \u2014 passive thermal capture, integrity-checked replay and RC baseline - rcpu/m17_fec.py \u2014 libm17 81-tap RRC pulse shaping, Golay(24,12,8) Chase-II soft decoder, and quadratic interleaver - docs/PSA_RCPU_SPEC.md \u2014 PSA equations and data contract - docs/TRIPLET_0_1.md \u2014 Triplet language and experiment contract - docs/ACOUSTIC_LOOPBACK_EXPERIMENT.md \u2014 live speaker-to-microphone empirical results, hardware/DSP findings, and evidence limits",
+    "chunk_sha256": "72655ff002760f20"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\R-CPU-main\\README.md",
+    "source_name": "R-CPU-main/README.md",
+    "heading": "Repository layout",
+    "start_line": 193,
+    "end_line": 196,
+    "text": "Repository layout: - docs/THERMAL_MEMORY_EXPERIMENT.md \u2014 capture protocol and evidence limits - artifacts/empirical_acoustic/ \u2014 archived raw captured WAVs and SHA-256 manifest from live Windows 11 loopback - tests/ \u2014 regression tests",
+    "chunk_sha256": "5937867771be3324"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\R-CPU-main\\README.md",
+    "source_name": "R-CPU-main/README.md",
+    "heading": "Next falsifiable physical experiments",
+    "start_line": 199,
+    "end_line": 199,
+    "text": "Next falsifiable physical experiments: Extend from single-host acoustic loopback (shared DAC/ADC clock domain) to an independent two-host speaker-to-microphone acoustic link with real crystal clock skew (CFO), verify `PilotChannelTracker` continuous phase tracking and refusal behavior under physical room occlusion/movement, and bind independent physical emitters to cryptographically authenticated identities before feeding `VirtualLayerAuthorityBridge`.",
+    "chunk_sha256": "41ebd82be40dfd29"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\R-CPU-main\\README.md",
+    "source_name": "R-CPU-main/README.md",
+    "heading": "Next falsifiable physical experiments",
+    "start_line": 201,
+    "end_line": 201,
+    "text": "Next falsifiable physical experiments: For Triplet, first capture two synchronized complex-valued channels with calibration and phase provenance. Preserve their raw amplitude, estimate a geodesic baseline, compute innovation on held-out windows, and compare controlled perturbations against the interpreter's drift envelopes. Only after that should a separate experiment attempt physical re-emission/refocusing. A simulator trace or successful software replay is not evidence of physical computation in a vibrating medium.",
+    "chunk_sha256": "f3af59cf17077e86"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\R-CPU-main\\README.md",
+    "source_name": "R-CPU-main/README.md",
+    "heading": "Passive thermal capture and replay",
+    "start_line": 205,
+    "end_line": 213,
+    "text": "Passive thermal capture and replay: See [`docs/THERMAL_MEMORY_EXPERIMENT.md`](docs/THERMAL_MEMORY_EXPERIMENT.md) for the experiment protocol, model equations and measurement limits. R-CPU 0.4.0 adds a passive thermal-memory experiment path: - `rcpu.thermal` captures host-reported thermal zones and interval-ending system-wide CPU busy fraction; - JSONL captures have a SHA-256 integrity chain and are atomically written, then verified during replay; - missing sensors and unavailable CPU counters remain explicit; - `encode_thermal_windows` creates PSA frames only when the caller supplies an explicit absolute temperature error bound; - a first-order thermal RC model is fitted on an early chronological segment and scored on a later held-out segment against a persistence baseline.",
+    "chunk_sha256": "5dcb21b79bbb5e41"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\R-CPU-main\\README.md",
+    "source_name": "R-CPU-main/README.md",
+    "heading": "Passive thermal capture and replay",
+    "start_line": 215,
+    "end_line": 221,
+    "text": "Passive thermal capture and replay: Run a passive capture on a Linux host: rcpu-thermal-capture thermal-session.jsonl --samples 180 --interval 1 Replay and evaluate one thermal zone (the uncertainty bound must come from an actual sensor specification or defensible calibration): rcpu-thermal-analyze thermal-session.jsonl --zone thermal_zone0 --uncertainty-c 0.5 --window-size 5",
+    "chunk_sha256": "7f5f5583d0ec4ef0"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\R-CPU-main\\README.md",
+    "source_name": "R-CPU-main/README.md",
+    "heading": "Passive thermal capture and replay",
+    "start_line": 223,
+    "end_line": 223,
+    "text": "Passive thermal capture and replay: This experiment does not generate workloads or change fan, clock, power or firmware controls. CPU busy fraction is aggregate host utilization, not process-specific attribution. A hash chain detects accidental modification or truncation; it does not authenticate the machine or protect against an editor who recomputes the chain. A fitted RC model is exploratory evidence only. The model is not evidence of a general-purpose physical computer.",
+    "chunk_sha256": "3cd58d97405f4e07"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\FileVisor-main\\README.md",
+    "source_name": "FileVisor-main/README.md",
+    "heading": "Headless runtime and resumable work",
+    "start_line": 5,
+    "end_line": 5,
+    "text": "Headless runtime and resumable work: The long-term product is a headless I/O environment between applications/interpreters and remotely hosted information. Compatible interpreters use FileVisor-backed streams and virtual resource handles; they do not need a complete local copy of the source. A full download remains possible as an explicit export, while selected outputs, observations, derived indexes, and session checkpoints can be retained independently.",
+    "chunk_sha256": "9f0e03a7f7c641ad"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\FileVisor-main\\README.md",
+    "source_name": "FileVisor-main/README.md",
+    "heading": "Headless runtime and resumable work",
+    "start_line": 7,
+    "end_line": 7,
+    "text": "Headless runtime and resumable work: A resumable session preserves a verified lineage of intent, source revisions, observations, interpreter state, operation commits, and stream progress. On restart, FileVisor revalidates sources and current permissions, restores compatible interpreter state, and replays committed-but-undelivered results without repeating their effects. The checkpoint does not itself preserve remote bytes: selected evidence must be explicitly retained, or FileVisor must fetch it again. See [Headless Runtime, Durable State, and Recovery](docs/HEADLESS_RUNTIME_AND_RECOVERY.md).",
+    "chunk_sha256": "3e36e9d594db69a4"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\FileVisor-main\\README.md",
+    "source_name": "FileVisor-main/README.md",
+    "heading": "Local compare-and-swap writable address space",
+    "start_line": 12,
+    "end_line": 16,
+    "text": "Local compare-and-swap writable address space: `LocalFileCASAddressSpace` provides a bounded reference writer for controlled local roots. It describes existing files with strong content-addressed revisions, confines locators to the configured root, rejects symlinks and reserved journal paths, and atomically replaces whole-file objects only when the expected revision matches.",
+    "chunk_sha256": "a65ec1438de9e1fb"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\FileVisor-main\\README.md",
+    "source_name": "FileVisor-main/README.md",
+    "heading": "Local compare-and-swap writable address space",
+    "start_line": 18,
+    "end_line": 23,
+    "text": "Local compare-and-swap writable address space: Each write requires a SHA-256 idempotency key. A durable per-operation journal records prepared and committed states, allowing a retry to distinguish a write that never happened from a crash after atomic replacement but before journal commit. Replays with the same key and payload return the original revision; reuse with a different payload is rejected. File and journal replacements are flushed and fsynced.",
+    "chunk_sha256": "c1809e29421f34ef"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\FileVisor-main\\README.md",
+    "source_name": "FileVisor-main/README.md",
+    "heading": "Local compare-and-swap writable address space",
+    "start_line": 25,
+    "end_line": 34,
+    "text": "Local compare-and-swap writable address space: This is the idempotent sink contract used by TEMP's capability-scoped durable write coordinator. TEMP enforces the source-scoped WriteCapability; FileVisor enforces root confinement, CAS, bounded whole-object replacement, and sink-side idempotency. **Limitations:** this adapter writes existing files only, replaces whole objects, and is not a remote HTTP writer. Its lock coordinates cooperating FileVisor writers; the configured root must be controlled so unrelated processes cannot bypass the CAS protocol. It is a reference local adapter, not a substitute for a production authorization service.",
+    "chunk_sha256": "3be49de126adc1d7"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\Structural-Vision-main\\README.md",
+    "source_name": "Structural-Vision-main/README.md",
+    "heading": "Structural Vision",
+    "start_line": 3,
+    "end_line": 7,
+    "text": "Structural Vision: **A research implementation of data vision: observing arbitrary information through a shared, inspectable latent structural model.** > Constructing an internal geometry of what has been observed. Structural Vision is a general-purpose observer for web pages, images, spreadsheets, documents, structured data, and raw byte streams. It identifies structure, preserves relationships and provenance, forms an internal representation, predicts incoming observations, and directs attention toward uncertainty and deviation.",
+    "chunk_sha256": "1577852dc323deca"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\Structural-Vision-main\\README.md",
+    "source_name": "Structural-Vision-main/README.md",
+    "heading": "The central idea",
+    "start_line": 14,
+    "end_line": 20,
+    "text": "The central idea: A webpage, spreadsheet, video, image, and byte stream have different native geometries: - A webpage has hierarchy, text, attributes, layout, and links. - A spreadsheet has cells, rows, columns, formulas, and dependencies. - An image has spatial regions, scale, texture, and local continuity. - A byte stream has offsets, distributions, repetitions, boundaries, and encoding. - A document may combine several of these structures.",
+    "chunk_sha256": "d65b633f34fe602b"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\Structural-Vision-main\\README.md",
+    "source_name": "Structural-Vision-main/README.md",
+    "heading": "The central idea",
+    "start_line": 22,
+    "end_line": 25,
+    "text": "The central idea: The observer preserves modality-specific distinctions while translating evidence into a common internal language. The shared representation captures discovered relationships across source formats. The original source remains authoritative. Every latent structure stays linked to its source evidence.",
+    "chunk_sha256": "18b6d68b09b841c9"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\Structural-Vision-main\\README.md",
+    "source_name": "Structural-Vision-main/README.md",
+    "heading": "Architecture at a glance",
+    "start_line": 28,
+    "end_line": 50,
+    "text": "Architecture at a glance: ```mermaid flowchart TD A[External observations] --> B1[HTML / web adapter] A --> B2[Image adapter] A --> B3[Table adapter] A --> B4[JSON / text adapter] A --> B5[Raw byte adapter] B1 --> C[Observation units + relationships] B2 --> C B3 --> C B4 --> C B5 --> C C --> D[Multi-perspective structural features] D --> E[Shared latent observation field] E --> F[Relational context propagation] F --> G[Predictive observation] G --> H[Residuals / uncertainty / anomalies] H --> I[Active attention policy] I --> J[Inspection targets] J -. request deeper observation .-> A E --> K[Classification and reasoning interfaces] E <--> L[Future structural memory] ```",
+    "chunk_sha256": "2b4923f3638b3c7c"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\Structural-Vision-main\\README.md",
+    "source_name": "Structural-Vision-main/README.md",
+    "heading": "Architecture at a glance",
+    "start_line": 52,
+    "end_line": 55,
+    "text": "Architecture at a glance: ![Structural Vision predictive-observation loop](docs/structural-vision-loop.svg) Observation is a continuing loop. A system may inspect an object coarsely, identify an uncertain region, acquire a higher-resolution observation of that region, and revise its internal model.",
+    "chunk_sha256": "f8ceaca04aa08bca"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\Structural-Vision-main\\README.md",
+    "source_name": "Structural-Vision-main/README.md",
+    "heading": "Ecosystem integration",
+    "start_line": 58,
+    "end_line": 60,
+    "text": "Ecosystem integration: Structural Vision is the flagship for the shared mathematical, observational, memory, and realization work across the VL research repositories. Its architecture composes their strongest utilities through common contracts while preserving source provenance and specialized implementations. The [Ecosystem programme](docs/ecosystem/README.md) contains the [source inventory](docs/ecosystem/source-inventory.md), [unified architecture](docs/ecosystem/architecture.md), [consolidation roadmap](docs/ecosystem/roadmap.md), and the governing [composition decision](docs/ecosystem/decisions/0001-compose-by-contract.md).",
+    "chunk_sha256": "143cef2492a5fb8b"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\Structural-Vision-main\\README.md",
+    "source_name": "Structural-Vision-main/README.md",
+    "heading": "Ecosystem integration",
+    "start_line": 62,
+    "end_line": 64,
+    "text": "Ecosystem integration: For MCP peers, the optional signed-contribution profile is documented in [Authenticated peer contributions](docs/peer-authentication.md); it builds on the [agent interoperability interface](docs/agent-interoperability.md). The peer trust lifecycle now adds authority-signed registry versions, dual-key rotation, terminal revocation, and replay-resistant sequence admission through [PeerTrustStore](docs/peer-authentication.md). Run the [multi-peer end-to-end example](examples/peer_trust_lifecycle.py) to exercise independent contributions, durable admission, key rotation, revocation, crash/restart restoration, and live MCP preflight.",
+    "chunk_sha256": "d175bea2587a0f38"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\Structural-Vision-main\\README.md",
+    "source_name": "Structural-Vision-main/README.md",
+    "heading": "Design principles",
+    "start_line": 68,
+    "end_line": 73,
+    "text": "Design principles: 1. **Observe before interpreting.** Acquisition and structural description should be distinguishable from semantic conclusions. 2. **One internal contract, multiple adapters.** Modality-specific adapters expose different evidence through shared observation objects. 3. **Preserve provenance.** Every unit should remain traceable to a source and, where possible, an offset, path, region, or coordinate. 4. **Preserve relationships.** Hierarchy, adjacency, containment, sequence, and dependencies are first-class data. 5. **Use multiple resolutions.** Local detail and global structure should be available at independently chosen levels of attention. 6. **Separate evidence from inference.** Keep observed features, latent vectors, predictions, residuals, and attention priorities as distinct ",
+    "chunk_sha256": "98e2085c643e49c9"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\Structural-Vision-main\\README.md",
+    "source_name": "Structural-Vision-main/README.md",
+    "heading": "Design principles",
+    "start_line": 74,
+    "end_line": 77,
+    "text": "Design principles: 7. **Make uncertainty actionable.** Use prediction error to prioritize further inspection and gather discriminating evidence. 8. **Keep a deterministic reference.** Evaluate learned models against simple, reproducible controls. 9. **Preserve source linkage.** Every compression stage retains a path back to the original evidence. 10. **Build through falsifiable experiments.** Each architectural claim should lead to an experiment, a metric, and a test.",
+    "chunk_sha256": "57b4883be6366ec9"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\Structural-Vision-main\\README.md",
+    "source_name": "Structural-Vision-main/README.md",
+    "heading": "What exists in v0.0.2",
+    "start_line": 81,
+    "end_line": 89,
+    "text": "What exists in v0.0.2: | Layer | Method | Output | |---|---|---| | Shared observation model | Typed source-neutral contract | Units, numeric features, positions, provenance, relationships | | Raw byte observation | Windowed statistics and histograms | Byte-window units with offsets | | Text observation | Line-level structural and statistical features | Ordered text units | | HTML observation | Element hierarchy, attributes, and text statistics | Linked structural units | | CSV / TSV observation | Table, row, column, and cell extraction | Relational table units | | JSON observation | Recursive object, array, and scalar traversal | Nested data units | | Image observation | Multi-scale grayscale patch statistics | Spatial feature units; requires Pillow |",
+    "chunk_sha256": "b54bfc8a01d6ebe5"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\Structural-Vision-main\\README.md",
+    "source_name": "Structural-Vision-main/README.md",
+    "heading": "What exists in v0.0.2",
+    "start_line": 90,
+    "end_line": 96,
+    "text": "What exists in v0.0.2: | Latent field | Deterministic feature hashing and relational aggregation | Fixed-width vectors with graph context | | Batch prediction | Neighbor and global-context centroids | Predictions, residuals, and context coverage | | Active attention | Residual and context-uncertainty ranking | Ordered inspection targets | | Incremental stream observer | Predict-before-update with fast and slow traces | Per-unit prediction, residual, and route | | Stream latency receipt | Encode, predict, adapt, and total CPU timing | Stage-level nanosecond measurements | | Stream state snapshot | Versioned JSON-safe state | Configuration-checked restoration | | Exact finite future quotient | Partition refinement and replay verification | Minimal future-observation classes |",
+    "chunk_sha256": "932af203da918380"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\Structural-Vision-main\\README.md",
+    "source_name": "Structural-Vision-main/README.md",
+    "heading": "Reference representation and prediction",
+    "start_line": 100,
+    "end_line": 102,
+    "text": "Reference representation and prediction: The latent projector uses deterministic feature hashing: a simple, dependency-light, reproducible reference geometry for evaluating richer representations. The same encoder is shared by the batch and streaming paths. The predictor estimates a unit's latent representation from its relational neighborhood, falling back to the source-wide context when necessary. Its residual supplies a structural-surprise signal for comparison, routing, and targeted inspection.",
+    "chunk_sha256": "5173b0f542918c50"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\Structural-Vision-main\\README.md",
+    "source_name": "Structural-Vision-main/README.md",
+    "heading": "Installation",
+    "start_line": 106,
+    "end_line": 127,
+    "text": "Installation: Python 3.11 or newer is required. ```bash git clone https://github.com/Kier73/Structural-Vision.git cd Structural-Vision python -m pip install -e . ``` For image support: ```bash python -m pip install -e \".[image]\" ``` For development and tests: ```bash python -m pip install -e \".[dev,image]\" pytest ``` The core package has no mandatory third-party runtime dependencies.",
+    "chunk_sha256": "83b9faafbb99c11a"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\Structural-Vision-main\\README.md",
+    "source_name": "Structural-Vision-main/README.md",
+    "heading": "Installation",
+    "start_line": 129,
+    "end_line": 143,
+    "text": "Installation: For authenticated peer-contribution signatures: ```bash python -m pip install -e \".[security]\" ``` Ed25519 support is optional; the observation and exchange core remains dependency-light. Compare the batch and incremental paths with a synthetic workload: ```bash python benchmarks/bench_stream.py --units 512 --repeats 5 ``` This local microbenchmark supports same-host comparisons. Run it on the same host and interpreter when comparing revisions.",
+    "chunk_sha256": "0d9f6378f56e7274"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\Structural-Vision-main\\README.md",
+    "source_name": "Structural-Vision-main/README.md",
+    "heading": "Shared Ground and evidence contracts",
+    "start_line": 147,
+    "end_line": 149,
+    "text": "Shared Ground and evidence contracts: The companion research is being integrated through a canonical contract layer: immutable source and representation identities, versioned Grounds, declared interpretation lenses, observer intentions, multidimensional resource budgets, realizer identities, and evidence-bearing observation receipts. See [Canonical contracts](docs/contracts.md) and the [ecosystem programme](docs/ecosystem/README.md).",
+    "chunk_sha256": "e5126ddc90c35bdc"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\Structural-Vision-main\\README.md",
+    "source_name": "Structural-Vision-main/README.md",
+    "heading": "DataGround and observer-relative reasoning",
+    "start_line": 153,
+    "end_line": 155,
+    "text": "DataGround and observer-relative reasoning: Structural Vision now admits bounded byte windows as source-linked DataGround objects. Declared lenses provide exact byte, integer, UTF-8, rational-JSON, and IPv4 views while retaining the original source identity. Candidate interpretations are enumerated as separate representations. A finite deterministic Ground can be described in JSON and reduced for a requested observer projection. The exact quotient includes shortest distinguishing witnesses, a replay-verified result, a typed ObserverIntention, and a content-addressed ObservationReceipt.",
+    "chunk_sha256": "c0738afc5e8cd5d3"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\Structural-Vision-main\\README.md",
+    "source_name": "Structural-Vision-main/README.md",
+    "heading": "DataGround and observer-relative reasoning",
+    "start_line": 157,
+    "end_line": 159,
+    "text": "DataGround and observer-relative reasoning: The formal kernel combines the representation and observer results from VL-Math with future-equivalence, action-sufficiency, fiber-factorization, and Ground-transformation theorems from VL-Buildout. Build it with `cd formal && lake build`; see [formal kernel](formal/README.md). See [DataGround and exact finite observers](docs/data-ground.md) and run:",
+    "chunk_sha256": "3086b4d911d9f9de"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\Structural-Vision-main\\README.md",
+    "source_name": "Structural-Vision-main/README.md",
+    "heading": "Shared polynomial transition acquisition",
+    "start_line": 167,
+    "end_line": 171,
+    "text": "Shared polynomial transition acquisition: When polynomial trace identification is underdetermined, Structural Vision can select a least-cost set of shared action/state transitions whose successor vectors jointly complete the coefficient-nullspace rank for every action. The exhaustive optimum is scoped to the declared candidate set and is bound to the trace source and identification receipt.",
+    "chunk_sha256": "866a39555e386b34"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\Structural-Vision-main\\README.md",
+    "source_name": "Structural-Vision-main/README.md",
+    "heading": "Shared polynomial transition acquisition",
+    "start_line": 173,
+    "end_line": 186,
+    "text": "Shared polynomial transition acquisition: See [Shared polynomial transition acquisition](docs/polynomial-shared-acquisition.md) and run: ```bash python examples/polynomial_shared_acquisition.py ``` The reusable [polynomial insight engine](docs/polynomial-insight-engine.md) extends this search to every state in a bounded finite carrier. It uses an exact weighted linear-matroid greedy algorithm (rather than subset enumeration), explains each selected query through the polynomial ambiguity modes it separates, and reports any modes still unresolved for a restricted candidate set. Its optimality scope is the complete enumerated carrier or the explicit caller-supplied candidates; it does not itself execute acquisitions.",
+    "chunk_sha256": "4c7927fde9a22ef2"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\Structural-Vision-main\\README.md",
+    "source_name": "Structural-Vision-main/README.md",
+    "heading": "Shared polynomial transition acquisition",
+    "start_line": 187,
+    "end_line": 199,
+    "text": "Shared polynomial transition acquisition: Run the full-carrier example with: ```bash python examples/polynomial_insight_engine.py ``` The insight report can be bound to its trace SourceRef and parent identification receipt with `PolynomialTraceIdentificationResult.discover_acquisition_insights`. `PolynomialHypothesisExpansionEngine` then advances the declared total-degree bound by one, computes the new nullspace quotient directions, and proposes states that distinguish them. See [weighted greedy, source-bound insights, and hypothesis expansion](docs/polynomial-hypothesis-expansion.md). No acquisition is executed by either engine.",
+    "chunk_sha256": "a264d8105cfb53b9"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\Structural-Vision-main\\README.md",
+    "source_name": "Structural-Vision-main/README.md",
+    "heading": "Shared polynomial transition acquisition",
+    "start_line": 201,
+    "end_line": 207,
+    "text": "Shared polynomial transition acquisition: PolynomialHypothesisFrontierEngine iterates the adjacent-degree comparison through the maximum reduced-polynomial degree (or a declared step budget). It retains each nested source-bound expansion and acquisition-insight receipt, aggregates resource use, and reports whether the entire reduced hypothesis frontier was traversed. A completed frontier can still be epistemically indeterminate when the final degree class contains nonzero nullspace directions; no proposed query is silently treated as an acquired measurement.",
+    "chunk_sha256": "f9d5cf6ad71bb5fe"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\Structural-Vision-main\\README.md",
+    "source_name": "Structural-Vision-main/README.md",
+    "heading": "Source-grounded polynomial trace identification",
+    "start_line": 211,
+    "end_line": 216,
+    "text": "Source-grounded polynomial trace identification: Observed transition traces can now be bound to a finite-field polynomial hypothesis Ground. The exact identifier returns either a unique law within the declared total-degree class or the full affine family of compatible laws with distinguishing inputs. Only unique fits can be materialized as candidate PolynomialGrounds; their provenance retains the parent trace SourceRef and identification receipt.",
+    "chunk_sha256": "6d4087027e7bdd9b"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\Structural-Vision-main\\README.md",
+    "source_name": "Structural-Vision-main/README.md",
+    "heading": "Source-grounded polynomial trace identification",
+    "start_line": 218,
+    "end_line": 224,
+    "text": "Source-grounded polynomial trace identification: See [Source-grounded polynomial trace identification](docs/polynomial-trace-identification.md) and run: ```bash python examples/polynomial_trace_identification.py ```",
+    "chunk_sha256": "8f37672ab24d055d"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\Structural-Vision-main\\README.md",
+    "source_name": "Structural-Vision-main/README.md",
+    "heading": "Durable structural memory",
+    "start_line": 227,
+    "end_line": 227,
+    "text": "Durable structural memory: Ground specifications, observation receipts, and deterministic results can be stored as immutable content-addressed revisions. Source bytes are held in verified 4 KiB CAS pages with range reads; an append-only hash-chained journal controls revision history and checkpoints are checked against their journal prefix. Cache admission binds the exact source, representation, Ground, intention, realizer, operation contract, and evidence scope.",
+    "chunk_sha256": "866209f1f9e1f020"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\Structural-Vision-main\\README.md",
+    "source_name": "Structural-Vision-main/README.md",
+    "heading": "Pluggable realizers",
+    "start_line": 233,
+    "end_line": 233,
+    "text": "Pluggable realizers: The realizer protocol separates a requested observation from the backend that performs it. The registry checks declared capability and cost feasibility, selects from a componentwise Pareto frontier, executes, verifies source/Ground/intention/realizer identity, enforces measured budgets, and independently replays the result.",
+    "chunk_sha256": "be792d026819c48c"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\Structural-Vision-main\\README.md",
+    "source_name": "Structural-Vision-main/README.md",
+    "heading": "Pluggable realizers",
+    "start_line": 235,
+    "end_line": 242,
+    "text": "Pluggable realizers: The Python finite-observer backend is the reference realizer. The protocol includes backend checkpoint validation and recovery for stateful implementations. See [Realizers and execution verification](docs/realization.md) and run: ```bash python examples/realization.py ```",
+    "chunk_sha256": "595db63f47159bda"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\Structural-Vision-main\\README.md",
+    "source_name": "Structural-Vision-main/README.md",
+    "heading": "Neural architecture Grounds",
+    "start_line": 245,
+    "end_line": 247,
+    "text": "Neural architecture Grounds: Typed neural graphs bind inputs and activation values to explicit operator dependencies and parameter values to exact tensor descriptors inside ModelGround v2. The model Ground digest covers the actual descriptor list. Each operator carries a declared semantics identity or an explicit unresolved status. Tensor windows use the `OBSERVED_RANGE` evidence scope unless a separate acquisition proof authenticates them against the full model file.",
+    "chunk_sha256": "1d9ddb4bc42ac091"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\Structural-Vision-main\\README.md",
+    "source_name": "Structural-Vision-main/README.md",
+    "heading": "Neural architecture Grounds",
+    "start_line": 249,
+    "end_line": 250,
+    "text": "Neural architecture Grounds: See [Model Grounds and Safetensors observation](docs/model-grounds.md) and [Neural graph contracts](docs/neural-graphs.md).",
+    "chunk_sha256": "350d9ed34300a09d"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\Structural-Vision-main\\README.md",
+    "source_name": "Structural-Vision-main/README.md",
+    "heading": "Tensor streams and numerical realization",
+    "start_line": 253,
+    "end_line": 253,
+    "text": "Tensor streams and numerical realization: Complete tensors can be assembled from bounded, source-bound DataGround windows without materializing an unbounded byte string. The first numerical realizer is a narrow F32 linear operator with an independently registered exact-rational verifier. It checks row-major weights, optional bias, little-endian binary32 inputs, and round-to-nearest-even output bytes; a candidate result that differs from the exact rational contract is rejected.",
+    "chunk_sha256": "4ea3a9a1a3161985"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\Structural-Vision-main\\README.md",
+    "source_name": "Structural-Vision-main/README.md",
+    "heading": "Tensor streams and numerical realization",
+    "start_line": 255,
+    "end_line": 257,
+    "text": "Tensor streams and numerical realization: The F32 backend bounds the input vector, each weight row, optional bias vector, and output vector to 65,536 bytes, but streams the full weight matrix row by row even when the matrix itself is larger. Observed parameter windows are not misrepresented as cryptographically verified against the full model file. See [Tensor window streams](docs/tensor-streams.md), [F32 linear realization](docs/f32-linear.md), and run:",
+    "chunk_sha256": "55fb39404fb0e416"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\Structural-Vision-main\\README.md",
+    "source_name": "Structural-Vision-main/README.md",
+    "heading": "Causal model-state memory",
+    "start_line": 265,
+    "end_line": 265,
+    "text": "Causal model-state memory: Recurrent, KV-cache, attention-cache, convolution, and hidden-intermediate tensors can now be captured as typed page-backed snapshots. Each snapshot binds a pinned ModelGround, NeuralGraphSpec, input-prefix SourceRef, realizer receipt, position, parent snapshot digest, and immutable model-specific runtime cursor. The append-only journal enforces compare-and-swap sequence updates; restore verifies the receipt and each 4 KiB content-addressed page while exposing bounded tensor-range and chunk reads.",
+    "chunk_sha256": "0b0a6e9e708eef13"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\Structural-Vision-main\\README.md",
+    "source_name": "Structural-Vision-main/README.md",
+    "heading": "Causal model-state memory",
+    "start_line": 267,
+    "end_line": 273,
+    "text": "Causal model-state memory: The storage contract proves preservation of the captured bytes and their revision lineage. It does not by itself prove that a state is the correct output of a model transition; that requires a model-specific realizer and independent verifier. See [Causal model-state memory](docs/model-state.md) and run: ```bash python examples/model_state_roundtrip.py ```",
+    "chunk_sha256": "a1ced5e4e8c143c9"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\Structural-Vision-main\\README.md",
+    "source_name": "Structural-Vision-main/README.md",
+    "heading": "Native causal-runtime integration",
+    "start_line": 277,
+    "end_line": 277,
+    "text": "Native causal-runtime integration: An optional VL-I Qwen adapter maps native convolution-history and 128\u00d7128 gated-delta recurrent state into F64 CAS tensors. Its head-set path groups a configured set (up to all 48 value heads) into one position-bound snapshot and stages token advancement on clones; the live set is replaced only after all heads succeed and the group snapshot is committed. After a Structural Memory restart, the adapter reconstructs each native checkpoint and delegates final validation to the upstream restore method.",
+    "chunk_sha256": "ae924390cf683d64"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\Structural-Vision-main\\README.md",
+    "source_name": "Structural-Vision-main/README.md",
+    "heading": "Native causal-runtime integration",
+    "start_line": 279,
+    "end_line": 281,
+    "text": "Native causal-runtime integration: The integration includes protocol-level tests for single-head and grouped-head restart parity, plus rollback when one staged head fails. The CI fixture is deliberately synthetic; certification against the actual pinned VL-I/VL-64 trained-weight path remains a separate integration run. See [VL-I Qwen state integration](docs/integrations/vli-qwen-state.md).",
+    "chunk_sha256": "ecd3099d68f907e1"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\Structural-Vision-main\\README.md",
+    "source_name": "Structural-Vision-main/README.md",
+    "heading": "Agent interoperability",
+    "start_line": 285,
+    "end_line": 294,
+    "text": "Agent interoperability: Structural Vision can be connected to independent assistants, local models, and other MCP clients through an optional read-only Model Context Protocol server. Install the optional adapter and start a local stdio server: ```bash python -m pip install -e \".[agents]\" python -m structural_vision mcp ``` The peer interface exposes capability discovery and bounded structural inspection. It returns source-linked observation units, numeric features, relationships, deterministic latent projections, predictions, and attention targets. It does not open local paths, persist data, or execute realizers. See [Agent interoperability](docs/agent-interoperability.md) for client configuration, request semantics, limits, and the remote-transport security boundary. See [Shared structural state](d",
+    "chunk_sha256": "c8ab4074b910693e"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\Structural-Vision-main\\README.md",
+    "source_name": "Structural-Vision-main/README.md",
+    "heading": "Agent interoperability",
+    "start_line": 296,
+    "end_line": 297,
+    "text": "Agent interoperability: For image inspection, install `.[agents,image]`. The optional MCP SDK is not required by the core package.",
+    "chunk_sha256": "fc3cdce95481237c"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\Structural-Vision-main\\README.md",
+    "source_name": "Structural-Vision-main/README.md",
+    "heading": "First observation",
+    "start_line": 300,
+    "end_line": 309,
+    "text": "First observation: Inspect a local file from the command line: ```bash python -m structural_vision inspect path/to/file.csv python -m structural_vision inspect path/to/page.html --modality html python -m structural_vision inspect path/to/image.png --top-k 8 python -m structural_vision inspect path/to/unknown.bin --modality bytes ``` The CLI emits a JSON report containing the observation summary, latent-field dimensions, prediction residuals, and attention targets. Image inspection requires the optional Pillow dependency.",
+    "chunk_sha256": "fddcc074226963b6"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\Structural-Vision-main\\README.md",
+    "source_name": "Structural-Vision-main/README.md",
+    "heading": "First observation",
+    "start_line": 311,
+    "end_line": 327,
+    "text": "First observation: Use the API directly: ```python from pathlib import Path from structural_vision import StructuralVision, observe_payload payload = Path(\"sample.csv\").read_bytes() observation = observe_payload(payload, source=\"sample.csv\", modality=\"auto\") engine = StructuralVision(latent_dim=64) result = engine.inspect(observation, top_k=5) print(result.summary) for target in result.attention.targets: print(target.unit_id, target.priority, target.reason) ```",
+    "chunk_sha256": "dfe17a066f22206c"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\Structural-Vision-main\\README.md",
+    "source_name": "Structural-Vision-main/README.md",
+    "heading": "First observation",
+    "start_line": 329,
+    "end_line": 341,
+    "text": "First observation: Route bytes directly to the byte adapter: ```python from structural_vision import StructuralVision from structural_vision.adapters import BytesAdapter observation = BytesAdapter(window_size=512).observe( b\"repeated structure \" * 100, source=\"memory-buffer\", ) result = StructuralVision().inspect(observation) ```",
+    "chunk_sha256": "5c81c219880920ff"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\Structural-Vision-main\\README.md",
+    "source_name": "Structural-Vision-main/README.md",
+    "heading": "Observation contract",
+    "start_line": 344,
+    "end_line": 351,
+    "text": "Observation contract: An `Observation` contains: - **ObservationUnit** \u2014 one inspectable region, element, row, cell, text segment, or byte window. - **Features** \u2014 finite numeric measurements derived from that unit. - **Position** \u2014 modality-neutral coordinates such as normalized x/y, depth, row/column, order, or byte offset. - **Provenance** \u2014 source identity and an optional locator or byte range. - **Relationship** \u2014 a directed, typed edge between two units. - **Metadata** \u2014 bounded descriptive context kept separate from numeric feature projection.",
+    "chunk_sha256": "101b5bba872970e7"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\Structural-Vision-main\\README.md",
+    "source_name": "Structural-Vision-main/README.md",
+    "heading": "Observation contract",
+    "start_line": 353,
+    "end_line": 356,
+    "text": "Observation contract: The contract is intentionally small. An adapter can retain modality-specific information in metadata while exposing comparable numeric evidence through features and positions. See [docs/architecture.md](docs/architecture.md) for the data model and processing stages.",
+    "chunk_sha256": "f69a2366df27ad94"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\Structural-Vision-main\\README.md",
+    "source_name": "Structural-Vision-main/README.md",
+    "heading": "Continuous prediction and adaptation",
+    "start_line": 359,
+    "end_line": 365,
+    "text": "Continuous prediction and adaptation: The online observer treats each new unit as an event in a continuing process: 1. Predict the unit from the prior fast and slow traces. 2. Measure its residual against that prediction. 3. Route routine observations cheaply and direct unusual observations toward closer inspection. 4. Adapt the fast trace quickly and the slow trace cautiously. 5. Continue from the updated state.",
+    "chunk_sha256": "52db73ea8f07dcb1"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\Structural-Vision-main\\README.md",
+    "source_name": "Structural-Vision-main/README.md",
+    "heading": "Continuous prediction and adaptation",
+    "start_line": 367,
+    "end_line": 370,
+    "text": "Continuous prediction and adaptation: The online observer updates incrementally after each feature projection. Its prediction and correction path is O(d) in latent dimension and keeps constant-size state per stream. Each receipt records encoding, prediction, adaptation, and total observer CPU nanoseconds. ```python from structural_vision import OnlineObserver, observe_payload",
+    "chunk_sha256": "ac7514a87d75a262"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\Structural-Vision-main\\README.md",
+    "source_name": "Structural-Vision-main/README.md",
+    "heading": "A source adapter produces an Observation; its units can be fed incrementally.",
+    "start_line": 373,
+    "end_line": 379,
+    "text": "A source adapter produces an Observation; its units can be fed incrementally.: observation = observe_payload(b\"alpha\\nbeta\\ngamma\", source=\"stream.txt\") observer = OnlineObserver(dimension=64, stream_id=\"demo\") for unit in observation.units: step = observer.observe(unit) print(step.route, step.residual, step.latency.total_ns)",
+    "chunk_sha256": "d59ce7a7f2e1c0cb"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\Structural-Vision-main\\README.md",
+    "source_name": "Structural-Vision-main/README.md",
+    "heading": "Explicitly persist the online state in your own storage layer.",
+    "start_line": 381,
+    "end_line": 386,
+    "text": "Explicitly persist the online state in your own storage layer.: snapshot = observer.state_dict() ``` The *settled* marker records a configured run of low residual ratios under the observer's current feature projection and thresholds. See [Latency, prediction, and adaptation](docs/latency-and-adaptation.md). The exact quotient module handles finite, total, deterministic state/action systems. It merges states precisely when their complete future observable behaviour agrees. Continuous latent geometry provides a separate, approximate representation.",
+    "chunk_sha256": "93be245bf27aab7c"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\Structural-Vision-main\\README.md",
+    "source_name": "Structural-Vision-main/README.md",
+    "heading": "Research questions",
+    "start_line": 390,
+    "end_line": 396,
+    "text": "Research questions: The repository is organized around open questions: 1. **Latent geometry:** Can a shared latent field organize observations through discovered relationships, independent of source-native coordinates? 2. **Cross-modal structure:** Which features and relationships are genuinely reusable across modalities, and which require modality-specific encoders? 3. **Hierarchical observation:** How should coarse-to-fine units be created, merged, split, and revisited? 4. **Predictive learning:** Can predicting hidden structural representations produce better understanding than reconstructing raw input? 5. **Active perception:** Can the observer learn where to spend computation based on uncertainty, expected information gain, and task relevance?",
+    "chunk_sha256": "b570f5cf54a4fd6d"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\Structural-Vision-main\\README.md",
+    "source_name": "Structural-Vision-main/README.md",
+    "heading": "Research questions",
+    "start_line": 397,
+    "end_line": 399,
+    "text": "Research questions: 6. **Epistemic versus representational failure:** Can the system identify whether a failure calls for prediction correction or an expanded latent basis? 7. **Memory:** Which discovered structures should persist, how should they be versioned, and how can they be reconstructed and verified? 8. **Evaluation:** What tests measure transfer across sources and isolate the contributions of format detection, feature design, and representation learning?",
+    "chunk_sha256": "bbb4a6b717da5d2c"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\Structural-Vision-main\\README.md",
+    "source_name": "Structural-Vision-main/README.md",
+    "heading": "Repository map",
+    "start_line": 404,
+    "end_line": 408,
+    "text": "Repository map: ```text src/structural_vision/ adapters/ Modality-specific observation adapters models.py Observation, unit, relationship, and result contracts contracts/ Source, representation, Ground, intention, and receipt contracts\\n data_ground.py Finite byte Grounds and declared structural lenses\\n finite_observer.py Source-bound finite Ground and exact observer workflow\\n storage.py Content-addressed pages and range reads\\n memory.py Immutable revisions, journal, checkpoints, and recovery\\n cache.py Pure deterministic observer-result cache\\n realization.py Backend-neutral realizer protocol, Pareto routing, and verification",
+    "chunk_sha256": "148d0d9a2bcdaab1"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\Structural-Vision-main\\README.md",
+    "source_name": "Structural-Vision-main/README.md",
+    "heading": "Repository map",
+    "start_line": 409,
+    "end_line": 421,
+    "text": "Repository map: latent.py Deterministic latent-field baseline prediction.py Contextual prediction and residuals streaming.py Incremental predict-before-update observer quotient.py Exact finite future-observation quotient attention.py Active-inspection prioritization engine.py End-to-end batch observer cli.py Local-file inspection interface tests/ Contract, adapter, and engine tests examples/ Small reproducible examples benchmarks/ Informational batch-versus-stream benchmark docs/ Architecture, DataGround, realization, durable memory, contracts, roadmap, and SVG .github/workflows/ Continuous integration ```",
+    "chunk_sha256": "7334c6f567151b6e"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\Structural-Vision-main\\README.md",
+    "source_name": "Structural-Vision-main/README.md",
+    "heading": "Execution, data, and safety contracts",
+    "start_line": 425,
+    "end_line": 430,
+    "text": "Execution, data, and safety contracts: - The core processes supplied inputs locally; URL acquisition and downstream actions are controlled by the calling application. - HTML markup is parsed as inert source data. Scripts, external resources, and link targets remain caller-controlled. - Set input-size, parser, memory, and time budgets for untrusted or large sources. - Features and latent vectors can retain source-identifying information. Handle inspection reports with the same care as their inputs. - Residuals and route labels support prioritization and review. Production decisions require task-specific calibration, domain validation, and an evidence trail. - The table adapter maps delimited text into table, row, column, and cell units.",
+    "chunk_sha256": "80d461020eaebb61"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\Structural-Vision-main\\README.md",
+    "source_name": "Structural-Vision-main/README.md",
+    "heading": "Execution, data, and safety contracts",
+    "start_line": 431,
+    "end_line": 435,
+    "text": "Execution, data, and safety contracts: - The image adapter maps multi-scale grayscale patches into spatial feature units. - PDF byte streams enter through the byte adapter; semantic document extraction belongs in a dedicated adapter. See [docs/system-contracts.md](docs/system-contracts.md) and [docs/latency-and-adaptation.md](docs/latency-and-adaptation.md).",
+    "chunk_sha256": "a25f1fd5036caa52"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\Structural-Vision-main\\README.md",
+    "source_name": "Structural-Vision-main/README.md",
+    "heading": "Development philosophy",
+    "start_line": 438,
+    "end_line": 447,
+    "text": "Development philosophy: The implementation should evolve through small, reviewable steps: - Prefer explicit contracts over implicit conventions. - Keep core interfaces dependency-light. - Add a failing test before fixing a discovered defect. - Record assumptions and experimental baselines. - Preserve reproducibility and source provenance. - Label each signal by its evidence type and validation level. - Compare each learned component against the deterministic baseline. - Let evidence change the architecture.",
+    "chunk_sha256": "22157320ced24ed3"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\Structural-Vision-main\\README.md",
+    "source_name": "Structural-Vision-main/README.md",
+    "heading": "Development philosophy",
+    "start_line": 451,
+    "end_line": 453,
+    "text": "Development philosophy: **Version:** 0.0.19 \u00b7 **Research program:** structural perception through predictive observation This project investigates perception as an internal observer that continuously builds, predicts, and refines structure from information.",
+    "chunk_sha256": "860c1b6ac05aa3bb"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\temp-main\\README.md",
+    "source_name": "temp-main/README.md",
+    "heading": "TEMP \u2014 Transparent Engineered Model Prototypes",
+    "start_line": 3,
+    "end_line": 5,
+    "text": "TEMP \u2014 Transparent Engineered Model Prototypes: TEMP is the experimental workshop for **manually constructed, structurally specified models**. The goal is not to claim that hand-authored weights replace gradient-based training. The goal is to make model construction inspectable, composable, testable, reproducible, and progressively automatable under independent verification.",
+    "chunk_sha256": "265d99a52920200b"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\temp-main\\README.md",
+    "source_name": "temp-main/README.md",
+    "heading": "First milestone: deterministic manual models",
+    "start_line": 9,
+    "end_line": 17,
+    "text": "First milestone: deterministic manual models: The initial implementation provides: - Explicit dense and sparse layer dimensions, weights, biases, and activation functions. - Deterministic forward evaluation using only the Python standard library. - Canonical model manifests and SHA-256 architecture/parameter fingerprints. - Strict, deterministic JSON artifact serialization with fingerprint-checked loading. - A manually wired dense and sparse XOR circuit as a known-answer demonstration. - A relational taxonomy model that composes transitivity and property inheritance. - A manually authored variable-order byte-context probability model. - A compositional relational rule model with deterministic forward chaining and derivation traces.",
+    "chunk_sha256": "34b329bd2d704639"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\temp-main\\README.md",
+    "source_name": "temp-main/README.md",
+    "heading": "First milestone: deterministic manual models",
+    "start_line": 18,
+    "end_line": 22,
+    "text": "First milestone: deterministic manual models: - A typed, bounded model-composition DAG with strict artifacts, versioned evaluators, and per-component content-addressed receipts. - A provenance-preserving Structural Vision observation tokenizer that composes directly with relational inference. - An external-data-first interpreter substrate: source-addressed observations, typed interpreter composition, per-step source-bound receipts, and explicit compare-and-swap write capabilities. - A FileVisor range-observation adapter that reuses FileVisor's bounded, revision-pinned transport rather than duplicating remote I/O policy. - Source-linked epistemic claim records that distinguish observations, inferences, predictions, challenges, verification, refutation, and unknowns without allowing parser output to c",
+    "chunk_sha256": "48cdf302fa05a36b"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\temp-main\\README.md",
+    "source_name": "temp-main/README.md",
+    "heading": "First milestone: deterministic manual models",
+    "start_line": 23,
+    "end_line": 26,
+    "text": "First milestone: deterministic manual models: - Bounded typed interpreter composition search that discovers admissible operation paths from a declared input kind to a target kind, bound to an exact registry fingerprint. - Separate source-revision confidence from stable content identity, including explicit handling for sources with no stable version validator. - Budgeted active-observation selection using expected information gain per byte, with source-address-bound posterior update receipts and a live FileVisor-backed one-read experiment. - A bridge from Structural Vision's replay-verified exact acquisition selections to FileVisor range plans, preserving algebraic optimality scope and revision-strength limits.",
+    "chunk_sha256": "3f9605e029c91f5a"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\temp-main\\README.md",
+    "source_name": "temp-main/README.md",
+    "heading": "First milestone: deterministic manual models",
+    "start_line": 27,
+    "end_line": 29,
+    "text": "First milestone: deterministic manual models: - A remote end-to-end polynomial acquisition experiment: fetch a revision-pinned range index and transition source through FileVisor, construct a unique finite-field model from selected ranges, predict a withheld transition, and verify it against a separately acquired observation. - A verified model handoff to Intelligent Emulation, where the affine GF(2) model is compiled into trusted XOR genome primitives and checked over the complete finite state space. - A bounded active Boolean interpreter synthesizer that searches a declarative NOT/AND/OR/XOR grammar and selects new observations by candidate disagreement rather than assuming a polynomial model family.",
+    "chunk_sha256": "11c32a7587bd5b4f"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\temp-main\\README.md",
+    "source_name": "temp-main/README.md",
+    "heading": "First milestone: deterministic manual models",
+    "start_line": 30,
+    "end_line": 33,
+    "text": "First milestone: deterministic manual models: - Explicit source-revision-scoped write capabilities and a durable CAS write coordinator integrated with FileVisor's prepare/commit/publish operation ledger and local atomic writable address space. - A remote revision-addressability probe for immutable GitHub raw URLs, recording validator strength and whether FileVisor can safely perform multiple bounded range reads. - A bridge from Structural Vision's attention rankings and byte provenance to probabilistic acquisition queries, binding the exact source revision and keeping residual/uncertainty ranking separate from calibrated outcome likelihoods. - A source-compatible active-attention selector for ranking follow-up observations from residual and uncertainty evidence.",
+    "chunk_sha256": "28123fcdcecc1090"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\temp-main\\README.md",
+    "source_name": "temp-main/README.md",
+    "heading": "First milestone: deterministic manual models",
+    "start_line": 34,
+    "end_line": 38,
+    "text": "First milestone: deterministic manual models: - A strict PIX-009 AdaptiveToken verifier that preserves source-member witnesses and composes verified adaptive tokens with relational reasoning. - An exact finite future-observation quotient model that computes intention-relative state classes and shortest distinguishing action words. - Source/Ground/Intention-bound execution contexts whose fingerprints are included in every component receipt and whose budgets constrain graph execution. - Content-addressed execution checkpoints that resume committed graph components without re-running their evaluators. - A deterministic model-synthesis laboratory separating Architect, Builder, Adversary, Verifier, Evaluator and Curator roles, with independent-oracle case receipts and explicit promotion gates.",
+    "chunk_sha256": "4c460febaeb440b8"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\temp-main\\README.md",
+    "source_name": "temp-main/README.md",
+    "heading": "First milestone: deterministic manual models",
+    "start_line": 39,
+    "end_line": 42,
+    "text": "First milestone: deterministic manual models: - An exact finite observer for partial action availability, with all-survivor action admission, shortest future-observation witnesses, source-bound challenge partition generation and explicit unresolved cases. - Source/Ground/Intention-bound train, validation and challenge partitions with cross-split case/input leakage rejection; training is diagnostic while validation and challenge jointly gate promotion. - Bounded Cartesian-grid search over explicitly declared component configuration values, with deterministic candidate identities, parent lineage and hard enumeration budgets. - A provenance-pinned exporter from TEMP ModelGraph to the In-Formation-Space Neural Graph IR, tested against E-CPU's actual DAG projection at a pinned source revision.",
+    "chunk_sha256": "fbae5c6b6d3a74eb"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\temp-main\\README.md",
+    "source_name": "temp-main/README.md",
+    "heading": "First milestone: deterministic manual models",
+    "start_line": 43,
+    "end_line": 47,
+    "text": "First milestone: deterministic manual models: - A safe data-only Intelligent Emulation Genome adapter, with trusted callbacks injected through the evaluator registry and receipt-chain verification. - A TEMP-to-E-CPU checkpoint interchange adapter that maps committed component results into E-CPU's actual DAG commits and restores them with receipt and dependency validation. - Sequential bits-per-byte evaluation with uniform residual probability mass. - Tests for behavior, dimensions, activations, normalization, finite values, and identity stability. - GitHub Actions CI for tests and executable demonstrations.",
+    "chunk_sha256": "993f6855fb58c873"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\temp-main\\README.md",
+    "source_name": "temp-main/README.md",
+    "heading": "Quick start",
+    "start_line": 51,
+    "end_line": 59,
+    "text": "Quick start: ```bash python -m unittest discover -s tests -v python examples/manual_xor.py python examples/manual_byte_predictor.py python -m examples.external_interpreter_demo ``` Python 3.10+; no numerical framework or third-party runtime dependency required.",
+    "chunk_sha256": "5f96c131ecb0a63c"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\temp-main\\README.md",
+    "source_name": "temp-main/README.md",
+    "heading": "Design principles",
+    "start_line": 62,
+    "end_line": 67,
+    "text": "Design principles: 1. **Structure before scale.** Start with small models whose mechanisms can be understood exactly. 2. **Manual means explicit.** Every initial parameter is authored or generated by a declared deterministic rule. 3. **Composition over monoliths.** Models should be reusable components with explicit interfaces. 4. **Evidence before claims.** A passing unit test proves only the tested behavior, not general intelligence or benchmark superiority. 5. **Prediction as a first-class operation.** Measure prediction quality, calibration where applicable, cost, and failure modes. 6. **Provenance and recovery.** Model identity, inputs, outputs, and later checkpoints must be reproducible and content-addressed.",
+    "chunk_sha256": "fa54f3379588e88f"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\temp-main\\README.md",
+    "source_name": "temp-main/README.md",
+    "heading": "Design principles",
+    "start_line": 68,
+    "end_line": 69,
+    "text": "Design principles: 7. **No hidden training.** The first milestone contains no optimizer, gradient descent, or learned parameter updates.",
+    "chunk_sha256": "127e7366e054140d"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\temp-main\\README.md",
+    "source_name": "temp-main/README.md",
+    "heading": "Repository map",
+    "start_line": 72,
+    "end_line": 77,
+    "text": "Repository map: - `docs/RESEARCH_AND_BUILD_PLAN.md` \u2014 staged research and implementation roadmap. - `docs/EXTERNAL_INTERPRETER_ARCHITECTURE_V0_1.md` \u2014 external-first interpreter architecture and experiment protocol. - `tempsynth/epistemics.py` \u2014 source-grounded claim/evidence records and challenge-bound adjudication. - `tempsynth/planning.py` \u2014 bounded interpreter composition search and registry-bound plan execution. - `tempsynth/acquisition.py` \u2014 information-gain-driven next-observation planning, Structural Vision attention/provenance adaptation, and evidence-bound posterior updates. - `tempsynth/structural_acquisition_bridge.py` \u2014 maps verified Structural Vision acquisition selections to bounded FileVisor range reads.",
+    "chunk_sha256": "28a8c6bcd62bdd43"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\temp-main\\README.md",
+    "source_name": "temp-main/README.md",
+    "heading": "Repository map",
+    "start_line": 78,
+    "end_line": 82,
+    "text": "Repository map: - `examples/polynomial_active_acquisition_cycle.py` \u2014 end-to-end model construction and held-out challenge through FileVisor. - `examples/remote_revision_probe.py` and `.github/workflows/remote-revision-addressability-probe.yml` \u2014 probe remote ETag/revision semantics and bounded range support. - `examples/intelligent_emulation_polynomial_interop.py` \u2014 import the verified model into Intelligent Emulation and exhaustively compare its genome execution with the declared polynomial. - `fixtures/polynomial_transitions.jsonl` and `fixtures/polynomial_transition_index.json` \u2014 controlled range-addressable transition source and sidecar index. - `examples/active_acquisition_cycle.py` and `.github/workflows/active-acquisition-cycle.yml` \u2014 live one-range selection and acquisition through pinned F",
+    "chunk_sha256": "f4f5865e7feeef4e"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\temp-main\\README.md",
+    "source_name": "temp-main/README.md",
+    "heading": "Repository map",
+    "start_line": 83,
+    "end_line": 87,
+    "text": "Repository map: - `examples/structural_attention_acquisition_demo.py` \u2014 Structural Vision byte-window attention and provenance feeding TEMP's information-gain selector. - `docs/CROSS_REPO_SYNTHESIS.md` \u2014 transferable design insights and boundaries. - `tempsynth/` \u2014 dependency-free model construction library. - `examples/` \u2014 executable manually specified models. - `tests/` \u2014 behavioral and invariant tests.",
+    "chunk_sha256": "1ec89354343793d7"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\temp-main\\README.md",
+    "source_name": "temp-main/README.md",
+    "heading": "Current status",
+    "start_line": 91,
+    "end_line": 91,
+    "text": "Current status: **Current stage:** manual model families, typed composition, Structural Vision / adaptive-token adapters, intention-relative finite observation, source/Ground/Intention execution contexts, resumable graph checkpoints, and the first evidence-gated synthesis laboratory, and the external-first interpreter substrate. CI verifies the synthesis laboratory, the E-CPU Neural Graph IR projection, and the Intelligent Emulation Genome adapter against pinned upstream implementations. The latest combined run passed 146 distinct tests and all demonstrations, including full/partial checkpoint round trips through E-CPU's actual DAG implementation.",
+    "chunk_sha256": "28dde07f9a4be2b8"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\Agent Improv\\README.md",
+    "source_name": "Agent Improv/README.md",
+    "heading": "Agent Improv",
+    "start_line": 3,
+    "end_line": 4,
+    "text": "Agent Improv: Experimental R&D builds with reproducible, cold-start verified benchmarks and plain functional naming.",
+    "chunk_sha256": "bbe54b889acc1420"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\Agent Improv\\README.md",
+    "source_name": "Agent Improv/README.md",
+    "heading": "Modules",
+    "start_line": 7,
+    "end_line": 10,
+    "text": "Modules: 1. **`inverse_eval/`** \u2014 Algebraic forward/inverse evaluation and tamper-detection verification suite (`tests/verify_inverse_eval.py`). 2. **`frontier_benchmarks/`** \u2014 Quantitative scaling benchmarks and reproducible JSON receipts (`frontier_benchmarks_data.json`, `frontier_benchmarks_report.md`). 3. **`sharded_gtn_v2/`** \u2014 Full translation of `embeddinggemma-2` (1,376 tensors / 744.4M params, 1.49 GB BF16) into **82 cryptographically sealed `<= 5 MB` `.gtn2c` chunks** (`329.96 MB`, `4.5119x` vs BF16, `3.5462 bpp`, `0.999307` global weight cosine) with append-only `.gtn2d` delta patches (`manifest.json`, `manifest_v2.json`). 4. **`gtn_activation_repair/`** \u2014 End-to-end 24-layer `embeddinggemma-2` text encoder running directly from the 30 `language_model` `.gtn2c` shards, plus covariance-wei",
+    "chunk_sha256": "63b39d83bdadd53e"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\Agent Improv\\README.md",
+    "source_name": "Agent Improv/README.md",
+    "heading": "Modules",
+    "start_line": 11,
+    "end_line": 13,
+    "text": "Modules: 5. **`tensor_cubing_lrat/`** \u2014 3-tensor S-HOPM injective-norm gradient leverage Cube-and-Conquer with 3-way LRAT certification (`rust` + 0-import `wasm0` + `python`) proving both sides of `W(2;3,7)=46` and `W(2;3,8)=58`. 6. **`hypergraph_tensor_cnc/`** \u2014 Matrix-free $O(\\sum |C|)$ bounded multilinear hypergraph + clause-stress CTDS adaptive Cube-and-Conquer certifying `R(3,5)=14` (`-48.0%` conflicts, `-56.9%` LRAT steps, `2.32x` smaller 3-way LRAT proof), `W(2;4,5)=55`, `W(2;3,8)=58`, and `W(2;3,9)=77`. 7. **`ctds_cegar_lrat/`** \u2014 Matrix-free CTDS clause-stress UNSAT core localization (`0.8346\u20130.9774` AUROC on buried combinatorial cores across `n=100..200`, `645..2,330` clauses) coupled with sound clause-abstraction CEGAR + 3-way LRAT certification (`R(3,5)=14` certified using `36.2%` of cla",
+    "chunk_sha256": "9327e3fe1935fb60"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\Agent Improv\\README.md",
+    "source_name": "Agent Improv/README.md",
+    "heading": "Modules",
+    "start_line": 14,
+    "end_line": 15,
+    "text": "Modules: 8. **`sharded_self_improvement/`** \u2014 Teacher-free (BF16-free) contrastive self-improvement and exact algebraic `.gtn2d` delta composition directly over the frozen `3.55 bpp` `.gtn2c` shards: a `0.50 MB` self-anchored `.gtn2d` patch (`patch_self_improve_anchored.gtn2d`) outperforms the 1.49 GB BF16 oracle on held-out hard-negative domain retrieval (`MRR 0.3532 -> 0.4634`, `Top-3 37.5% -> 58.3%`) and untouched general retrieval (`Top-1 50.0% -> 70.8%`, `MRR 0.6741 -> 0.8052`), and stacks algebraically with `patch_adjoint_end2end.gtn2d` (`2.77 MB` combined, zero retraining) to reach `75.0%` general Top-1 (`MRR 0.8299`, `0.9600` BF16 cosine). 9. **`core_space_delta_merging/`** \u2014 Zero-dense-materialization Core Space Merging (`Two-QR SVD`, `TSV-M`, `Iso-C`, `Iso-CTS`, `TIES`, `DARE-TIES`, `21\u201336",
+    "chunk_sha256": "fb37b18a4b8c9bab"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\Agent Improv\\README.md",
+    "source_name": "Agent Improv/README.md",
+    "heading": "Modules",
+    "start_line": 16,
+    "end_line": 17,
+    "text": "Modules: 10. **`certified_ramsey_r36/`** \u2014 Certified lower bound `R(3,6) > 17` (`K_17` 41-red-edge witness verified on both CNF and adjacency matrix in `106 ms`), pure-base 3-way LRAT certification of `R(3,4) <= 9` (`11,286` LRAT steps, `wasm_imports = 0`, yielding `R(3,5) <= 14` via Erd\u0151s\u2013Szekeres), and exact 2-level sound vertex-degree reduction of `R(3,6) <= 18` to 3 residual subproblems (`109\u2013112` vars) with honest `vl_core.dll` solver boundaries. 11. **`continual_gtn2d_evolution/`** \u2014 Continual multi-domain teacher-free (BF16-free) `.gtn2d` self-improvement across two disjoint specialized domains (12/14 identical layers selected automatically) merged with zero retraining in Core Space into a single sealed `0.73 MB` `.gtn2d` file (`patch_continual_ab_merged.gtn2d`), achieving **super-additive po",
+    "chunk_sha256": "3c3ccdd89a9845c6"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\Agent Improv\\README.md",
+    "source_name": "Agent Improv/README.md",
+    "heading": "Modules",
+    "start_line": 18,
+    "end_line": 18,
+    "text": "Modules: 12. **`continual_gtn2d_scaling/`** \u2014 4-domain continual teacher-free `.gtn2d` scaling law and rank-capacity Pareto frontier across **120 unseen held-out pairs (240 sentences, 5 disjoint benchmarks)**: 9/16 layers selected identically across all 4 unrelated domains; `core_two_qr_invSqrtT` (`patch_continual_4domain_merged.gtn2d`, `0.844 MB`) beats the 1.49 GB BF16 oracle on all 5 benchmarks simultaneously (`5-Bench H-MRR 0.6198` vs `0.5293`, `+17.1%` relative) and maps a non-monotonic rank-capacity peak at `r_layer=12, r_proj=48` (`0.844 MB` beats both `0.33 MB` rank 4 and `1.41 MB` rank 24), while documenting the honest onset of 4-way specialist dilution on Domains A & D.",
+    "chunk_sha256": "50c84c37ca45fc8d"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\Agent Improv\\README.md",
+    "source_name": "Agent Improv/README.md",
+    "heading": "Modules",
+    "start_line": 19,
+    "end_line": 19,
+    "text": "Modules: 13. **`routed_gtn2d_moe/`** \u2014 Zero-training dynamic Mixture-of-Adapters (MoE) routing (`14.6 KB` prototype router over frozen `3.55 bpp` `.gtn2c` base embeddings + 4 sealed domain `.gtn2d` specialists) benchmarked against single-pass `static_t4_core_0.84MB` and an oracle domain-ID upper bound across both 5 separate 24-way benchmarks and a unified **120-way global pooled retrieval index**: proves empirically that single-pass `static_t4_core_0.84MB` is Pareto-dominant for shared-space retrieval (`Pool-120 MRR 0.5274`, `Top-1 40.8%` vs BF16 `0.4123` / `27.5%`, beating hard MoE `0.4674`, top-2 MoE `0.4913`, and even the oracle domain-ID upper bound `0.5230` due to cross-adapter metric fragmentation and OOD router overconfidence), while `moe_hybrid_conf_b0.6` reaches the highest 5-Bench Mean MRR",
+    "chunk_sha256": "886428d3cdcabe60"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\Agent Improv\\README.md",
+    "source_name": "Agent Improv/README.md",
+    "heading": "Modules",
+    "start_line": 20,
+    "end_line": 20,
+    "text": "Modules: 14. **`handcrafted_gtn2d_operators/`** \u2014 Direct analytical authoring of cryptographically sealed `.gtn2d` binary operators with **zero backpropagation, zero optimizer loops, and zero pair labels**, plus calibrated Ridge-LDA/Mahalanobis routing: a **`4.0 KB` (`4,096 B`) hand-coded rank-1 `.gtn2d` file** (`hand_unlabeled_abtt_k1.gtn2d`, authored in `71.8 ms`) achieves `5-Bench H-MRR 0.6462` and `Pool-120 MRR 0.5263` (`+27.7%` relative over 1.49 GB BF16), rank-2 (`hand_unlabeled_abtt_k2.gtn2d`, `7.38 KB`, `61.1 ms`) sets a new **5-Bench H-MRR record (`0.6595`)**, and `8.9 ms` algebraic stacking onto `static_t4_core_0.84MB` (`composed_core_plus_hand_abtt_k1.gtn2d`, `868.0 KB`) sets a new **120-Way Global Pool record (`MRR 0.5484`, `Top-1 42.5%`, `+33.0%` over BF16)**; also lifts 4-way routing a",
+    "chunk_sha256": "27856f6fa31b3464"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\Agent Improv\\README.md",
+    "source_name": "Agent Improv/README.md",
+    "heading": "Modules",
+    "start_line": 21,
+    "end_line": 21,
+    "text": "Modules: 15. **`epistemic_gtn2d_retrieval/`** \u2014 Synthesis of E-CPU/R-CPU/FileVisor/Structural-Vision/TEMP primitives over frozen `.gtn2c` shards: (1) **Partial cone-damping Pareto curve** (`4.0 KB` rank-1 `.gtn2d`, $\\alpha \\in [0, 1]$) finding legacy-compatible sweet spot `alpha = 0.65` (`Pool-120 MRR 0.4690`, `+13.8%` over BF16 at `0.8470` BF16 cosine) and H5 peak `alpha = 0.92` (`0.6476`); (2) **R-CPU refusal gating** (`z_score` achieves lowest `AURC 0.4260` / `AUGRC 0.2416`, `Prec@50% = 55.0%`, OOF-65 refused error `81.0%`, plus CSLS `k=10` hubness rescoring `0.5484 -> 0.5551`); (3) **Coarse-to-fine active attention cascade** escalating only `34.2%` of queries (`41/120`, `1.34x` passes) to recover **100% of Stage-2 Top-1 (`42.5%`)**, plus zero-training **SMART hybrid MaxSim** (`s_single + 0.3 * s",
+    "chunk_sha256": "422fa25de613d69e"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\Agent Improv\\README.md",
+    "source_name": "Agent Improv/README.md",
+    "heading": "Modules",
+    "start_line": 22,
+    "end_line": 22,
+    "text": "Modules: 16. **`multilayer_gtn2d_lenses/`** \u2014 Three-part empirical boundary and epistemic refusal suite (`123.959 s`, `EXIT CODE: 0`, zero BF16): (1) **Intermediate-layer analytical `.gtn2d` equalization** across layers 18\u201323 `o_proj`/`down_proj` (`60.25\u201365.69 KB`, $\\bar{\\rho}=0.9463$, $\\rho_{\\max}=0.9941$) empirically confirming downstream RMSNorm gain collapse (`alpha = 1.0` predicted gain `5.87x` mean / `13.03x` max collapses `H5 0.5185 -> 0.4095`, `Pool-120 0.3727 -> 0.2365`, proving analytical cone removal belongs strictly post-norm on the readout head); (2) **Unified `z_score` + `CSLS k=10` + `SMART hybrid MaxSim` cascade** matching full `2.0x` Stage-2 MRR at `26.7%` escalation (`1.27x` passes: `MRR 0.5562`, `Top-1 43.3%`) and peaking at `50.8%` (`1.51x` passes: `MRR 0.5579`, beating unconditi",
+    "chunk_sha256": "98273a2c57065893"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\Agent Improv\\README.md",
+    "source_name": "Agent Improv/README.md",
+    "heading": "Modules",
+    "start_line": 23,
+    "end_line": 23,
+    "text": "Modules: 17. **`epistemic_spectral_controller/`** \u2014 Analytical $N < d$ OAS-shrunk spectral `.gtn2d` operators, 12-signal LODO open-world refusal benchmark, and end-to-end 3-way epistemic controller (`155.781 s`, `EXIT CODE: 0`, zero BF16): (1) **OAS-shrunk power-law readout `.gtn2d`** (`oas_cone_orth_r16_g010`, `52.69 KB`, `rho_oas = 0.4779`) confirms the retrieval-vs-OOD spectral split\u2014`4.0 KB` rank-1 ABTT stays ahead on Pool-120 MRR (`0.5263` vs `0.5223`), while OAS spectral damping lifts Pool-120 Top-1 to `40.0%` and pushes open-world `energy_lse` refusal AUROC to **`0.7103`** (`+18.97 pts` over base `0.5206`); (2) **5-fold LODO open-world refusal** sets a new all-time record **`0.7131` AUROC** via strictly OOF-standardized `fused_csls_idf_energy` on `composed_core_plus_abtt_k1` (`+2.95 pts` over",
+    "chunk_sha256": "b2cf6b02ed198f77"
+  },
+  {
+    "source_path": "C:\\Users\\kross\\Downloads\\VL-E\\Agent Improv\\README.md",
+    "source_name": "Agent Improv/README.md",
+    "heading": "Modules",
+    "start_line": 24,
+    "end_line": 24,
+    "text": "Modules: 18. **`two_pass_refusal_controller/`** \u2014 OAS-spectral Stage-1 (`52.69 KB`), corpus-self-calibrated leave-one-doc-out (LOO) normalization, and two-pass borderline-refusal verification (`42.640 s`, `EXIT CODE: 0`, zero BF16): (1) Upgrading Stage-1 to `oas_cone_orth_r16_g010` triples worst-fold `energy_lse` recall (`4.2% -> 12.5%`) and lifts AUROC to `0.7103`, while corpus-LOO normalization stabilizes `csls_top1` (`z_csls_loo` lifts OAS worst-fold recall `8.3% -> 20.8%`, std `15.2% -> 10.2%`) but degrades `energy_lse` (`0.7103 -> 0.7005`); and (2) **Two-pass borderline-refusal verification** (`2pass_fast10_bord40_s2ref25_esc35`, `1.508x` passes) sets a new all-time **Refusal F1 record (`0.4480`, `+5.8 pts` over Module 17)**, lifts unanswerable recall `39.2% -> 46.7%`, **quadruples worst-fold r",
+    "chunk_sha256": "59e14b0b61e82675"
+  }
+]
