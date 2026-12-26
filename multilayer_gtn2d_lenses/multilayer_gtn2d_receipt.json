@@ -1,0 +1,159 @@
+{
+  "schema_version": "multilayer_gtn2d_lenses_v1",
+  "total_runtime_s": 123.959,
+  "bf16_used_for_authoring_or_gating": false,
+  "base_shards_meta": {
+    "lm_chunks_loaded": 30,
+    "lm_chunks_seal_verified": 30,
+    "lm_total_chunk_bytes": 120419648,
+    "lm_tensors_decoded": 413,
+    "decode_ms": 10692.5
+  },
+  "exp1_intermediate_layer_equalization": [
+    {
+      "name": "inter_l18_23_a010",
+      "alpha": 0.1,
+      "size_kb": 60.25,
+      "h5_mrr": 0.5154,
+      "pool120_mrr": 0.3603,
+      "pool120_top1": 0.2333,
+      "legacy_bf16_cos": 0.9747,
+      "mean_layer_cone_rho": 0.9463,
+      "max_layer_cone_rho": 0.9941,
+      "mean_pred_rmsnorm_gain": 1.1042,
+      "max_pred_rmsnorm_gain": 1.1103
+    },
+    {
+      "name": "inter_l18_23_a025",
+      "alpha": 0.25,
+      "size_kb": 62.38,
+      "h5_mrr": 0.507,
+      "pool120_mrr": 0.3583,
+      "pool120_top1": 0.225,
+      "legacy_bf16_cos": 0.9674,
+      "mean_layer_cone_rho": 0.9463,
+      "max_layer_cone_rho": 0.9941,
+      "mean_pred_rmsnorm_gain": 1.3069,
+      "max_pred_rmsnorm_gain": 1.3303
+    },
+    {
+      "name": "inter_l18_23_a050",
+      "alpha": 0.5,
+      "size_kb": 64.12,
+      "h5_mrr": 0.4753,
+      "pool120_mrr": 0.3749,
+      "pool120_top1": 0.2667,
+      "legacy_bf16_cos": 0.9375,
+      "mean_layer_cone_rho": 0.9463,
+      "max_layer_cone_rho": 0.9941,
+      "mean_pred_rmsnorm_gain": 1.865,
+      "max_pred_rmsnorm_gain": 1.9826
+    },
+    {
+      "name": "inter_l18_23_a100",
+      "alpha": 1.0,
+      "size_kb": 65.69,
+      "h5_mrr": 0.4095,
+      "pool120_mrr": 0.2365,
+      "pool120_top1": 0.1417,
+      "legacy_bf16_cos": 0.6659,
+      "mean_layer_cone_rho": 0.9463,
+      "max_layer_cone_rho": 0.9941,
+      "mean_pred_rmsnorm_gain": 5.8701,
+      "max_pred_rmsnorm_gain": 13.0274
+    },
+    {
+      "name": "inter_l18_23_a015_plus_final_abtt1",
+      "alpha": 0.15,
+      "size_kb": 65.19,
+      "h5_mrr": 0.6327,
+      "pool120_mrr": 0.515,
+      "pool120_top1": 0.3917,
+      "legacy_bf16_cos": 0.3302,
+      "mean_layer_cone_rho": 0.9463,
+      "max_layer_cone_rho": 0.9941,
+      "mean_pred_rmsnorm_gain": 1.1647,
+      "max_pred_rmsnorm_gain": 1.1751
+    }
+  ],
+  "exp2_unified_zscore_csls_maxsim_cascade": [
+    {
+      "target_esc": 0.0,
+      "realized_esc": 0.0,
+      "effective_passes": 1.0,
+      "pool120_mrr": 0.543,
+      "pool120_top1": 0.4167,
+      "pool120_top3": 0.6083
+    },
+    {
+      "target_esc": 0.25,
+      "realized_esc": 0.2667,
+      "effective_passes": 1.267,
+      "pool120_mrr": 0.5562,
+      "pool120_top1": 0.4333,
+      "pool120_top3": 0.625
+    },
+    {
+      "target_esc": 0.35,
+      "realized_esc": 0.35,
+      "effective_passes": 1.35,
+      "pool120_mrr": 0.5556,
+      "pool120_top1": 0.4333,
+      "pool120_top3": 0.625
+    },
+    {
+      "target_esc": 0.5,
+      "realized_esc": 0.5083,
+      "effective_passes": 1.508,
+      "pool120_mrr": 0.5579,
+      "pool120_top1": 0.4333,
+      "pool120_top3": 0.625
+    },
+    {
+      "target_esc": 1.0,
+      "realized_esc": 1.0,
+      "effective_passes": 2.0,
+      "pool120_mrr": 0.5563,
+      "pool120_top1": 0.425,
+      "pool120_top3": 0.6417
+    }
+  ],
+  "exp3_lodo_unanswerable_ood_refusal": {
+    "gtn2c_base_3.55bpp": {
+      "total_answerable_evals": 480,
+      "total_unanswerable_evals": 120,
+      "auroc": {
+        "top1_cos": 0.5768,
+        "margin": 0.5417,
+        "z_score": 0.5941,
+        "neg_entropy": 0.5987,
+        "csls_top1": 0.6493,
+        "dual_z_csls": 0.6405
+      }
+    },
+    "hand_abtt_k1_4KB": {
+      "total_answerable_evals": 480,
+      "total_unanswerable_evals": 120,
+      "auroc": {
+        "top1_cos": 0.6754,
+        "margin": 0.5658,
+        "z_score": 0.6228,
+        "neg_entropy": 0.6623,
+        "csls_top1": 0.6724,
+        "dual_z_csls": 0.6495
+      }
+    },
+    "composed_core_plus_abtt_k1_868KB": {
+      "total_answerable_evals": 480,
+      "total_unanswerable_evals": 120,
+      "auroc": {
+        "top1_cos": 0.6763,
+        "margin": 0.5716,
+        "z_score": 0.6083,
+        "neg_entropy": 0.6374,
+        "csls_top1": 0.6836,
+        "dual_z_csls": 0.6514
+      }
+    }
+  }
+}
