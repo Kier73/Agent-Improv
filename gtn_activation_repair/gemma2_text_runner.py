@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import sys
 import time
 from pathlib import Path
@@ -54,6 +55,13 @@ RMS_EPS = 1e-6
 
 
 def load_tokenizer() -> Tokenizer:
+    """Load the exact tokenizer asset supplied with the model release."""
+    if not TOKENIZER_PATH.is_file():
+        raise FileNotFoundError(
+            f"Gemma tokenizer not found at {TOKENIZER_PATH}. "
+            "Set AGENT_IMPROV_TOKENIZER_PATH or AGENT_IMPROV_MODEL_DIR to the "
+            "directory containing the matching tokenizer.json."
+        )
     return Tokenizer.from_file(str(TOKENIZER_PATH))
 
 
@@ -72,6 +80,11 @@ def tokenize_batch(tokenizer: Tokenizer, texts: Sequence[str], max_len: int = 64
 def load_lm_weights_bf16() -> Tuple[Dict[str, torch.Tensor], float]:
     """Load all 413 language_model.* tensors as float32 from BF16 safetensors."""
     t0 = time.perf_counter()
+    if not SAFETENSORS_PATH.is_file():
+        raise FileNotFoundError(
+            f"BF16 source weights not found at {SAFETENSORS_PATH}. "
+            "Set AGENT_IMPROV_SAFETENSORS_PATH if this optional reference is available."
+        )
     weights: Dict[str, torch.Tensor] = {}
     with safe_open(str(SAFETENSORS_PATH), framework="pt") as f:
         for k in f.keys():
