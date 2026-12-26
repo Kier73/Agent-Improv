@@ -41,9 +41,18 @@ from sharded_gtn_v2.codec import (
     verify_chunk,
 )
 
-MODEL_DIR = Path(r"C:\Users\kross\Downloads\VL-E\embeddinggemma-2")
-SAFETENSORS_PATH = MODEL_DIR / "model.safetensors"
-TOKENIZER_PATH = MODEL_DIR / "tokenizer.json"
+MODEL_DIR = Path(os.environ.get(
+    "AGENT_IMPROV_MODEL_DIR",
+    str(_IMPROV_DIR / "assets" / "embeddinggemma-2"),
+))
+SAFETENSORS_PATH = Path(os.environ.get(
+    "AGENT_IMPROV_SAFETENSORS_PATH",
+    str(MODEL_DIR / "model.safetensors"),
+))
+TOKENIZER_PATH = Path(os.environ.get(
+    "AGENT_IMPROV_TOKENIZER_PATH",
+    str(MODEL_DIR / "tokenizer.json"),
+))
 SHARDED_DIR = _IMPROV_DIR / "sharded_gtn_v2"
 CHUNKS_DIR = SHARDED_DIR / "chunks"
 MANIFEST_PATH = SHARDED_DIR / "manifest.json"
