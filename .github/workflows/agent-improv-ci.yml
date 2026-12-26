@@ -1,0 +1,73 @@
+name: Agent Improv cold-start verification
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "inverse_eval/**"
+      - "tests/**"
+      - ".github/workflows/agent-improv-ci.yml"
+      - "README.md"
+  pull_request:
+    paths:
+      - "inverse_eval/**"
+      - "tests/**"
+      - ".github/workflows/agent-improv-ci.yml"
+      - "README.md"
+  workflow_dispatch:
+  schedule:
+    - cron: "23 4 * * 0"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: agent-improv-ci-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  inverse-evaluation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout Virtual Layer native and Python reference implementation at workspace root
+        uses: actions/checkout@v4
+        with:
+          repository: Kier73/The-Virtual-Layer
+          path: .
+      - name: Checkout Agent Improv
+        uses: actions/checkout@v4
+        with:
+          path: Agent-Improv
+      - name: Checkout canonical I-star group tables
+        uses: actions/checkout@v4
+        with:
+          repository: Kier73/I_Star
+          path: I_star
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - name: Build native Virtual Layer core
+        run: |
+          cargo build --release --manifest-path "The Virtual Layer/Cargo.toml" -p vl-core
+          mkdir -p "The Virtual Layer/target/linux/release"
+          cp "The Virtual Layer/target/release/libvl_core.so" "The Virtual Layer/target/linux/release/libvl_core.so"
+      - name: Build import-free WebAssembly verifier
+        run: cargo build --release --manifest-path "The Virtual Layer/Cargo.toml" -p vl-wasm --target wasm32-unknown-unknown
+      - name: Verify Python syntax across the research modules
+        run: python -m compileall -q Agent-Improv/inverse_eval Agent-Improv/tests
+      - name: Run cold-start inverse evaluation and three-way verification
+        working-directory: Agent-Improv
+        run: python -W error tests/verify_inverse_eval.py
+      - name: Preserve cold-start verification receipt
+        uses: actions/upload-artifact@v4
+        with:
+          name: agent-improv-inverse-eval-${{ github.run_id }}-${{ github.run_attempt }}
+          path: Agent-Improv/inverse_eval_receipt.json
+          if-no-files-found: error
+          retention-days: 30
