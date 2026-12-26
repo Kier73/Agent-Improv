@@ -1,0 +1,291 @@
+{
+  "schema_version": "two_pass_refusal_controller_v1",
+  "total_runtime_s": 42.64,
+  "bf16_used": false,
+  "base_shards_meta": {
+    "lm_chunks_loaded": 30,
+    "lm_chunks_seal_verified": 30,
+    "lm_total_chunk_bytes": 120419648,
+    "lm_tensors_decoded": 413,
+    "decode_ms": 9173.4
+  },
+  "exp1_corpus_loo_normalization": {
+    "hand_abtt_k1_4KB": {
+      "energy_lse": {
+        "pooled_auroc": 0.7008,
+        "oof20_mean_unans_recall": 0.3917,
+        "oof20_worst_fold_unans_recall": 0.0417,
+        "oof20_std_unans_recall": 0.2695,
+        "oof20_mean_false_refusal": 0.1542,
+        "oof20_std_false_refusal": 0.0325
+      },
+      "z_energy_loo": {
+        "pooled_auroc": 0.6917,
+        "oof20_mean_unans_recall": 0.3583,
+        "oof20_worst_fold_unans_recall": 0.0417,
+        "oof20_std_unans_recall": 0.2085,
+        "oof20_mean_false_refusal": 0.1583,
+        "oof20_std_false_refusal": 0.0764
+      },
+      "csls_top1": {
+        "pooled_auroc": 0.6724,
+        "oof20_mean_unans_recall": 0.3917,
+        "oof20_worst_fold_unans_recall": 0.1667,
+        "oof20_std_unans_recall": 0.1616,
+        "oof20_mean_false_refusal": 0.1625,
+        "oof20_std_false_refusal": 0.0554
+      },
+      "z_csls_loo": {
+        "pooled_auroc": 0.6729,
+        "oof20_mean_unans_recall": 0.3833,
+        "oof20_worst_fold_unans_recall": 0.2083,
+        "oof20_std_unans_recall": 0.1429,
+        "oof20_mean_false_refusal": 0.1521,
+        "oof20_std_false_refusal": 0.0726
+      }
+    },
+    "oas_cone_orth_r16_g010_52KB": {
+      "energy_lse": {
+        "pooled_auroc": 0.7103,
+        "oof20_mean_unans_recall": 0.3917,
+        "oof20_worst_fold_unans_recall": 0.125,
+        "oof20_std_unans_recall": 0.1911,
+        "oof20_mean_false_refusal": 0.1583,
+        "oof20_std_false_refusal": 0.0319
+      },
+      "z_energy_loo": {
+        "pooled_auroc": 0.7005,
+        "oof20_mean_unans_recall": 0.3417,
+        "oof20_worst_fold_unans_recall": 0.0833,
+        "oof20_std_unans_recall": 0.1889,
+        "oof20_mean_false_refusal": 0.1812,
+        "oof20_std_false_refusal": 0.1117
+      },
+      "csls_top1": {
+        "pooled_auroc": 0.6749,
+        "oof20_mean_unans_recall": 0.3417,
+        "oof20_worst_fold_unans_recall": 0.0833,
+        "oof20_std_unans_recall": 0.1523,
+        "oof20_mean_false_refusal": 0.1646,
+        "oof20_std_false_refusal": 0.0305
+      },
+      "z_csls_loo": {
+        "pooled_auroc": 0.6722,
+        "oof20_mean_unans_recall": 0.3333,
+        "oof20_worst_fold_unans_recall": 0.2083,
+        "oof20_std_unans_recall": 0.1021,
+        "oof20_mean_false_refusal": 0.1687,
+        "oof20_std_false_refusal": 0.0587
+      }
+    },
+    "selected_s1_open_gate": "energy_lse"
+  },
+  "exp2_two_pass_borderline_controller": {
+    "s1_open_gate": "energy_lse",
+    "s2_open_gate": "fused_csls_idf_energy",
+    "operating_points": [
+      {
+        "label": "1pass_oas_ref20_esc35",
+        "params": {
+          "q_low": 0.2,
+          "q_high": 0.2,
+          "q_s2": 0.2,
+          "q_esc": 0.35
+        },
+        "counts": {
+          "REFUSE_FAST": 123,
+          "REFUSE_S2": 0,
+          "ADMIT_S2_VERIFY": 0,
+          "ESCALATE_S2": 168,
+          "ADMIT_S1": 309
+        },
+        "verify_breakdown": {
+          "s2_rescued_ans": 0,
+          "s2_caught_unans": 0,
+          "s2_false_ref_ans": 0,
+          "s2_missed_unans": 0
+        },
+        "unans_recall": 0.3917,
+        "worst_fold_unans_recall": 0.125,
+        "per_fold_unans_recall": {
+          "dom_a": 0.5833,
+          "dom_b": 0.125,
+          "dom_c": 0.4583,
+          "dom_d": 0.2083,
+          "general": 0.5833
+        },
+        "ans_false_refusal": 0.1583,
+        "worst_fold_false_refusal": 0.2083,
+        "refusal_precision": 0.3821,
+        "refusal_f1": 0.3868,
+        "admitted_ans_mrr": 0.5943,
+        "admitted_ans_top1": 0.4752,
+        "admitted_ans_top3": 0.6683,
+        "effective_passes": 1.28
+      },
+      {
+        "label": "2pass_fast10_bord35_s2ref20_esc35",
+        "params": {
+          "q_low": 0.1,
+          "q_high": 0.35,
+          "q_s2": 0.2,
+          "q_esc": 0.35
+        },
+        "counts": {
+          "REFUSE_FAST": 62,
+          "REFUSE_S2": 53,
+          "ADMIT_S2_VERIFY": 97,
+          "ESCALATE_S2": 132,
+          "ADMIT_S1": 256
+        },
+        "verify_breakdown": {
+          "s2_rescued_ans": 78,
+          "s2_caught_unans": 23,
+          "s2_false_ref_ans": 30,
+          "s2_missed_unans": 19
+        },
+        "unans_recall": 0.4083,
+        "worst_fold_unans_recall": 0.0,
+        "per_fold_unans_recall": {
+          "dom_a": 0.5833,
+          "dom_b": 0.0,
+          "dom_c": 0.5417,
+          "dom_d": 0.2083,
+          "general": 0.7083
+        },
+        "ans_false_refusal": 0.1375,
+        "worst_fold_false_refusal": 0.1562,
+        "refusal_precision": 0.4261,
+        "refusal_f1": 0.417,
+        "admitted_ans_mrr": 0.5964,
+        "admitted_ans_top1": 0.4686,
+        "admitted_ans_top3": 0.6787,
+        "effective_passes": 1.47
+      },
+      {
+        "label": "2pass_fast05_bord40_s2ref20_esc35",
+        "params": {
+          "q_low": 0.05,
+          "q_high": 0.4,
+          "q_s2": 0.2,
+          "q_esc": 0.35
+        },
+        "counts": {
+          "REFUSE_FAST": 33,
+          "REFUSE_S2": 70,
+          "ADMIT_S2_VERIFY": 136,
+          "ESCALATE_S2": 128,
+          "ADMIT_S1": 233
+        },
+        "verify_breakdown": {
+          "s2_rescued_ans": 105,
+          "s2_caught_unans": 32,
+          "s2_false_ref_ans": 38,
+          "s2_missed_unans": 31
+        },
+        "unans_recall": 0.3917,
+        "worst_fold_unans_recall": 0.0417,
+        "per_fold_unans_recall": {
+          "dom_a": 0.625,
+          "dom_b": 0.0417,
+          "dom_c": 0.4583,
+          "dom_d": 0.1667,
+          "general": 0.6667
+        },
+        "ans_false_refusal": 0.1167,
+        "worst_fold_false_refusal": 0.1354,
+        "refusal_precision": 0.4563,
+        "refusal_f1": 0.4215,
+        "admitted_ans_mrr": 0.5993,
+        "admitted_ans_top1": 0.4717,
+        "admitted_ans_top3": 0.6816,
+        "effective_passes": 1.557
+      },
+      {
+        "label": "2pass_fast10_bord40_s2ref25_esc35",
+        "params": {
+          "q_low": 0.1,
+          "q_high": 0.4,
+          "q_s2": 0.25,
+          "q_esc": 0.35
+        },
+        "counts": {
+          "REFUSE_FAST": 62,
+          "REFUSE_S2": 68,
+          "ADMIT_S2_VERIFY": 109,
+          "ESCALATE_S2": 128,
+          "ADMIT_S1": 233
+        },
+        "verify_breakdown": {
+          "s2_rescued_ans": 87,
+          "s2_caught_unans": 30,
+          "s2_false_ref_ans": 38,
+          "s2_missed_unans": 22
+        },
+        "unans_recall": 0.4667,
+        "worst_fold_unans_recall": 0.1667,
+        "per_fold_unans_recall": {
+          "dom_a": 0.625,
+          "dom_b": 0.1667,
+          "dom_c": 0.625,
+          "dom_d": 0.2083,
+          "general": 0.7083
+        },
+        "ans_false_refusal": 0.1542,
+        "worst_fold_false_refusal": 0.1771,
+        "refusal_precision": 0.4308,
+        "refusal_f1": 0.448,
+        "admitted_ans_mrr": 0.5978,
+        "admitted_ans_top1": 0.468,
+        "admitted_ans_top3": 0.6847,
+        "effective_passes": 1.508
+      },
+      {
+        "label": "2pass_fast00_bord45_s2ref22_esc35",
+        "params": {
+          "q_low": 0.0,
+          "q_high": 0.45,
+          "q_s2": 0.22,
+          "q_esc": 0.35
+        },
+        "counts": {
+          "REFUSE_FAST": 0,
+          "REFUSE_S2": 100,
+          "ADMIT_S2_VERIFY": 168,
+          "ESCALATE_S2": 120,
+          "ADMIT_S1": 212
+        },
+        "verify_breakdown": {
+          "s2_rescued_ans": 128,
+          "s2_caught_unans": 44,
+          "s2_false_ref_ans": 56,
+          "s2_missed_unans": 40
+        },
+        "unans_recall": 0.3667,
+        "worst_fold_unans_recall": 0.0417,
+        "per_fold_unans_recall": {
+          "dom_a": 0.625,
+          "dom_b": 0.0417,
+          "dom_c": 0.375,
+          "dom_d": 0.1667,
+          "general": 0.625
+        },
+        "ans_false_refusal": 0.1167,
+        "worst_fold_false_refusal": 0.1354,
+        "refusal_precision": 0.44,
+        "refusal_f1": 0.4,
+        "admitted_ans_mrr": 0.6028,
+        "admitted_ans_top1": 0.4788,
+        "admitted_ans_top3": 0.684,
+        "effective_passes": 1.647
+      }
+    ],
+    "best_f1_label": "2pass_fast10_bord40_s2ref25_esc35",
+    "ledger": {
+      "path": "two_pass_controller_ledger.jsonl",
+      "entries_verified": 600,
+      "total_entries": 600,
+      "terminal_sha256": "264aa7efb4990ce9156dda6716b7c88b21f1d99c5c891c4345a794d61ca9227b"
+    }
+  }
+}
