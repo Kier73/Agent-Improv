@@ -1,0 +1,911 @@
+{
+  "schema_version": "core_space_delta_merging_v1",
+  "total_runtime_s": 64.275,
+  "base_shards_meta": {
+    "lm_chunks_loaded": 30,
+    "lm_chunks_seal_verified": 30,
+    "lm_total_chunk_bytes": 120419648,
+    "lm_tensors_decoded": 413,
+    "decode_ms": 11749.6
+  },
+  "input_patches": {
+    "adjoint_repair": {
+      "filename": "patch_adjoint_end2end.gtn2d",
+      "size_bytes": 2372288,
+      "size_mb": 2.2624,
+      "sha256": "67cb8eccb375f3b5acfbca719b1d6988bc381838e0175a27fca1a251f07978e7",
+      "ok": true
+    },
+    "self_improve_anchored": {
+      "filename": "patch_self_improve_anchored.gtn2d",
+      "size_bytes": 526976,
+      "size_mb": 0.5026,
+      "sha256": "5c4de7e183238bc51414b04e9f82a4f343fc6a43ad92a4657a52e79bf63796c3",
+      "ok": true
+    },
+    "overlapping_tensors_count": 6,
+    "overlapping_tensors": [
+      "language_model.embedding_projection.weight",
+      "language_model.layers.23.mlp.down_proj.weight",
+      "language_model.layers.23.ple_block.per_layer_input_gate.weight",
+      "language_model.layers.23.self_attn.o_proj.weight",
+      "language_model.layers.23.self_attn.v_proj.weight",
+      "language_model.layers.5.mlp.down_proj.weight"
+    ]
+  },
+  "posthoc_baselines": {
+    "bf16_oracle": {
+      "domain": {
+        "top1_acc": 0.2083,
+        "top3_acc": 0.375,
+        "mrr": 0.3532,
+        "mean_pos_cos": 0.887156,
+        "mean_hardest_neg_cos": 0.90731,
+        "mean_margin": -0.020154,
+        "mean_cos_vs_bf16": 1.0,
+        "min_cos_vs_bf16": 1.0,
+        "mean_l2_vs_bf16": 0.0,
+        "sim_matrix_pearson_r": 1.0
+      },
+      "general": {
+        "top1_acc": 0.5,
+        "top3_acc": 0.7917,
+        "mrr": 0.6741,
+        "mean_pos_cos": 0.890122,
+        "mean_hardest_neg_cos": 0.886695,
+        "mean_margin": 0.003428,
+        "mean_cos_vs_bf16": 1.0,
+        "min_cos_vs_bf16": 1.0,
+        "mean_l2_vs_bf16": 0.0,
+        "sim_matrix_pearson_r": 1.0
+      },
+      "anisotropy_domain": {
+        "mean_pairwise_cos": 0.873022,
+        "participation_ratio": 34.074,
+        "top1_pc_var_share": 0.06156,
+        "rogue_coord_var_share": 0.003236
+      },
+      "anisotropy_general": {
+        "mean_pairwise_cos": 0.853316,
+        "participation_ratio": 31.985,
+        "top1_pc_var_share": 0.068842,
+        "rogue_coord_var_share": 0.003189
+      }
+    },
+    "gtn2c_base": {
+      "domain": {
+        "top1_acc": 0.2083,
+        "top3_acc": 0.3333,
+        "mrr": 0.3345,
+        "mean_pos_cos": 0.867187,
+        "mean_hardest_neg_cos": 0.891327,
+        "mean_margin": -0.02414,
+        "mean_cos_vs_bf16": 0.974759,
+        "min_cos_vs_bf16": 0.956096,
+        "mean_l2_vs_bf16": 0.223694,
+        "sim_matrix_pearson_r": 0.892962
+      },
+      "general": {
+        "top1_acc": 0.5417,
+        "top3_acc": 0.8333,
+        "mrr": 0.6891,
+        "mean_pos_cos": 0.876858,
+        "mean_hardest_neg_cos": 0.875931,
+        "mean_margin": 0.000927,
+        "mean_cos_vs_bf16": 0.977942,
+        "min_cos_vs_bf16": 0.96938,
+        "mean_l2_vs_bf16": 0.209328,
+        "sim_matrix_pearson_r": 0.90377
+      },
+      "anisotropy_domain": {
+        "mean_pairwise_cos": 0.854958,
+        "participation_ratio": 35.339,
+        "top1_pc_var_share": 0.058971,
+        "rogue_coord_var_share": 0.002784
+      },
+      "anisotropy_general": {
+        "mean_pairwise_cos": 0.843193,
+        "participation_ratio": 34.002,
+        "top1_pc_var_share": 0.060413,
+        "rogue_coord_var_share": 0.003183
+      }
+    },
+    "posthoc_mean_center": {
+      "domain": {
+        "top1_acc": 0.2917,
+        "top3_acc": 0.5417,
+        "mrr": 0.4592,
+        "mean_pos_cos": 0.104416,
+        "mean_hardest_neg_cos": 0.141082,
+        "mean_margin": -0.036666,
+        "mean_cos_vs_bf16": 0.321048,
+        "min_cos_vs_bf16": 0.259897,
+        "mean_l2_vs_bf16": 1.165139,
+        "sim_matrix_pearson_r": 0.432194
+      },
+      "general": {
+        "top1_acc": 0.6667,
+        "top3_acc": 0.875,
+        "mrr": 0.781,
+        "mean_pos_cos": 0.268424,
+        "mean_hardest_neg_cos": 0.195885,
+        "mean_margin": 0.072539,
+        "mean_cos_vs_bf16": 0.338323,
+        "min_cos_vs_bf16": 0.298717,
+        "mean_l2_vs_bf16": 1.150253,
+        "sim_matrix_pearson_r": 0.418052
+      },
+      "anisotropy_domain": {
+        "mean_pairwise_cos": 0.019436,
+        "participation_ratio": 36.706,
+        "top1_pc_var_share": 0.057747,
+        "rogue_coord_var_share": 0.00278
+      },
+      "anisotropy_general": {
+        "mean_pairwise_cos": 0.078836,
+        "participation_ratio": 35.222,
+        "top1_pc_var_share": 0.056269,
+        "rogue_coord_var_share": 0.003238
+      }
+    },
+    "posthoc_abtt_k1": {
+      "domain": {
+        "top1_acc": 0.2917,
+        "top3_acc": 0.5,
+        "mrr": 0.4705,
+        "mean_pos_cos": 0.105304,
+        "mean_hardest_neg_cos": 0.145851,
+        "mean_margin": -0.040547,
+        "mean_cos_vs_bf16": 0.315167,
+        "min_cos_vs_bf16": 0.264114,
+        "mean_l2_vs_bf16": 1.170174,
+        "sim_matrix_pearson_r": 0.403308
+      },
+      "general": {
+        "top1_acc": 0.7083,
+        "top3_acc": 0.875,
+        "mrr": 0.7959,
+        "mean_pos_cos": 0.266097,
+        "mean_hardest_neg_cos": 0.1908,
+        "mean_margin": 0.075297,
+        "mean_cos_vs_bf16": 0.327161,
+        "min_cos_vs_bf16": 0.287401,
+        "mean_l2_vs_bf16": 1.159886,
+        "sim_matrix_pearson_r": 0.39925
+      },
+      "anisotropy_domain": {
+        "mean_pairwise_cos": 0.019424,
+        "participation_ratio": 37.479,
+        "top1_pc_var_share": 0.053177,
+        "rogue_coord_var_share": 0.002644
+      },
+      "anisotropy_general": {
+        "mean_pairwise_cos": 0.072687,
+        "participation_ratio": 35.336,
+        "top1_pc_var_share": 0.05554,
+        "rogue_coord_var_share": 0.003272
+      }
+    },
+    "posthoc_abtt_k3": {
+      "domain": {
+        "top1_acc": 0.25,
+        "top3_acc": 0.5417,
+        "mrr": 0.4375,
+        "mean_pos_cos": 0.093382,
+        "mean_hardest_neg_cos": 0.139326,
+        "mean_margin": -0.045944,
+        "mean_cos_vs_bf16": 0.309697,
+        "min_cos_vs_bf16": 0.254076,
+        "mean_l2_vs_bf16": 1.174828,
+        "sim_matrix_pearson_r": 0.358187
+      },
+      "general": {
+        "top1_acc": 0.7083,
+        "top3_acc": 0.875,
+        "mrr": 0.7956,
+        "mean_pos_cos": 0.256992,
+        "mean_hardest_neg_cos": 0.183592,
+        "mean_margin": 0.0734,
+        "mean_cos_vs_bf16": 0.3226,
+        "min_cos_vs_bf16": 0.28762,
+        "mean_l2_vs_bf16": 1.163826,
+        "sim_matrix_pearson_r": 0.397507
+      },
+      "anisotropy_domain": {
+        "mean_pairwise_cos": 0.019115,
+        "participation_ratio": 37.859,
+        "top1_pc_var_share": 0.050043,
+        "rogue_coord_var_share": 0.002713
+      },
+      "anisotropy_general": {
+        "mean_pairwise_cos": 0.069242,
+        "participation_ratio": 35.582,
+        "top1_pc_var_share": 0.056223,
+        "rogue_coord_var_share": 0.003248
+      }
+    },
+    "posthoc_abtt_k5": {
+      "domain": {
+        "top1_acc": 0.25,
+        "top3_acc": 0.5417,
+        "mrr": 0.4141,
+        "mean_pos_cos": 0.089935,
+        "mean_hardest_neg_cos": 0.138914,
+        "mean_margin": -0.048979,
+        "mean_cos_vs_bf16": 0.30721,
+        "min_cos_vs_bf16": 0.243753,
+        "mean_l2_vs_bf16": 1.17693,
+        "sim_matrix_pearson_r": 0.358776
+      },
+      "general": {
+        "top1_acc": 0.7083,
+        "top3_acc": 0.8333,
+        "mrr": 0.7891,
+        "mean_pos_cos": 0.255435,
+        "mean_hardest_neg_cos": 0.180066,
+        "mean_margin": 0.075368,
+        "mean_cos_vs_bf16": 0.320319,
+        "min_cos_vs_bf16": 0.282656,
+        "mean_l2_vs_bf16": 1.165764,
+        "sim_matrix_pearson_r": 0.401609
+      },
+      "anisotropy_domain": {
+        "mean_pairwise_cos": 0.018663,
+        "participation_ratio": 37.912,
+        "top1_pc_var_share": 0.049949,
+        "rogue_coord_var_share": 0.002739
+      },
+      "anisotropy_general": {
+        "mean_pairwise_cos": 0.069709,
+        "participation_ratio": 35.696,
+        "top1_pc_var_share": 0.056146,
+        "rogue_coord_var_share": 0.003233
+      }
+    },
+    "posthoc_zca_eps1e-5": {
+      "domain": {
+        "top1_acc": 0.2917,
+        "top3_acc": 0.2917,
+        "mrr": 0.3753,
+        "mean_pos_cos": 0.075989,
+        "mean_hardest_neg_cos": 0.150946,
+        "mean_margin": -0.074956,
+        "mean_cos_vs_bf16": 0.274258,
+        "min_cos_vs_bf16": 0.210957,
+        "mean_l2_vs_bf16": 1.204621,
+        "sim_matrix_pearson_r": 0.324624
+      },
+      "general": {
+        "top1_acc": 0.625,
+        "top3_acc": 0.7917,
+        "mrr": 0.734,
+        "mean_pos_cos": 0.242487,
+        "mean_hardest_neg_cos": 0.179343,
+        "mean_margin": 0.063144,
+        "mean_cos_vs_bf16": 0.289685,
+        "min_cos_vs_bf16": 0.219794,
+        "mean_l2_vs_bf16": 1.191634,
+        "sim_matrix_pearson_r": 0.316177
+      },
+      "anisotropy_domain": {
+        "mean_pairwise_cos": 0.022272,
+        "participation_ratio": 38.162,
+        "top1_pc_var_share": 0.050508,
+        "rogue_coord_var_share": 0.002906
+      },
+      "anisotropy_general": {
+        "mean_pairwise_cos": 0.061866,
+        "participation_ratio": 36.212,
+        "top1_pc_var_share": 0.051796,
+        "rogue_coord_var_share": 0.003171
+      }
+    },
+    "posthoc_zca_eps1e-2": {
+      "domain": {
+        "top1_acc": 0.25,
+        "top3_acc": 0.5,
+        "mrr": 0.4413,
+        "mean_pos_cos": 0.09641,
+        "mean_hardest_neg_cos": 0.138921,
+        "mean_margin": -0.04251,
+        "mean_cos_vs_bf16": 0.318634,
+        "min_cos_vs_bf16": 0.258241,
+        "mean_l2_vs_bf16": 1.167221,
+        "sim_matrix_pearson_r": 0.410076
+      },
+      "general": {
+        "top1_acc": 0.6667,
+        "top3_acc": 0.875,
+        "mrr": 0.7743,
+        "mean_pos_cos": 0.261128,
+        "mean_hardest_neg_cos": 0.187298,
+        "mean_margin": 0.07383,
+        "mean_cos_vs_bf16": 0.33455,
+        "min_cos_vs_bf16": 0.29583,
+        "mean_l2_vs_bf16": 1.153525,
+        "sim_matrix_pearson_r": 0.398887
+      },
+      "anisotropy_domain": {
+        "mean_pairwise_cos": 0.019663,
+        "participation_ratio": 37.767,
+        "top1_pc_var_share": 0.052695,
+        "rogue_coord_var_share": 0.00268
+      },
+      "anisotropy_general": {
+        "mean_pairwise_cos": 0.073249,
+        "participation_ratio": 35.785,
+        "top1_pc_var_share": 0.054182,
+        "rogue_coord_var_share": 0.003274
+      }
+    },
+    "posthoc_zca_eps1e-1": {
+      "domain": {
+        "top1_acc": 0.2917,
+        "top3_acc": 0.4583,
+        "mrr": 0.4526,
+        "mean_pos_cos": 0.103258,
+        "mean_hardest_neg_cos": 0.140664,
+        "mean_margin": -0.037406,
+        "mean_cos_vs_bf16": 0.320819,
+        "min_cos_vs_bf16": 0.259853,
+        "mean_l2_vs_bf16": 1.165337,
+        "sim_matrix_pearson_r": 0.429456
+      },
+      "general": {
+        "top1_acc": 0.6667,
+        "top3_acc": 0.875,
+        "mrr": 0.7814,
+        "mean_pos_cos": 0.267346,
+        "mean_hardest_neg_cos": 0.194464,
+        "mean_margin": 0.072882,
+        "mean_cos_vs_bf16": 0.337875,
+        "min_cos_vs_bf16": 0.298833,
+        "mean_l2_vs_bf16": 1.150643,
+        "sim_matrix_pearson_r": 0.415737
+      },
+      "anisotropy_domain": {
+        "mean_pairwise_cos": 0.019451,
+        "participation_ratio": 36.894,
+        "top1_pc_var_share": 0.056814,
+        "rogue_coord_var_share": 0.002765
+      },
+      "anisotropy_general": {
+        "mean_pairwise_cos": 0.077975,
+        "participation_ratio": 35.314,
+        "top1_pc_var_share": 0.055937,
+        "rogue_coord_var_share": 0.003244
+      }
+    }
+  },
+  "core_space_merges": {
+    "single_adjoint_repair": {
+      "merge_ms": 0.0,
+      "num_tensors": 33,
+      "harmonic_mrr": 0.4642,
+      "domain": {
+        "top1_acc": 0.2083,
+        "top3_acc": 0.375,
+        "mrr": 0.3489,
+        "mean_pos_cos": 0.896638,
+        "mean_hardest_neg_cos": 0.911606,
+        "mean_margin": -0.014968,
+        "mean_cos_vs_bf16": 0.988058,
+        "min_cos_vs_bf16": 0.976736,
+        "mean_l2_vs_bf16": 0.153291,
+        "sim_matrix_pearson_r": 0.914183
+      },
+      "general": {
+        "top1_acc": 0.5417,
+        "top3_acc": 0.7917,
+        "mrr": 0.6932,
+        "mean_pos_cos": 0.904565,
+        "mean_hardest_neg_cos": 0.899322,
+        "mean_margin": 0.005243,
+        "mean_cos_vs_bf16": 0.988392,
+        "min_cos_vs_bf16": 0.98077,
+        "mean_l2_vs_bf16": 0.151154,
+        "sim_matrix_pearson_r": 0.907602
+      },
+      "anisotropy_domain": {
+        "mean_pairwise_cos": 0.884315,
+        "participation_ratio": 34.867,
+        "top1_pc_var_share": 0.060941,
+        "rogue_coord_var_share": 0.003173
+      },
+      "anisotropy_general": {
+        "mean_pairwise_cos": 0.871638,
+        "participation_ratio": 33.026,
+        "top1_pc_var_share": 0.065147,
+        "rogue_coord_var_share": 0.003155
+      }
+    },
+    "single_self_improve_anchored": {
+      "merge_ms": 0.0,
+      "num_tensors": 13,
+      "harmonic_mrr": 0.5883,
+      "domain": {
+        "top1_acc": 0.25,
+        "top3_acc": 0.5833,
+        "mrr": 0.4634,
+        "mean_pos_cos": 0.739855,
+        "mean_hardest_neg_cos": 0.761083,
+        "mean_margin": -0.021228,
+        "mean_cos_vs_bf16": 0.925671,
+        "min_cos_vs_bf16": 0.895167,
+        "mean_l2_vs_bf16": 0.384404,
+        "sim_matrix_pearson_r": 0.668491
+      },
+      "general": {
+        "top1_acc": 0.7083,
+        "top3_acc": 0.875,
+        "mrr": 0.8052,
+        "mean_pos_cos": 0.771735,
+        "mean_hardest_neg_cos": 0.749996,
+        "mean_margin": 0.021739,
+        "mean_cos_vs_bf16": 0.935793,
+        "min_cos_vs_bf16": 0.900065,
+        "mean_l2_vs_bf16": 0.356834,
+        "sim_matrix_pearson_r": 0.690361
+      },
+      "anisotropy_domain": {
+        "mean_pairwise_cos": 0.693849,
+        "participation_ratio": 31.219,
+        "top1_pc_var_share": 0.077825,
+        "rogue_coord_var_share": 0.003148
+      },
+      "anisotropy_general": {
+        "mean_pairwise_cos": 0.6966,
+        "participation_ratio": 32.992,
+        "top1_pc_var_share": 0.062968,
+        "rogue_coord_var_share": 0.003023
+      }
+    },
+    "exact_block_concat_1_1": {
+      "merge_ms": 0.89,
+      "num_tensors": 40,
+      "harmonic_mrr": 0.5488,
+      "domain": {
+        "top1_acc": 0.2083,
+        "top3_acc": 0.5,
+        "mrr": 0.41,
+        "mean_pos_cos": 0.797659,
+        "mean_hardest_neg_cos": 0.817669,
+        "mean_margin": -0.02001,
+        "mean_cos_vs_bf16": 0.954141,
+        "min_cos_vs_bf16": 0.937182,
+        "mean_l2_vs_bf16": 0.30172,
+        "sim_matrix_pearson_r": 0.677196
+      },
+      "general": {
+        "top1_acc": 0.75,
+        "top3_acc": 0.875,
+        "mrr": 0.8299,
+        "mean_pos_cos": 0.82508,
+        "mean_hardest_neg_cos": 0.805798,
+        "mean_margin": 0.019282,
+        "mean_cos_vs_bf16": 0.959956,
+        "min_cos_vs_bf16": 0.939293,
+        "mean_l2_vs_bf16": 0.281599,
+        "sim_matrix_pearson_r": 0.739208
+      },
+      "anisotropy_domain": {
+        "mean_pairwise_cos": 0.75836,
+        "participation_ratio": 30.404,
+        "top1_pc_var_share": 0.081384,
+        "rogue_coord_var_share": 0.003327
+      },
+      "anisotropy_general": {
+        "mean_pairwise_cos": 0.757303,
+        "participation_ratio": 31.964,
+        "top1_pc_var_share": 0.067105,
+        "rogue_coord_var_share": 0.003047
+      }
+    },
+    "core_two_qr_sum_1_1": {
+      "merge_ms": 35.05,
+      "num_tensors": 40,
+      "harmonic_mrr": 0.5451,
+      "domain": {
+        "top1_acc": 0.2083,
+        "top3_acc": 0.4583,
+        "mrr": 0.411,
+        "mean_pos_cos": 0.799794,
+        "mean_hardest_neg_cos": 0.819605,
+        "mean_margin": -0.019811,
+        "mean_cos_vs_bf16": 0.955305,
+        "min_cos_vs_bf16": 0.939009,
+        "mean_l2_vs_bf16": 0.297885,
+        "sim_matrix_pearson_r": 0.678259
+      },
+      "general": {
+        "top1_acc": 0.7083,
+        "top3_acc": 0.875,
+        "mrr": 0.809,
+        "mean_pos_cos": 0.826508,
+        "mean_hardest_neg_cos": 0.808273,
+        "mean_margin": 0.018235,
+        "mean_cos_vs_bf16": 0.960859,
+        "min_cos_vs_bf16": 0.940231,
+        "mean_l2_vs_bf16": 0.27835,
+        "sim_matrix_pearson_r": 0.73966
+      },
+      "anisotropy_domain": {
+        "mean_pairwise_cos": 0.762078,
+        "participation_ratio": 30.873,
+        "top1_pc_var_share": 0.078546,
+        "rogue_coord_var_share": 0.003332
+      },
+      "anisotropy_general": {
+        "mean_pairwise_cos": 0.760285,
+        "participation_ratio": 32.223,
+        "top1_pc_var_share": 0.066746,
+        "rogue_coord_var_share": 0.003015
+      }
+    },
+    "core_two_qr_weighted_0.5_1.0": {
+      "merge_ms": 21.78,
+      "num_tensors": 40,
+      "harmonic_mrr": 0.5423,
+      "domain": {
+        "top1_acc": 0.2083,
+        "top3_acc": 0.4583,
+        "mrr": 0.4141,
+        "mean_pos_cos": 0.770677,
+        "mean_hardest_neg_cos": 0.791927,
+        "mean_margin": -0.02125,
+        "mean_cos_vs_bf16": 0.945528,
+        "min_cos_vs_bf16": 0.922984,
+        "mean_l2_vs_bf16": 0.328846,
+        "sim_matrix_pearson_r": 0.679826
+      },
+      "general": {
+        "top1_acc": 0.6667,
+        "top3_acc": 0.875,
+        "mrr": 0.7855,
+        "mean_pos_cos": 0.800742,
+        "mean_hardest_neg_cos": 0.78039,
+        "mean_margin": 0.020352,
+        "mean_cos_vs_bf16": 0.952912,
+        "min_cos_vs_bf16": 0.924486,
+        "mean_l2_vs_bf16": 0.305347,
+        "sim_matrix_pearson_r": 0.723946
+      },
+      "anisotropy_domain": {
+        "mean_pairwise_cos": 0.7282,
+        "participation_ratio": 30.936,
+        "top1_pc_var_share": 0.078813,
+        "rogue_coord_var_share": 0.00331
+      },
+      "anisotropy_general": {
+        "mean_pairwise_cos": 0.729107,
+        "participation_ratio": 32.654,
+        "top1_pc_var_share": 0.064538,
+        "rogue_coord_var_share": 0.003017
+      }
+    },
+    "core_tsv_normmatch": {
+      "merge_ms": 35.15,
+      "num_tensors": 40,
+      "harmonic_mrr": 0.5041,
+      "domain": {
+        "top1_acc": 0.1667,
+        "top3_acc": 0.5,
+        "mrr": 0.3709,
+        "mean_pos_cos": 0.814141,
+        "mean_hardest_neg_cos": 0.834355,
+        "mean_margin": -0.020214,
+        "mean_cos_vs_bf16": 0.956343,
+        "min_cos_vs_bf16": 0.937701,
+        "mean_l2_vs_bf16": 0.294484,
+        "sim_matrix_pearson_r": 0.70188
+      },
+      "general": {
+        "top1_acc": 0.6667,
+        "top3_acc": 0.875,
+        "mrr": 0.7867,
+        "mean_pos_cos": 0.840598,
+        "mean_hardest_neg_cos": 0.823803,
+        "mean_margin": 0.016796,
+        "mean_cos_vs_bf16": 0.963005,
+        "min_cos_vs_bf16": 0.942557,
+        "mean_l2_vs_bf16": 0.270887,
+        "sim_matrix_pearson_r": 0.748324
+      },
+      "anisotropy_domain": {
+        "mean_pairwise_cos": 0.779286,
+        "participation_ratio": 30.46,
+        "top1_pc_var_share": 0.08205,
+        "rogue_coord_var_share": 0.00344
+      },
+      "anisotropy_general": {
+        "mean_pairwise_cos": 0.779096,
+        "participation_ratio": 32.386,
+        "top1_pc_var_share": 0.066169,
+        "rogue_coord_var_share": 0.00308
+      }
+    },
+    "core_tsv_rawscale": {
+      "merge_ms": 30.9,
+      "num_tensors": 40,
+      "harmonic_mrr": 0.5463,
+      "domain": {
+        "top1_acc": 0.2083,
+        "top3_acc": 0.5,
+        "mrr": 0.4115,
+        "mean_pos_cos": 0.799142,
+        "mean_hardest_neg_cos": 0.81828,
+        "mean_margin": -0.019137,
+        "mean_cos_vs_bf16": 0.95432,
+        "min_cos_vs_bf16": 0.936837,
+        "mean_l2_vs_bf16": 0.301147,
+        "sim_matrix_pearson_r": 0.675309
+      },
+      "general": {
+        "top1_acc": 0.7083,
+        "top3_acc": 0.875,
+        "mrr": 0.8125,
+        "mean_pos_cos": 0.825152,
+        "mean_hardest_neg_cos": 0.806265,
+        "mean_margin": 0.018887,
+        "mean_cos_vs_bf16": 0.959737,
+        "min_cos_vs_bf16": 0.938905,
+        "mean_l2_vs_bf16": 0.282391,
+        "sim_matrix_pearson_r": 0.73764
+      },
+      "anisotropy_domain": {
+        "mean_pairwise_cos": 0.761591,
+        "participation_ratio": 31.141,
+        "top1_pc_var_share": 0.076939,
+        "rogue_coord_var_share": 0.003308
+      },
+      "anisotropy_general": {
+        "mean_pairwise_cos": 0.758299,
+        "participation_ratio": 32.259,
+        "top1_pc_var_share": 0.067243,
+        "rogue_coord_var_share": 0.002985
+      }
+    },
+    "core_iso_c_normmatch": {
+      "merge_ms": 25.52,
+      "num_tensors": 40,
+      "harmonic_mrr": 0.5023,
+      "domain": {
+        "top1_acc": 0.2083,
+        "top3_acc": 0.4167,
+        "mrr": 0.3757,
+        "mean_pos_cos": 0.841415,
+        "mean_hardest_neg_cos": 0.861002,
+        "mean_margin": -0.019588,
+        "mean_cos_vs_bf16": 0.967628,
+        "min_cos_vs_bf16": 0.951448,
+        "mean_l2_vs_bf16": 0.253191,
+        "sim_matrix_pearson_r": 0.750716
+      },
+      "general": {
+        "top1_acc": 0.625,
+        "top3_acc": 0.8333,
+        "mrr": 0.7578,
+        "mean_pos_cos": 0.863107,
+        "mean_hardest_neg_cos": 0.849794,
+        "mean_margin": 0.013313,
+        "mean_cos_vs_bf16": 0.973477,
+        "min_cos_vs_bf16": 0.953522,
+        "mean_l2_vs_bf16": 0.229098,
+        "sim_matrix_pearson_r": 0.784446
+      },
+      "anisotropy_domain": {
+        "mean_pairwise_cos": 0.816425,
+        "participation_ratio": 32.688,
+        "top1_pc_var_share": 0.070641,
+        "rogue_coord_var_share": 0.003082
+      },
+      "anisotropy_general": {
+        "mean_pairwise_cos": 0.812615,
+        "participation_ratio": 33.073,
+        "top1_pc_var_share": 0.064873,
+        "rogue_coord_var_share": 0.003262
+      }
+    },
+    "core_iso_cts_normmatch": {
+      "merge_ms": 35.99,
+      "num_tensors": 40,
+      "harmonic_mrr": 0.5221,
+      "domain": {
+        "top1_acc": 0.2083,
+        "top3_acc": 0.4167,
+        "mrr": 0.3954,
+        "mean_pos_cos": 0.829565,
+        "mean_hardest_neg_cos": 0.849026,
+        "mean_margin": -0.019461,
+        "mean_cos_vs_bf16": 0.965275,
+        "min_cos_vs_bf16": 0.950598,
+        "mean_l2_vs_bf16": 0.262364,
+        "sim_matrix_pearson_r": 0.721434
+      },
+      "general": {
+        "top1_acc": 0.625,
+        "top3_acc": 0.875,
+        "mrr": 0.7683,
+        "mean_pos_cos": 0.854269,
+        "mean_hardest_neg_cos": 0.840171,
+        "mean_margin": 0.014099,
+        "mean_cos_vs_bf16": 0.970916,
+        "min_cos_vs_bf16": 0.949494,
+        "mean_l2_vs_bf16": 0.2399,
+        "sim_matrix_pearson_r": 0.754609
+      },
+      "anisotropy_domain": {
+        "mean_pairwise_cos": 0.799851,
+        "participation_ratio": 31.455,
+        "top1_pc_var_share": 0.078421,
+        "rogue_coord_var_share": 0.003231
+      },
+      "anisotropy_general": {
+        "mean_pairwise_cos": 0.798183,
+        "participation_ratio": 32.533,
+        "top1_pc_var_share": 0.068162,
+        "rogue_coord_var_share": 0.003279
+      }
+    },
+    "core_iso_cts_weighted_0.5_1.0": {
+      "merge_ms": 32.26,
+      "num_tensors": 40,
+      "harmonic_mrr": 0.4846,
+      "domain": {
+        "top1_acc": 0.1667,
+        "top3_acc": 0.4583,
+        "mrr": 0.3576,
+        "mean_pos_cos": 0.824728,
+        "mean_hardest_neg_cos": 0.844875,
+        "mean_margin": -0.020148,
+        "mean_cos_vs_bf16": 0.963925,
+        "min_cos_vs_bf16": 0.945435,
+        "mean_l2_vs_bf16": 0.267288,
+        "sim_matrix_pearson_r": 0.751576
+      },
+      "general": {
+        "top1_acc": 0.625,
+        "top3_acc": 0.8333,
+        "mrr": 0.7513,
+        "mean_pos_cos": 0.8501,
+        "mean_hardest_neg_cos": 0.838185,
+        "mean_margin": 0.011915,
+        "mean_cos_vs_bf16": 0.971132,
+        "min_cos_vs_bf16": 0.948577,
+        "mean_l2_vs_bf16": 0.238819,
+        "sim_matrix_pearson_r": 0.760993
+      },
+      "anisotropy_domain": {
+        "mean_pairwise_cos": 0.797992,
+        "participation_ratio": 32.769,
+        "top1_pc_var_share": 0.071494,
+        "rogue_coord_var_share": 0.003202
+      },
+      "anisotropy_general": {
+        "mean_pairwise_cos": 0.797905,
+        "participation_ratio": 33.529,
+        "top1_pc_var_share": 0.063719,
+        "rogue_coord_var_share": 0.003007
+      }
+    },
+    "core_ties_normmatch": {
+      "merge_ms": 30.96,
+      "num_tensors": 40,
+      "harmonic_mrr": 0.5395,
+      "domain": {
+        "top1_acc": 0.25,
+        "top3_acc": 0.4583,
+        "mrr": 0.4108,
+        "mean_pos_cos": 0.823546,
+        "mean_hardest_neg_cos": 0.842278,
+        "mean_margin": -0.018732,
+        "mean_cos_vs_bf16": 0.959351,
+        "min_cos_vs_bf16": 0.941859,
+        "mean_l2_vs_bf16": 0.284108,
+        "sim_matrix_pearson_r": 0.705236
+      },
+      "general": {
+        "top1_acc": 0.6667,
+        "top3_acc": 0.875,
+        "mrr": 0.7857,
+        "mean_pos_cos": 0.848654,
+        "mean_hardest_neg_cos": 0.832901,
+        "mean_margin": 0.015754,
+        "mean_cos_vs_bf16": 0.965368,
+        "min_cos_vs_bf16": 0.946138,
+        "mean_l2_vs_bf16": 0.262147,
+        "sim_matrix_pearson_r": 0.747115
+      },
+      "anisotropy_domain": {
+        "mean_pairwise_cos": 0.790211,
+        "participation_ratio": 30.416,
+        "top1_pc_var_share": 0.08341,
+        "rogue_coord_var_share": 0.003345
+      },
+      "anisotropy_general": {
+        "mean_pairwise_cos": 0.790109,
+        "participation_ratio": 32.296,
+        "top1_pc_var_share": 0.06695,
+        "rogue_coord_var_share": 0.003114
+      }
+    },
+    "core_dare_ties_normmatch": {
+      "merge_ms": 29.74,
+      "num_tensors": 40,
+      "harmonic_mrr": 0.5466,
+      "domain": {
+        "top1_acc": 0.25,
+        "top3_acc": 0.5,
+        "mrr": 0.4131,
+        "mean_pos_cos": 0.830544,
+        "mean_hardest_neg_cos": 0.84896,
+        "mean_margin": -0.018416,
+        "mean_cos_vs_bf16": 0.960697,
+        "min_cos_vs_bf16": 0.941768,
+        "mean_l2_vs_bf16": 0.279195,
+        "sim_matrix_pearson_r": 0.682778
+      },
+      "general": {
+        "top1_acc": 0.7083,
+        "top3_acc": 0.875,
+        "mrr": 0.8075,
+        "mean_pos_cos": 0.855726,
+        "mean_hardest_neg_cos": 0.839528,
+        "mean_margin": 0.016198,
+        "mean_cos_vs_bf16": 0.967017,
+        "min_cos_vs_bf16": 0.943414,
+        "mean_l2_vs_bf16": 0.255781,
+        "sim_matrix_pearson_r": 0.751935
+      },
+      "anisotropy_domain": {
+        "mean_pairwise_cos": 0.79911,
+        "participation_ratio": 30.642,
+        "top1_pc_var_share": 0.082668,
+        "rogue_coord_var_share": 0.003326
+      },
+      "anisotropy_general": {
+        "mean_pairwise_cos": 0.798719,
+        "participation_ratio": 32.135,
+        "top1_pc_var_share": 0.066613,
+        "rogue_coord_var_share": 0.003129
+      }
+    }
+  },
+  "sealed_best_merged_patch": {
+    "winning_method": "core_dare_ties_normmatch",
+    "patch_meta": {
+      "filename": "patch_merged_core_best.gtn2d",
+      "size_bytes": 2577344,
+      "size_mb": 2.4579,
+      "under_5mb_limit": true,
+      "num_repaired_tensors": 40,
+      "sha256": "183a3ccee49cc45cb5e757559b78259ba82311a678810a588541f9e737557cc1",
+      "istar8_hex": "6bb0fec286ddfeb2d181aa2039d8277dea07854f66bd5c75d01c394606c729c4",
+      "val5_guard": 964766171
+    },
+    "domain_from_disk": {
+      "top1_acc": 0.25,
+      "top3_acc": 0.5,
+      "mrr": 0.4131,
+      "mean_pos_cos": 0.830545,
+      "mean_hardest_neg_cos": 0.848962,
+      "mean_margin": -0.018417,
+      "mean_cos_vs_bf16": 0.960697,
+      "min_cos_vs_bf16": 0.941767,
+      "mean_l2_vs_bf16": 0.279195,
+      "sim_matrix_pearson_r": 0.682779
+    },
+    "general_from_disk": {
+      "top1_acc": 0.7083,
+      "top3_acc": 0.875,
+      "mrr": 0.8075,
+      "mean_pos_cos": 0.855726,
+      "mean_hardest_neg_cos": 0.839529,
+      "mean_margin": 0.016198,
+      "mean_cos_vs_bf16": 0.967018,
+      "min_cos_vs_bf16": 0.943413,
+      "mean_l2_vs_bf16": 0.255781,
+      "sim_matrix_pearson_r": 0.751944
+    }
+  }
+}

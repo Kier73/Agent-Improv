@@ -1,0 +1,95 @@
+{
+  "schema_version": "certified_ramsey_r36_probe_v1",
+  "total_runtime_s": 9.482,
+  "lower_bound_certified": {
+    "theorem": "R(3,6) > 17",
+    "n_vars": 136,
+    "n_clauses": 13056,
+    "status": "SAT",
+    "conflicts": 832,
+    "cnf_model_verified": true,
+    "direct_graph_check": {
+      "n_vertices": 17,
+      "red_edges": 41,
+      "blue_edges": 95,
+      "red_K_r_found": 0,
+      "blue_K_s_found": 0,
+      "min_red_deg": 4,
+      "max_red_deg": 5,
+      "graph_witness_valid": true
+    },
+    "elapsed_ms": 105.95
+  },
+  "base_lemma_3way_lrat_certified": {
+    "label": "Lemma_R(3,4)<=9_pure_base",
+    "n_vars": 36,
+    "n_clauses": 210,
+    "status": "UNSAT",
+    "lrat_verified_3way": true,
+    "verifiers_passed": [
+      "rust",
+      "python",
+      "wasm0"
+    ],
+    "wasm_imports": 0,
+    "total_conflicts": 11470,
+    "lrat_steps": 11286,
+    "lrat_sha256": "b5ea51b8b81cbb1ca2c3d658844ad61bcac6ae85c14d31b108b3f407cadacf10",
+    "elapsed_ms": 7021.48
+  },
+  "corollary_r35_le_14": "Follows algebraically from R(3,4)<=9 via Erdos-Szekeres (d'>=5 -> blue K_5; d'<=4 -> |N_B(1)|>=9=R(3,4)).",
+  "r36_two_level_decomposition_probes": {
+    "case_d4_d2_4": {
+      "encoding_meta": {
+        "n": 18,
+        "d1_red_v1": 4,
+        "d2_red_w_in_NB1": 4,
+        "vertex_w": 6,
+        "base_vars": 153,
+        "base_clauses": 19380,
+        "fixed_vars": 41,
+        "residual_vars": 112,
+        "residual_clauses": 10030
+      },
+      "probe_budget_conflicts": 30000,
+      "status": "UNKNOWN",
+      "conflicts": 30001,
+      "elapsed_ms": 574.5
+    },
+    "case_d5_d2_3": {
+      "encoding_meta": {
+        "n": 18,
+        "d1_red_v1": 5,
+        "d2_red_w_in_NB1": 3,
+        "vertex_w": 7,
+        "base_vars": 153,
+        "base_clauses": 19380,
+        "fixed_vars": 41,
+        "residual_vars": 112,
+        "residual_clauses": 10186
+      },
+      "probe_budget_conflicts": 30000,
+      "status": "UNKNOWN",
+      "conflicts": 30001,
+      "elapsed_ms": 825.63
+    },
+    "case_d5_d2_4": {
+      "encoding_meta": {
+        "n": 18,
+        "d1_red_v1": 5,
+        "d2_red_w_in_NB1": 4,
+        "vertex_w": 7,
+        "base_vars": 153,
+        "base_clauses": 19380,
+        "fixed_vars": 44,
+        "residual_vars": 109,
+        "residual_clauses": 9660
+      },
+      "probe_budget_conflicts": 30000,
+      "status": "UNKNOWN",
+      "conflicts": 30001,
+      "elapsed_ms": 857.68
+    }
+  },
+  "honest_solver_boundary": "Exact 2-level sound decomposition reduces R(3,6)<=18 from 153 vars / 19,380 clauses to 3 residual cases of 109-112 vars / 9,660-10,186 clauses; lightweight pure-Rust CDCL (vl_core.dll, without inprocessing/BVE/subsumption) hits the 30k-conflict probe cap on all three cases."
+}
