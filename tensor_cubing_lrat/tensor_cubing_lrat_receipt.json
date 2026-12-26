@@ -1,0 +1,719 @@
+{
+  "schema": "vl.tensor-cubing-lrat.v1",
+  "total_elapsed_seconds": 17.746,
+  "track1_tensor_geometry": {
+    "elapsed_seconds": 2.973,
+    "fano_7d_exhaustive_128": {
+      "total_patterns": 128,
+      "sat_count": 16,
+      "unsat_count": 112,
+      "unfolding_7x49_max_sv_diff": 0.0,
+      "sat_i4_values": [
+        210.0
+      ],
+      "unsat_i4_values": [
+        18.0
+      ],
+      "sat_hitchin_signatures": [
+        [
+          0,
+          7
+        ],
+        [
+          7,
+          0
+        ]
+      ],
+      "unsat_hitchin_signatures": [
+        [
+          3,
+          4
+        ],
+        [
+          4,
+          3
+        ]
+      ],
+      "sat_injective_norm_mean": 7.0,
+      "unsat_injective_norm_mean": 5.420206,
+      "perfect_hitchin_separation": true
+    },
+    "high_girth_3xor_scaling": [
+      {
+        "n_vars": 12,
+        "n_equations": 18,
+        "trials": 10,
+        "sat_norm_mean": 20.1898,
+        "unsat_norm_mean": 19.4855,
+        "auroc_sat_vs_unsat": 0.71,
+        "shopm_global_hit_rate_sat": 0.365,
+        "shopm_global_hit_rate_unsat": 0.245
+      },
+      {
+        "n_vars": 18,
+        "n_equations": 27,
+        "trials": 10,
+        "sat_norm_mean": 34.2281,
+        "unsat_norm_mean": 33.3954,
+        "auroc_sat_vs_unsat": 0.62,
+        "shopm_global_hit_rate_sat": 0.23,
+        "shopm_global_hit_rate_unsat": 0.215
+      },
+      {
+        "n_vars": 24,
+        "n_equations": 36,
+        "trials": 10,
+        "sat_norm_mean": 45.406,
+        "unsat_norm_mean": 44.5568,
+        "auroc_sat_vs_unsat": 0.69,
+        "shopm_global_hit_rate_sat": 0.255,
+        "shopm_global_hit_rate_unsat": 0.155
+      }
+    ],
+    "random_3sat_phase_transition": [
+      {
+        "n_vars": 16,
+        "n_clauses": 68,
+        "alpha": 4.26,
+        "sat_count": 13,
+        "unsat_count": 7,
+        "sat_norm_mean": 14.7803,
+        "unsat_norm_mean": 13.9725,
+        "auroc_sat_vs_unsat": 0.5714
+      },
+      {
+        "n_vars": 20,
+        "n_clauses": 85,
+        "alpha": 4.26,
+        "sat_count": 16,
+        "unsat_count": 4,
+        "sat_norm_mean": 14.3829,
+        "unsat_norm_mean": 13.8914,
+        "auroc_sat_vs_unsat": 0.5625
+      },
+      {
+        "n_vars": 24,
+        "n_clauses": 102,
+        "alpha": 4.26,
+        "sat_count": 14,
+        "unsat_count": 6,
+        "sat_norm_mean": 14.5617,
+        "unsat_norm_mean": 13.4243,
+        "auroc_sat_vs_unsat": 0.7976
+      }
+    ]
+  },
+  "track2_cnc_lrat_frontier": {
+    "sat_lower_bound_witnesses": [
+      {
+        "benchmark": "W(2;3,6)_n31_SAT",
+        "n_vars": 31,
+        "n_clauses": 309,
+        "status": "SAT",
+        "model_verified": true,
+        "conflicts": 23,
+        "elapsed_ms": 2.02
+      },
+      {
+        "benchmark": "W(2;4,4)_n34_SAT",
+        "n_vars": 34,
+        "n_clauses": 354,
+        "status": "SAT",
+        "model_verified": true,
+        "conflicts": 79,
+        "elapsed_ms": 2.55
+      },
+      {
+        "benchmark": "W(2;3,7)_n45_SAT",
+        "n_vars": 45,
+        "n_clauses": 634,
+        "status": "SAT",
+        "model_verified": true,
+        "conflicts": 363,
+        "elapsed_ms": 3.46
+      },
+      {
+        "benchmark": "W(2;3,8)_n57_SAT",
+        "n_vars": 57,
+        "n_clauses": 991,
+        "status": "SAT",
+        "model_verified": true,
+        "conflicts": 3072,
+        "elapsed_ms": 19.19
+      },
+      {
+        "benchmark": "R(3,5)_K13_SAT",
+        "n_vars": 78,
+        "n_clauses": 1640,
+        "status": "SAT",
+        "model_verified": true,
+        "conflicts": 3366,
+        "elapsed_ms": 26.96
+      }
+    ],
+    "unsat_cube_and_conquer_3way_lrat": [
+      {
+        "benchmark": "W(2;3,6)_n32_UNSAT",
+        "n_vars": 32,
+        "n_clauses": 330,
+        "cube_depth": 3,
+        "num_cubes": 8,
+        "strategies": {
+          "degree": {
+            "split_vars": [
+              16,
+              17,
+              14
+            ],
+            "cubing_ms": 0.06,
+            "solve_and_certify_ms": 162.67,
+            "status": "UNSAT",
+            "certified": true,
+            "tautological_partition_certified": true,
+            "cubes_refuted": 8,
+            "cubes_total": 8,
+            "rup_verified_3way": true,
+            "verifiers_passed": [
+              "rust",
+              "python",
+              "wasm0"
+            ],
+            "wasm_imports": 0,
+            "total_conflicts": 352,
+            "total_propagations": 3323,
+            "core_formula_clauses": 304,
+            "trimmed_proof_steps": 350,
+            "lrat_verified_3way": true,
+            "lrat_steps": 350,
+            "lrat_total_hints": 3627,
+            "lrat_sha256": "eeaa913f5bfa5cb2f94d5723de4a839ca45cca60b037591c6a232923ae11bc5e",
+            "lrat_verify_ms": {
+              "rust": 0.259,
+              "wasm0": 0.538,
+              "python": 3.736
+            }
+          },
+          "lookahead": {
+            "split_vars": [
+              1,
+              32,
+              2
+            ],
+            "cubing_ms": 3.68,
+            "solve_and_certify_ms": 174.0,
+            "status": "UNSAT",
+            "certified": true,
+            "tautological_partition_certified": true,
+            "cubes_refuted": 8,
+            "cubes_total": 8,
+            "rup_verified_3way": true,
+            "verifiers_passed": [
+              "rust",
+              "python",
+              "wasm0"
+            ],
+            "wasm_imports": 0,
+            "total_conflicts": 516,
+            "total_propagations": 4669,
+            "core_formula_clauses": 305,
+            "trimmed_proof_steps": 512,
+            "lrat_verified_3way": true,
+            "lrat_steps": 512,
+            "lrat_total_hints": 5583,
+            "lrat_sha256": "20016fab73f0cd4cf6bf527b8aa683c21a1d1c9d42d08b1711b2728920def224",
+            "lrat_verify_ms": {
+              "rust": 0.365,
+              "wasm0": 0.708,
+              "python": 5.028
+            }
+          },
+          "tensor_leverage": {
+            "split_vars": [
+              16,
+              18,
+              14
+            ],
+            "cubing_ms": 20.21,
+            "solve_and_certify_ms": 159.46,
+            "status": "UNSAT",
+            "certified": true,
+            "tautological_partition_certified": true,
+            "cubes_refuted": 8,
+            "cubes_total": 8,
+            "rup_verified_3way": true,
+            "verifiers_passed": [
+              "rust",
+              "python",
+              "wasm0"
+            ],
+            "wasm_imports": 0,
+            "total_conflicts": 347,
+            "total_propagations": 3195,
+            "core_formula_clauses": 297,
+            "trimmed_proof_steps": 346,
+            "lrat_verified_3way": true,
+            "lrat_steps": 346,
+            "lrat_total_hints": 3621,
+            "lrat_sha256": "4134639ed8dd49d9e30b17ecd77ffe95453f21b9ec6075713c113aef0fed4e65",
+            "lrat_verify_ms": {
+              "rust": 0.229,
+              "wasm0": 0.584,
+              "python": 3.523
+            }
+          }
+        }
+      },
+      {
+        "benchmark": "W(2;4,4)_n35_UNSAT",
+        "n_vars": 35,
+        "n_clauses": 376,
+        "cube_depth": 3,
+        "num_cubes": 8,
+        "strategies": {
+          "degree": {
+            "split_vars": [
+              13,
+              17,
+              19
+            ],
+            "cubing_ms": 0.07,
+            "solve_and_certify_ms": 153.54,
+            "status": "UNSAT",
+            "certified": true,
+            "tautological_partition_certified": true,
+            "cubes_refuted": 8,
+            "cubes_total": 8,
+            "rup_verified_3way": true,
+            "verifiers_passed": [
+              "rust",
+              "python",
+              "wasm0"
+            ],
+            "wasm_imports": 0,
+            "total_conflicts": 295,
+            "total_propagations": 2608,
+            "core_formula_clauses": 286,
+            "trimmed_proof_steps": 295,
+            "lrat_verified_3way": true,
+            "lrat_steps": 295,
+            "lrat_total_hints": 3010,
+            "lrat_sha256": "512bf119215580123ee63fb455ac0de4db0646e171207ad79b62e106f0362d33",
+            "lrat_verify_ms": {
+              "rust": 0.183,
+              "wasm0": 0.513,
+              "python": 2.937
+            }
+          },
+          "lookahead": {
+            "split_vars": [
+              1,
+              2,
+              3
+            ],
+            "cubing_ms": 9.96,
+            "solve_and_certify_ms": 152.43,
+            "status": "UNSAT",
+            "certified": true,
+            "tautological_partition_certified": true,
+            "cubes_refuted": 8,
+            "cubes_total": 8,
+            "rup_verified_3way": true,
+            "verifiers_passed": [
+              "rust",
+              "python",
+              "wasm0"
+            ],
+            "wasm_imports": 0,
+            "total_conflicts": 267,
+            "total_propagations": 2521,
+            "core_formula_clauses": 284,
+            "trimmed_proof_steps": 269,
+            "lrat_verified_3way": true,
+            "lrat_steps": 269,
+            "lrat_total_hints": 3077,
+            "lrat_sha256": "e95aec68e905a2db055186471027c7c889044bbc59a725453d6803835d65ccd2",
+            "lrat_verify_ms": {
+              "rust": 0.202,
+              "wasm0": 0.594,
+              "python": 3.141
+            }
+          },
+          "tensor_leverage": {
+            "split_vars": [
+              13,
+              17,
+              19
+            ],
+            "cubing_ms": 0.08,
+            "solve_and_certify_ms": 155.07,
+            "status": "UNSAT",
+            "certified": true,
+            "tautological_partition_certified": true,
+            "cubes_refuted": 8,
+            "cubes_total": 8,
+            "rup_verified_3way": true,
+            "verifiers_passed": [
+              "rust",
+              "python",
+              "wasm0"
+            ],
+            "wasm_imports": 0,
+            "total_conflicts": 295,
+            "total_propagations": 2608,
+            "core_formula_clauses": 286,
+            "trimmed_proof_steps": 295,
+            "lrat_verified_3way": true,
+            "lrat_steps": 295,
+            "lrat_total_hints": 3010,
+            "lrat_sha256": "512bf119215580123ee63fb455ac0de4db0646e171207ad79b62e106f0362d33",
+            "lrat_verify_ms": {
+              "rust": 0.207,
+              "wasm0": 0.555,
+              "python": 3.229
+            }
+          }
+        }
+      },
+      {
+        "benchmark": "R(3,5)_K14_UNSAT",
+        "n_vars": 91,
+        "n_clauses": 2440,
+        "cube_depth": 3,
+        "num_cubes": 8,
+        "strategies": {
+          "degree": {
+            "split_vars": [
+              4,
+              5,
+              6
+            ],
+            "cubing_ms": 0.74,
+            "solve_and_certify_ms": 1363.15,
+            "status": "UNSAT",
+            "certified": true,
+            "tautological_partition_certified": true,
+            "cubes_refuted": 8,
+            "cubes_total": 8,
+            "rup_verified_3way": true,
+            "verifiers_passed": [
+              "rust",
+              "python",
+              "wasm0"
+            ],
+            "wasm_imports": 0,
+            "total_conflicts": 4282,
+            "total_propagations": 52942,
+            "core_formula_clauses": 842,
+            "trimmed_proof_steps": 4003,
+            "lrat_verified_3way": true,
+            "lrat_steps": 4003,
+            "lrat_total_hints": 77435,
+            "lrat_sha256": "bc000adc400466bcb77549412f48e6ca37198888bad5373bb5944521d828da44",
+            "lrat_verify_ms": {
+              "rust": 3.651,
+              "wasm0": 4.5,
+              "python": 77.628
+            }
+          },
+          "lookahead": {
+            "split_vars": [
+              5,
+              6,
+              7
+            ],
+            "cubing_ms": 198.09,
+            "solve_and_certify_ms": 1621.89,
+            "status": "UNSAT",
+            "certified": true,
+            "tautological_partition_certified": true,
+            "cubes_refuted": 8,
+            "cubes_total": 8,
+            "rup_verified_3way": true,
+            "verifiers_passed": [
+              "rust",
+              "python",
+              "wasm0"
+            ],
+            "wasm_imports": 0,
+            "total_conflicts": 4343,
+            "total_propagations": 54756,
+            "core_formula_clauses": 868,
+            "trimmed_proof_steps": 4073,
+            "lrat_verified_3way": true,
+            "lrat_steps": 4073,
+            "lrat_total_hints": 73459,
+            "lrat_sha256": "c4c51692585b4c3fefc5045fbd4e60a74abd0a8597c0ee1ec28c04f576e86fa2",
+            "lrat_verify_ms": {
+              "rust": 4.011,
+              "wasm0": 4.739,
+              "python": 81.665
+            }
+          },
+          "tensor_leverage": {
+            "split_vars": [
+              88,
+              25,
+              91
+            ],
+            "cubing_ms": 393.17,
+            "solve_and_certify_ms": 3579.83,
+            "status": "UNSAT",
+            "certified": true,
+            "tautological_partition_certified": true,
+            "cubes_refuted": 8,
+            "cubes_total": 8,
+            "rup_verified_3way": true,
+            "verifiers_passed": [
+              "rust",
+              "python",
+              "wasm0"
+            ],
+            "wasm_imports": 0,
+            "total_conflicts": 8919,
+            "total_propagations": 96841,
+            "core_formula_clauses": 890,
+            "trimmed_proof_steps": 8466,
+            "lrat_verified_3way": true,
+            "lrat_steps": 8466,
+            "lrat_total_hints": 137730,
+            "lrat_sha256": "fd9ec1a11c89c666774123ed6adccf5afb481808106fef85b680bc7e4ac23a75",
+            "lrat_verify_ms": {
+              "rust": 6.938,
+              "wasm0": 8.514,
+              "python": 164.575
+            }
+          }
+        }
+      },
+      {
+        "benchmark": "W(2;3,7)_n46_UNSAT",
+        "n_vars": 46,
+        "n_clauses": 663,
+        "cube_depth": 4,
+        "num_cubes": 16,
+        "strategies": {
+          "degree": {
+            "split_vars": [
+              22,
+              25,
+              21,
+              23
+            ],
+            "cubing_ms": 0.12,
+            "solve_and_certify_ms": 330.8,
+            "status": "UNSAT",
+            "certified": true,
+            "tautological_partition_certified": true,
+            "cubes_refuted": 16,
+            "cubes_total": 16,
+            "rup_verified_3way": true,
+            "verifiers_passed": [
+              "rust",
+              "python",
+              "wasm0"
+            ],
+            "wasm_imports": 0,
+            "total_conflicts": 1455,
+            "total_propagations": 16497,
+            "core_formula_clauses": 634,
+            "trimmed_proof_steps": 1385,
+            "lrat_verified_3way": true,
+            "lrat_steps": 1385,
+            "lrat_total_hints": 16243,
+            "lrat_sha256": "92b07553f6d664619e7f7fec6973c80d207f1799ff7e292ae3834fa96a1c805b",
+            "lrat_verify_ms": {
+              "rust": 0.991,
+              "wasm0": 1.4,
+              "python": 15.856
+            }
+          },
+          "lookahead": {
+            "split_vars": [
+              1,
+              46,
+              2,
+              3
+            ],
+            "cubing_ms": 11.47,
+            "solve_and_certify_ms": 514.62,
+            "status": "UNSAT",
+            "certified": true,
+            "tautological_partition_certified": true,
+            "cubes_refuted": 16,
+            "cubes_total": 16,
+            "rup_verified_3way": true,
+            "verifiers_passed": [
+              "rust",
+              "python",
+              "wasm0"
+            ],
+            "wasm_imports": 0,
+            "total_conflicts": 2277,
+            "total_propagations": 25666,
+            "core_formula_clauses": 638,
+            "trimmed_proof_steps": 2250,
+            "lrat_verified_3way": true,
+            "lrat_steps": 2250,
+            "lrat_total_hints": 29024,
+            "lrat_sha256": "ca9e7bd24f3cf92363047b6c1c650d61bf6d65f27bda9aa2183b93d42047d033",
+            "lrat_verify_ms": {
+              "rust": 1.377,
+              "wasm0": 2.132,
+              "python": 27.314
+            }
+          },
+          "tensor_leverage": {
+            "split_vars": [
+              22,
+              24,
+              26,
+              20
+            ],
+            "cubing_ms": 42.72,
+            "solve_and_certify_ms": 337.59,
+            "status": "UNSAT",
+            "certified": true,
+            "tautological_partition_certified": true,
+            "cubes_refuted": 16,
+            "cubes_total": 16,
+            "rup_verified_3way": true,
+            "verifiers_passed": [
+              "rust",
+              "python",
+              "wasm0"
+            ],
+            "wasm_imports": 0,
+            "total_conflicts": 1439,
+            "total_propagations": 16451,
+            "core_formula_clauses": 625,
+            "trimmed_proof_steps": 1389,
+            "lrat_verified_3way": true,
+            "lrat_steps": 1388,
+            "lrat_total_hints": 16659,
+            "lrat_sha256": "4da14b9745c09c4cd97573a09af9bb56d95ba84c078e3e73f7176a650ed25e73",
+            "lrat_verify_ms": {
+              "rust": 0.894,
+              "wasm0": 1.287,
+              "python": 17.168
+            }
+          }
+        }
+      },
+      {
+        "benchmark": "W(2;3,8)_n58_UNSAT",
+        "n_vars": 58,
+        "n_clauses": 1027,
+        "cube_depth": 4,
+        "num_cubes": 16,
+        "strategies": {
+          "degree": {
+            "split_vars": [
+              29,
+              30,
+              28,
+              31
+            ],
+            "cubing_ms": 0.17,
+            "solve_and_certify_ms": 957.66,
+            "status": "UNSAT",
+            "certified": true,
+            "tautological_partition_certified": true,
+            "cubes_refuted": 16,
+            "cubes_total": 16,
+            "rup_verified_3way": true,
+            "verifiers_passed": [
+              "rust",
+              "python",
+              "wasm0"
+            ],
+            "wasm_imports": 0,
+            "total_conflicts": 4044,
+            "total_propagations": 53617,
+            "core_formula_clauses": 983,
+            "trimmed_proof_steps": 3636,
+            "lrat_verified_3way": true,
+            "lrat_steps": 3558,
+            "lrat_total_hints": 48904,
+            "lrat_sha256": "ea0228c6a207500960286df03da1d96b720fa296027f4eb526bacd8ea183b5df",
+            "lrat_verify_ms": {
+              "rust": 2.641,
+              "wasm0": 2.948,
+              "python": 48.068
+            }
+          },
+          "lookahead": {
+            "split_vars": [
+              1,
+              58,
+              2,
+              3
+            ],
+            "cubing_ms": 22.58,
+            "solve_and_certify_ms": 3392.61,
+            "status": "UNSAT",
+            "certified": true,
+            "tautological_partition_certified": true,
+            "cubes_refuted": 16,
+            "cubes_total": 16,
+            "rup_verified_3way": true,
+            "verifiers_passed": [
+              "rust",
+              "python",
+              "wasm0"
+            ],
+            "wasm_imports": 0,
+            "total_conflicts": 8847,
+            "total_propagations": 115352,
+            "core_formula_clauses": 996,
+            "trimmed_proof_steps": 8696,
+            "lrat_verified_3way": true,
+            "lrat_steps": 8692,
+            "lrat_total_hints": 124210,
+            "lrat_sha256": "4df91e6be94d7bc74fa4548adc907b979a6ff5021291b340011725e1dd19d079",
+            "lrat_verify_ms": {
+              "rust": 6.264,
+              "wasm0": 7.209,
+              "python": 126.196
+            }
+          },
+          "tensor_leverage": {
+            "split_vars": [
+              29,
+              31,
+              27,
+              33
+            ],
+            "cubing_ms": 78.16,
+            "solve_and_certify_ms": 877.14,
+            "status": "UNSAT",
+            "certified": true,
+            "tautological_partition_certified": true,
+            "cubes_refuted": 16,
+            "cubes_total": 16,
+            "rup_verified_3way": true,
+            "verifiers_passed": [
+              "rust",
+              "python",
+              "wasm0"
+            ],
+            "wasm_imports": 0,
+            "total_conflicts": 3931,
+            "total_propagations": 52500,
+            "core_formula_clauses": 983,
+            "trimmed_proof_steps": 3443,
+            "lrat_verified_3way": true,
+            "lrat_steps": 3387,
+            "lrat_total_hints": 46716,
+            "lrat_sha256": "db1e5d6226a5f50f972b04ae8c921a9025962432fd043f853b3155f50fec6408",
+            "lrat_verify_ms": {
+              "rust": 2.445,
+              "wasm0": 2.979,
+              "python": 45.587
+            }
+          }
+        }
+      }
+    ],
+    "elapsed_seconds": 14.773
+  }
+}

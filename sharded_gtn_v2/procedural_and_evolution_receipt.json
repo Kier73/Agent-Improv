@@ -1,0 +1,100 @@
+{
+  "schema": "vl.procedural-and-evolution-receipt.v1",
+  "elapsed_seconds": 2.714,
+  "procedural_generation": {
+    "reference_tensor": "language_model.layers.5.mlp.gate_proj.weight",
+    "shape": [
+      2048,
+      512
+    ],
+    "bf16_bytes": 2097152,
+    "svd_lowrank_curve": [
+      {
+        "rank": 16,
+        "encoded_bytes": 98641,
+        "effective_bpp": 0.7526,
+        "compression_vs_bf16": 21.26,
+        "cosine": 0.364569,
+        "rmse": 0.040571
+      },
+      {
+        "rank": 32,
+        "encoded_bytes": 195584,
+        "effective_bpp": 1.4922,
+        "compression_vs_bf16": 10.72,
+        "cosine": 0.450363,
+        "rmse": 0.038901
+      },
+      {
+        "rank": 64,
+        "encoded_bytes": 387743,
+        "effective_bpp": 2.9582,
+        "compression_vs_bf16": 5.41,
+        "cosine": 0.565816,
+        "rmse": 0.035924
+      },
+      {
+        "rank": 128,
+        "encoded_bytes": 770636,
+        "effective_bpp": 5.8795,
+        "compression_vs_bf16": 2.72,
+        "cosine": 0.711366,
+        "rmse": 0.030621
+      }
+    ],
+    "procedural_synthesis": {
+      "recipe": {
+        "schema": "vl.procedural-layer-recipe.v1",
+        "reference_tensor": "language_model.layers.5.mlp.gate_proj.weight",
+        "shape": [
+          2048,
+          512
+        ],
+        "seed": 1311768467463790320,
+        "spectral_rank": 32,
+        "singular_top": 9.18588,
+        "singular_decay": 0.218621,
+        "bulk_std": 0.02614
+      },
+      "recipe_bytes": 241,
+      "output_bf16_equivalent_bytes": 2097152,
+      "expansion_ratio": 8701.9,
+      "bit_exact_reproducible": true,
+      "synth_std": 0.039987,
+      "ref_std": 0.043567
+    }
+  },
+  "self_improvement_cycle": {
+    "target_tensor": "language_model.layers.5.mlp.gate_proj.weight",
+    "base_chunk_filename": "chunk_0026_language_model.gtn2c",
+    "base_chunk_size_bytes": 4961856,
+    "base_chunk_rewritten": false,
+    "delta_filename": "delta_0001_lm_l5_gate_proj_r16.gtn2d",
+    "delta_size_bytes": 87680,
+    "delta_under_5mb": true,
+    "base_cosine": 0.99319,
+    "improved_cosine": 0.993658,
+    "cosine_gain": 0.000467,
+    "base_rmse": 0.005112,
+    "improved_rmse": 0.004931,
+    "rmse_reduction_pct": 3.52,
+    "monotonic_gate_passed": true,
+    "sheaf_valid_gate": {
+      "admitted": true,
+      "status": "SHEAF_H1_ZERO_ADMITTED",
+      "sheaf_h1_ppm": 0,
+      "threshold_ppm": 50000
+    },
+    "sheaf_adversarial_gate": {
+      "admitted": false,
+      "status": "SHEAF_H1_OBSTRUCTION_REFUSED",
+      "sheaf_h1_ppm": 1000000,
+      "threshold_ppm": 50000
+    },
+    "delta_seal_verified": true,
+    "tamper_1bit_refused": true,
+    "tamper_error": "SHA256_MISMATCH",
+    "manifest_v1_merkle_root": "bbedbc23df769d0690c7aec86704183134e21cc24207d65adcc24a1c9e4c9616",
+    "manifest_v2_merkle_root": "03b26d09afad542b370c23329b3c0af378361f87e314993efc4022319c59f283"
+  }
+}

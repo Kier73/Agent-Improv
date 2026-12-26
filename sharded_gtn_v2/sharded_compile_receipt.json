@@ -1,0 +1,134 @@
+{
+  "schema": "vl.sharded-gtn-compile-receipt.v2",
+  "elapsed_seconds": 68.403,
+  "source_total_bytes": 1488915288,
+  "total_tensors": 1376,
+  "total_params": 744371992,
+  "num_chunks": 82,
+  "max_chunk_bytes_limit": 5000000,
+  "max_chunk_bytes_actual": 4992896,
+  "all_chunks_under_5mb": true,
+  "total_chunk_bytes": 329958912,
+  "effective_bpp": 3.5462,
+  "compression_ratio_vs_bf16": 4.5119,
+  "global_weight_cosine": 0.999307,
+  "merkle_root": "bbedbc23df769d0690c7aec86704183134e21cc24207d65adcc24a1c9e4c9616",
+  "codec_shard_counts": {
+    "FWHT_Q4G128_ZLIB": 488,
+    "EXACT_Q16_ZLIB": 907
+  },
+  "tower_summary": {
+    "language_model": {
+      "tensors": 413,
+      "shards": 430,
+      "chunks": 30,
+      "params": 271002648,
+      "source_bytes": 542005296,
+      "compressed_payload_bytes": 120320969,
+      "effective_bpp": 3.5519,
+      "compression_ratio": 4.5047,
+      "aggregate_cosine": 0.995986
+    },
+    "vision_tower": {
+      "tensors": 210,
+      "shards": 212,
+      "chunks": 18,
+      "params": 167364608,
+      "source_bytes": 334729216,
+      "compressed_payload_bytes": 74426152,
+      "effective_bpp": 3.5576,
+      "compression_ratio": 4.4975,
+      "aggregate_cosine": 0.999758
+    },
+    "audio_tower": {
+      "tensors": 751,
+      "shards": 751,
+      "chunks": 32,
+      "params": 304825088,
+      "source_bytes": 609650176,
+      "compressed_payload_bytes": 134374195,
+      "effective_bpp": 3.5266,
+      "compression_ratio": 4.537,
+      "aggregate_cosine": 0.999792
+    },
+    "embed_vision": {
+      "tensors": 1,
+      "shards": 1,
+      "chunks": 1,
+      "params": 393216,
+      "source_bytes": 786432,
+      "compressed_payload_bytes": 176689,
+      "effective_bpp": 3.5947,
+      "compression_ratio": 4.4509,
+      "aggregate_cosine": 0.993232
+    },
+    "embed_audio": {
+      "tensors": 1,
+      "shards": 1,
+      "chunks": 1,
+      "params": 786432,
+      "source_bytes": 1572864,
+      "compressed_payload_bytes": 352622,
+      "effective_bpp": 3.5871,
+      "compression_ratio": 4.4605,
+      "aggregate_cosine": 0.99323
+    }
+  },
+  "disk_roundtrip_checks": [
+    {
+      "chunk": "chunk_0000_language_model.gtn2c",
+      "tensor": "language_model.embed_tokens.weight",
+      "codec": "FWHT_Q4G128_ZLIB",
+      "slice_shape": [
+        14656,
+        512
+      ],
+      "cosine": 0.993202,
+      "rmse": 0.005179
+    },
+    {
+      "chunk": "chunk_0030_vision_tower.gtn2c",
+      "tensor": "vision_tower.encoder.layers.0.mlp.down_proj.linear.weight",
+      "codec": "FWHT_Q4G128_ZLIB",
+      "slice_shape": [
+        768,
+        3072
+      ],
+      "cosine": 0.993274,
+      "rmse": 0.002104
+    },
+    {
+      "chunk": "chunk_0048_audio_tower.gtn2c",
+      "tensor": "audio_tower.layers.0.feed_forward1.ffw_layer_1.linear.weight",
+      "codec": "FWHT_Q4G128_ZLIB",
+      "slice_shape": [
+        4096,
+        1024
+      ],
+      "cosine": 0.993235,
+      "rmse": 0.003447
+    },
+    {
+      "chunk": "chunk_0080_embed_vision.gtn2c",
+      "tensor": "embed_vision.embedding_projection.weight",
+      "codec": "FWHT_Q4G128_ZLIB",
+      "slice_shape": [
+        512,
+        768
+      ],
+      "cosine": 0.993232,
+      "rmse": 0.004219
+    },
+    {
+      "chunk": "chunk_0081_embed_audio.gtn2c",
+      "tensor": "embed_audio.embedding_projection.weight",
+      "codec": "FWHT_Q4G128_ZLIB",
+      "slice_shape": [
+        512,
+        1536
+      ],
+      "cosine": 0.99323,
+      "rmse": 0.002985
+    }
+  ]
+}

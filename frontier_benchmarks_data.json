@@ -1,0 +1,511 @@
+{
+  "eca_scaling": [
+    {
+      "case": "rule30_64bit_all1_goe",
+      "conflicts": 4,
+      "n_clauses": 576,
+      "n_vars": 128,
+      "rounds": 1,
+      "rule": 30,
+      "rup_verified_3way": true,
+      "solve_ms": 1.653,
+      "status": "UNSAT",
+      "trimmed_proof_steps": 4,
+      "verifiers_passed": [
+        "rust",
+        "python",
+        "wasm0"
+      ],
+      "width": 64
+    },
+    {
+      "case": "rule30_128bit_all1_goe",
+      "conflicts": 4,
+      "n_clauses": 1152,
+      "n_vars": 256,
+      "rounds": 1,
+      "rule": 30,
+      "rup_verified_3way": true,
+      "solve_ms": 1.945,
+      "status": "UNSAT",
+      "trimmed_proof_steps": 4,
+      "verifiers_passed": [
+        "rust",
+        "python",
+        "wasm0"
+      ],
+      "width": 128
+    },
+    {
+      "case": "rule110_64bit_alt01_goe",
+      "conflicts": 4,
+      "n_clauses": 576,
+      "n_vars": 128,
+      "rounds": 1,
+      "rule": 110,
+      "rup_verified_3way": true,
+      "solve_ms": 1.616,
+      "status": "UNSAT",
+      "trimmed_proof_steps": 4,
+      "verifiers_passed": [
+        "rust",
+        "python",
+        "wasm0"
+      ],
+      "width": 64
+    },
+    {
+      "case": "rule110_128bit_alt01_goe",
+      "conflicts": 4,
+      "n_clauses": 1152,
+      "n_vars": 256,
+      "rounds": 1,
+      "rule": 110,
+      "rup_verified_3way": true,
+      "solve_ms": 1.995,
+      "status": "UNSAT",
+      "trimmed_proof_steps": 4,
+      "verifiers_passed": [
+        "rust",
+        "python",
+        "wasm0"
+      ],
+      "width": 128
+    },
+    {
+      "case": "rule30_64bit_2r_preimage",
+      "conflicts": 2,
+      "forward_verified": true,
+      "n_clauses": 1088,
+      "n_vars": 192,
+      "propagations": 207,
+      "rounds": 2,
+      "rule": 30,
+      "solve_ms": 1.97,
+      "status": "SAT",
+      "width": 64
+    },
+    {
+      "case": "rule30_128bit_2r_preimage",
+      "conflicts": 4,
+      "forward_verified": true,
+      "n_clauses": 2176,
+      "n_vars": 384,
+      "propagations": 766,
+      "rounds": 2,
+      "rule": 30,
+      "solve_ms": 2.566,
+      "status": "SAT",
+      "width": 128
+    },
+    {
+      "case": "rule30_128bit_3r_preimage",
+      "conflicts": 9,
+      "forward_verified": true,
+      "n_clauses": 3200,
+      "n_vars": 512,
+      "propagations": 1432,
+      "rounds": 3,
+      "rule": 30,
+      "solve_ms": 3.187,
+      "status": "SAT",
+      "width": 128
+    },
+    {
+      "case": "rule30_32bit_4r_preimage",
+      "conflicts": 19,
+      "forward_verified": true,
+      "n_clauses": 1056,
+      "n_vars": 160,
+      "propagations": 824,
+      "rounds": 4,
+      "rule": 30,
+      "solve_ms": 1.998,
+      "status": "SAT",
+      "width": 32
+    },
+    {
+      "case": "rule30_32bit_6r_preimage",
+      "conflicts": 71,
+      "forward_verified": true,
+      "n_clauses": 1568,
+      "n_vars": 224,
+      "propagations": 2164,
+      "rounds": 6,
+      "rule": 30,
+      "solve_ms": 2.463,
+      "status": "SAT",
+      "width": 32
+    },
+    {
+      "case": "rule30_32bit_8r_preimage",
+      "conflicts": 60,
+      "forward_verified": true,
+      "n_clauses": 2080,
+      "n_vars": 288,
+      "propagations": 3218,
+      "rounds": 8,
+      "rule": 30,
+      "solve_ms": 2.911,
+      "status": "SAT",
+      "width": 32
+    }
+  ],
+  "embeddinggemma2_fwht_probe": {
+    "bytes_read_pct": 0.5397,
+    "bytes_read_total": 8035624,
+    "checkpoint_file": "model.safetensors",
+    "checkpoint_total_bytes": 1488915288,
+    "max_involution_abs_err": 3.3527612686157227e-08,
+    "mean_crest_after_fwht256": 4.6543,
+    "mean_crest_before": 9.645,
+    "mean_crest_reduction_factor": 2.0723,
+    "per_tensor": [
+      {
+        "bytes_read": 1048576,
+        "crest_after_fwht256": 4.8327,
+        "crest_before": 5.4716,
+        "crest_reduction_ratio": 1.1322,
+        "full_shape": [
+          512,
+          2048
+        ],
+        "involution_max_abs_err": 1.6763806343078613e-08,
+        "rust_fwht_us": 123,
+        "rust_vs_py_max_abs_err": 0.0,
+        "slice_shape": [
+          256,
+          256
+        ],
+        "tensor": "language_model.layers.0.mlp.down_proj.weight"
+      },
+      {
+        "bytes_read": 262144,
+        "crest_after_fwht256": 4.4821,
+        "crest_before": 5.3396,
+        "crest_reduction_ratio": 1.1913,
+        "full_shape": [
+          2048,
+          512
+        ],
+        "involution_max_abs_err": 2.9802322387695312e-08,
+        "rust_fwht_us": 100,
+        "rust_vs_py_max_abs_err": 0.0,
+        "slice_shape": [
+          256,
+          256
+        ],
+        "tensor": "language_model.layers.0.mlp.gate_proj.weight"
+      },
+      {
+        "bytes_read": 262144,
+        "crest_after_fwht256": 4.7807,
+        "crest_before": 5.2056,
+        "crest_reduction_ratio": 1.0889,
+        "full_shape": [
+          1024,
+          512
+        ],
+        "involution_max_abs_err": 3.166496753692627e-08,
+        "rust_fwht_us": 97,
+        "rust_vs_py_max_abs_err": 0.0,
+        "slice_shape": [
+          256,
+          256
+        ],
+        "tensor": "language_model.layers.0.self_attn.q_proj.weight"
+      },
+      {
+        "bytes_read": 1048576,
+        "crest_after_fwht256": 4.6471,
+        "crest_before": 16.1026,
+        "crest_reduction_ratio": 3.4651,
+        "full_shape": [
+          512,
+          2048
+        ],
+        "involution_max_abs_err": 2.0023435354232788e-08,
+        "rust_fwht_us": 95,
+        "rust_vs_py_max_abs_err": null,
+        "slice_shape": [
+          256,
+          256
+        ],
+        "tensor": "language_model.layers.11.mlp.down_proj.weight"
+      },
+      {
+        "bytes_read": 262144,
+        "crest_after_fwht256": 4.7351,
+        "crest_before": 6.4992,
+        "crest_reduction_ratio": 1.3726,
+        "full_shape": [
+          2048,
+          512
+        ],
+        "involution_max_abs_err": 2.9802322387695312e-08,
+        "rust_fwht_us": 93,
+        "rust_vs_py_max_abs_err": null,
+        "slice_shape": [
+          256,
+          256
+        ],
+        "tensor": "language_model.layers.11.mlp.gate_proj.weight"
+      },
+      {
+        "bytes_read": 262144,
+        "crest_after_fwht256": 4.6591,
+        "crest_before": 11.6589,
+        "crest_reduction_ratio": 2.5024,
+        "full_shape": [
+          2048,
+          512
+        ],
+        "involution_max_abs_err": 2.8870999813079834e-08,
+        "rust_fwht_us": 91,
+        "rust_vs_py_max_abs_err": null,
+        "slice_shape": [
+          256,
+          256
+        ],
+        "tensor": "language_model.layers.11.self_attn.q_proj.weight"
+      },
+      {
+        "bytes_read": 1048576,
+        "crest_after_fwht256": 4.8686,
+        "crest_before": 23.0843,
+        "crest_reduction_ratio": 4.7414,
+        "full_shape": [
+          512,
+          2048
+        ],
+        "involution_max_abs_err": 3.003515303134918e-08,
+        "rust_fwht_us": 91,
+        "rust_vs_py_max_abs_err": null,
+        "slice_shape": [
+          256,
+          256
+        ],
+        "tensor": "language_model.layers.17.mlp.down_proj.weight"
+      },
+      {
+        "bytes_read": 262144,
+        "crest_after_fwht256": 4.3894,
+        "crest_before": 8.2695,
+        "crest_reduction_ratio": 1.884,
+        "full_shape": [
+          2048,
+          512
+        ],
+        "involution_max_abs_err": 3.166496753692627e-08,
+        "rust_fwht_us": 109,
+        "rust_vs_py_max_abs_err": null,
+        "slice_shape": [
+          256,
+          256
+        ],
+        "tensor": "language_model.layers.17.mlp.gate_proj.weight"
+      },
+      {
+        "bytes_read": 262144,
+        "crest_after_fwht256": 5.2858,
+        "crest_before": 6.8977,
+        "crest_reduction_ratio": 1.305,
+        "full_shape": [
+          2048,
+          512
+        ],
+        "involution_max_abs_err": 2.7939677238464355e-08,
+        "rust_fwht_us": 84,
+        "rust_vs_py_max_abs_err": null,
+        "slice_shape": [
+          256,
+          256
+        ],
+        "tensor": "language_model.layers.17.self_attn.q_proj.weight"
+      },
+      {
+        "bytes_read": 1048576,
+        "crest_after_fwht256": 4.6722,
+        "crest_before": 11.2156,
+        "crest_reduction_ratio": 2.4005,
+        "full_shape": [
+          512,
+          2048
+        ],
+        "involution_max_abs_err": 1.4901161193847656e-08,
+        "rust_fwht_us": 84,
+        "rust_vs_py_max_abs_err": null,
+        "slice_shape": [
+          256,
+          256
+        ],
+        "tensor": "language_model.layers.23.mlp.down_proj.weight"
+      },
+      {
+        "bytes_read": 262144,
+        "crest_after_fwht256": 4.4571,
+        "crest_before": 8.4919,
+        "crest_reduction_ratio": 1.9053,
+        "full_shape": [
+          2048,
+          512
+        ],
+        "involution_max_abs_err": 3.3527612686157227e-08,
+        "rust_fwht_us": 83,
+        "rust_vs_py_max_abs_err": null,
+        "slice_shape": [
+          256,
+          256
+        ],
+        "tensor": "language_model.layers.23.mlp.gate_proj.weight"
+      },
+      {
+        "bytes_read": 262144,
+        "crest_after_fwht256": 4.3489,
+        "crest_before": 9.3,
+        "crest_reduction_ratio": 2.1385,
+        "full_shape": [
+          2048,
+          512
+        ],
+        "involution_max_abs_err": 2.9802322387695312e-08,
+        "rust_fwht_us": 82,
+        "rust_vs_py_max_abs_err": null,
+        "slice_shape": [
+          256,
+          256
+        ],
+        "tensor": "language_model.layers.23.self_attn.q_proj.weight"
+      },
+      {
+        "bytes_read": 1048576,
+        "crest_after_fwht256": 4.5747,
+        "crest_before": 14.5474,
+        "crest_reduction_ratio": 3.18,
+        "full_shape": [
+          512,
+          2048
+        ],
+        "involution_max_abs_err": 1.6996636986732483e-08,
+        "rust_fwht_us": 95,
+        "rust_vs_py_max_abs_err": null,
+        "slice_shape": [
+          256,
+          256
+        ],
+        "tensor": "language_model.layers.5.mlp.down_proj.weight"
+      },
+      {
+        "bytes_read": 262144,
+        "crest_after_fwht256": 4.4545,
+        "crest_before": 5.7812,
+        "crest_reduction_ratio": 1.2978,
+        "full_shape": [
+          2048,
+          512
+        ],
+        "involution_max_abs_err": 2.9802322387695312e-08,
+        "rust_fwht_us": 91,
+        "rust_vs_py_max_abs_err": null,
+        "slice_shape": [
+          256,
+          256
+        ],
+        "tensor": "language_model.layers.5.mlp.gate_proj.weight"
+      },
+      {
+        "bytes_read": 262144,
+        "crest_after_fwht256": 4.6263,
+        "crest_before": 6.8098,
+        "crest_reduction_ratio": 1.472,
+        "full_shape": [
+          2048,
+          512
+        ],
+        "involution_max_abs_err": 3.073364496231079e-08,
+        "rust_fwht_us": 98,
+        "rust_vs_py_max_abs_err": null,
+        "slice_shape": [
+          256,
+          256
+        ],
+        "tensor": "language_model.layers.5.self_attn.q_proj.weight"
+      }
+    ],
+    "rust_native_loaded": true,
+    "rust_vs_python_fwht_speedup_est": 2.541,
+    "tensors_probed": 15,
+    "total_tensors_in_header": 1376
+  },
+  "finalizers_64bit": {
+    "murmur3_fmix64_exact_matches": 1000,
+    "murmur3_fmix64_total_us": 1008,
+    "splitmix64_exact_matches": 1000,
+    "splitmix64_total_us": 1646,
+    "trials": 1000
+  },
+  "schema": "vl.frontier-benchmarks.v1",
+  "speck32_arx": [
+    {
+      "case": "speck32_key_recovery_1r_2pairs",
+      "conflicts": 0,
+      "forward_verified": true,
+      "n_clauses": 806,
+      "n_vars": 236,
+      "propagations": 236,
+      "rounds": 1,
+      "solve_ms": 3.722,
+      "status": "SAT"
+    },
+    {
+      "case": "speck32_key_recovery_2r_2pairs",
+      "conflicts": 0,
+      "forward_verified": true,
+      "n_clauses": 1484,
+      "n_vars": 408,
+      "propagations": 408,
+      "rounds": 2,
+      "solve_ms": 3.312,
+      "status": "SAT"
+    },
+    {
+      "case": "speck32_key_recovery_3r_2pairs",
+      "conflicts": 11,
+      "forward_verified": true,
+      "n_clauses": 2162,
+      "n_vars": 580,
+      "propagations": 1087,
+      "rounds": 3,
+      "solve_ms": 2.492,
+      "status": "SAT"
+    },
+    {
+      "case": "speck32_key_recovery_4r_2pairs",
+      "conflicts": 2289,
+      "forward_verified": true,
+      "n_clauses": 2840,
+      "n_vars": 752,
+      "propagations": 131211,
+      "rounds": 4,
+      "solve_ms": 21.234,
+      "status": "SAT"
+    },
+    {
+      "case": "speck32_inconsistent_1r_unsat",
+      "conflicts": 1,
+      "n_clauses": 806,
+      "n_vars": 236,
+      "rounds": 1,
+      "rup_verified_3way": true,
+      "solve_ms": 1.799,
+      "status": "UNSAT",
+      "trimmed_proof_steps": 1,
+      "verifiers_passed": [
+        "rust",
+        "python",
+        "wasm0"
+      ]
+    }
+  ],
+  "total_runtime_ms": 573.1
+}

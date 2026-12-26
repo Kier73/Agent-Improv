@@ -1,0 +1,133 @@
+{
+  "schema": "vl.gtn-adjoint-end2end-repair.v1",
+  "total_elapsed_seconds": 68.084,
+  "adjoint_diag_ms": 2661.97,
+  "end2end_opt_steps": 25,
+  "end2end_opt_ms": 49842.69,
+  "cal_cos_loss_start": 0.01776,
+  "cal_cos_loss_end": 0.000894,
+  "top_10_adjoint_sensitive_layers": [
+    {
+      "tensor": "language_model.embedding_projection.weight",
+      "shape": [
+        768,
+        512
+      ],
+      "adjoint_sensitivity": 0.008213,
+      "grad_frob_norm": 0.002991
+    },
+    {
+      "tensor": "language_model.layers.23.self_attn.o_proj.weight",
+      "shape": [
+        512,
+        2048
+      ],
+      "adjoint_sensitivity": 0.003416,
+      "grad_frob_norm": 0.144217
+    },
+    {
+      "tensor": "language_model.layers.23.self_attn.v_proj.weight",
+      "shape": [
+        512,
+        512
+      ],
+      "adjoint_sensitivity": 0.002563,
+      "grad_frob_norm": 0.081346
+    },
+    {
+      "tensor": "language_model.layers.23.mlp.down_proj.weight",
+      "shape": [
+        512,
+        2048
+      ],
+      "adjoint_sensitivity": 0.001125,
+      "grad_frob_norm": 0.153043
+    },
+    {
+      "tensor": "language_model.ple.per_layer_model_projection.weight",
+      "shape": [
+        12288,
+        512
+      ],
+      "adjoint_sensitivity": 0.000846,
+      "grad_frob_norm": 0.029715
+    },
+    {
+      "tensor": "language_model.layers.10.mlp.down_proj.weight",
+      "shape": [
+        512,
+        2048
+      ],
+      "adjoint_sensitivity": 0.000784,
+      "grad_frob_norm": 0.085309
+    },
+    {
+      "tensor": "language_model.layers.11.mlp.gate_proj.weight",
+      "shape": [
+        2048,
+        512
+      ],
+      "adjoint_sensitivity": 0.000702,
+      "grad_frob_norm": 0.04564
+    },
+    {
+      "tensor": "language_model.layers.9.self_attn.v_proj.weight",
+      "shape": [
+        512,
+        512
+      ],
+      "adjoint_sensitivity": 0.000665,
+      "grad_frob_norm": 0.063638
+    },
+    {
+      "tensor": "language_model.layers.10.self_attn.v_proj.weight",
+      "shape": [
+        512,
+        512
+      ],
+      "adjoint_sensitivity": 0.000629,
+      "grad_frob_norm": 0.064242
+    },
+    {
+      "tensor": "language_model.layers.22.mlp.down_proj.weight",
+      "shape": [
+        512,
+        2048
+      ],
+      "adjoint_sensitivity": 0.000626,
+      "grad_frob_norm": 0.045646
+    }
+  ],
+  "patch": {
+    "filename": "patch_adjoint_end2end.gtn2d",
+    "size_bytes": 2372288,
+    "size_mb": 2.2624,
+    "under_5mb_limit": true,
+    "num_repaired_tensors": 33,
+    "sha256": "67cb8eccb375f3b5acfbca719b1d6988bc381838e0175a27fca1a251f07978e7",
+    "istar8_hex": "b611661f5c756cf786857cd9b15c88a8695725e64a81e67a3dba2cf9e95c32f8",
+    "val5_guard": 722260084
+  },
+  "held_out_evaluation": {
+    "sharded_gtn_v2_base": {
+      "mean_embedding_cosine_vs_bf16": 0.977942,
+      "min_embedding_cosine_vs_bf16": 0.96938,
+      "mean_l2_drift_vs_bf16": 0.209328,
+      "pairwise_sim_pearson_r": 0.941344,
+      "pairwise_sim_mae": 0.012527,
+      "retrieval_top1_acc": 0.5417,
+      "retrieval_mrr": 0.6891,
+      "mean_pos_neg_margin": 0.00093
+    },
+    "sharded_gtn_v2_plus_adjoint_end2end_gtn2d": {
+      "mean_embedding_cosine_vs_bf16": 0.988392,
+      "min_embedding_cosine_vs_bf16": 0.98077,
+      "mean_l2_drift_vs_bf16": 0.151154,
+      "pairwise_sim_pearson_r": 0.943731,
+      "pairwise_sim_mae": 0.018264,
+      "retrieval_top1_acc": 0.5417,
+      "retrieval_mrr": 0.6932,
+      "mean_pos_neg_margin": 0.00524
+    }
+  }
+}
