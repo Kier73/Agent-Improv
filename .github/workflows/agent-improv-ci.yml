@@ -30,15 +30,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
+      - name: Checkout Virtual Layer native and Python reference implementation at workspace root
+        uses: actions/checkout@v4
+        with:
+          repository: Kier73/The-Virtual-Layer
+          path: .
       - name: Checkout Agent Improv
         uses: actions/checkout@v4
         with:
           path: Agent-Improv
-      - name: Checkout Virtual Layer native and Python reference implementation
-        uses: actions/checkout@v4
-        with:
-          repository: Kier73/The-Virtual-Layer
-          path: The Virtual Layer
       - name: Checkout canonical I-star group tables
         uses: actions/checkout@v4
         with:
