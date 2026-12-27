@@ -146,8 +146,12 @@ def build_documents(observations_path: Path) -> tuple[list[dict[str, Any]], dict
                     f"Schema identifier: {schema_id}.",
                 )
 
-    if len(profiles) != 24:
-        raise ValueError(f"expected 24 peer profiles, received {len(profiles)}")
+    repositories = {profile["repository"] for profile in profiles}
+    indexed_repositories = {record["repository"] for record in records}
+    if len(repositories) != 24:
+        raise ValueError(f"expected 24 unique peer profiles, received {len(repositories)}")
+    if indexed_repositories != repositories:
+        raise ValueError("every peer must contribute at least one semantic document")
     if not records:
         raise ValueError("source observations produced no semantic documents")
 
@@ -155,6 +159,10 @@ def build_documents(observations_path: Path) -> tuple[list[dict[str, Any]], dict
         "profile_count": len(profiles),
         "artifact_count": artifact_count,
         "document_count": len(records),
+        "documents_by_repository": {
+            repository: sum(1 for record in records if record["repository"] == repository)
+            for repository in sorted(repositories)
+        },
         "observations_sha256": sha256_bytes(observations_path.read_bytes()),
         "document_kind_counts": {
             kind: sum(1 for record in records if record["kind"] == kind)
