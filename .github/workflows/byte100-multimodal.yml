@@ -4,14 +4,16 @@ on:
     branches: [experiment/100-byte-multimodal-agent-20261227]
     paths:
       - "frontier_benchmarks/byte100_multimodal.py"
-      - "tests/test_byte100_multimodal.py"
       - "frontier_benchmarks/byte100_shared.py"
+      - "tests/test_byte100_multimodal.py"
       - "tests/test_byte100_shared.py"
       - ".github/workflows/byte100-multimodal.yml"
   pull_request:
     paths:
       - "frontier_benchmarks/byte100_multimodal.py"
+      - "frontier_benchmarks/byte100_shared.py"
       - "tests/test_byte100_multimodal.py"
+      - "tests/test_byte100_shared.py"
       - ".github/workflows/byte100-multimodal.yml"
   workflow_dispatch:
 permissions:
@@ -27,11 +29,14 @@ jobs:
           python-version: "3.12"
       - name: Install numerical runtime
         run: python -m pip install --upgrade numpy
-      - name: Verify exact model size and compile
+      - name: Verify exact model sizes and compile
         run: |
           python -m compileall -q frontier_benchmarks/byte100_multimodal.py frontier_benchmarks/byte100_shared.py tests/test_byte100_multimodal.py tests/test_byte100_shared.py
           python -c "from frontier_benchmarks.byte100_multimodal import TinyModel; assert len(TinyModel.train().to_bytes()) == 100"
+          python -c "from frontier_benchmarks.byte100_shared import SharedByteModel; assert len(SharedByteModel.train().to_bytes()) == 100"
       - name: Run tests
         run: python -W error -m unittest tests.test_byte100_multimodal tests.test_byte100_shared -v
-      - name: Emit synthetic report
-        run: python -m frontier_benchmarks.byte100_multimodal\n          python -m frontier_benchmarks.byte100_shared
+      - name: Emit synthetic reports
+        run: |
+          python -m frontier_benchmarks.byte100_multimodal
+          python -m frontier_benchmarks.byte100_shared
