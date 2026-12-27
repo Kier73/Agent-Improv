@@ -21,6 +21,15 @@ MAGIC = b"VLB!"
 MODEL_BYTES = 100
 
 
+def audio_spectral_raster(value) -> np.ndarray:
+    waveform = np.asarray(value, dtype=np.float64).reshape(-1)
+    if waveform.size < 128 or not np.all(np.isfinite(waveform)):
+        raise ValueError("audio waveform must contain at least 128 finite samples")
+    frames = waveform[:128].reshape(8, 16)
+    # Keep all 9 rFFT bins, including Nyquist (bin 8) for each 16-sample frame.
+    return np.log1p(np.abs(np.fft.rfft(frames, axis=1)))
+
+
 def visual_bridge_features(modality: str, value) -> np.ndarray:
     if modality == "vision":
         image = np.asarray(value, dtype=np.float64)
