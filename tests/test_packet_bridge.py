@@ -34,9 +34,11 @@ class PacketBridgeTests(unittest.TestCase):
         self.assertEqual(context.modality, "audio")
         self.assertEqual(context.sequence_index, 7)
         self.assertEqual(context.evidence_status, "observed")
-        self.assertEqual(context.query_sha256, digest(packet.to_token_bytes()))
+        self.assertEqual(context.query_sha256, digest(packet.to_model_bytes()))
         self.assertIn("MODALITY=AUDIO", context.query_text)
-        self.assertIn("SOURCE_SHA256=" + packet.source_sha256, context.query_text)
+        self.assertNotIn("SOURCE_SHA256", context.query_text)
+        self.assertNotIn(packet.packet_id, context.query_text)
+        self.assertEqual(context.source_sha256, packet.source_sha256)
         self.assertEqual(
             context.interpretation_status,
             "structured_observation_context_not_ground_truth",
