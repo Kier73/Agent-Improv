@@ -101,7 +101,6 @@ def _as_modality_value(modality: str, signal: np.ndarray):
 
 def _train_weights(seed: int = 100) -> np.ndarray:
     """Train one tiny four-way linear head per modality, then quantize to int8."""
-    rng = np.random.default_rng(seed)
     all_weights = []
     for modality in MODALITIES:
         # Pair the underlying synthetic examples across modalities. This prevents
@@ -178,9 +177,9 @@ class TinyModel:
 
 def evaluate(seed: int = 20261227, samples_per_class: int = 80) -> dict:
     model = TinyModel.train()
-    rng = np.random.default_rng(seed)
     accuracy, confusion, crossmodal, transfer = {}, {}, [], {}
     for modality in MODALITIES:
+        rng = np.random.default_rng(seed + 1000)
         matrix = np.zeros((CLASSES, CLASSES), dtype=int)
         for label in range(CLASSES):
             for _ in range(samples_per_class):
