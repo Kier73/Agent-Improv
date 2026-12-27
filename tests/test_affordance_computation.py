@@ -1,6 +1,7 @@
 from __future__ import annotations
 import json
 import unittest
+from dataclasses import replace
 from affordance_computation import Affordance, AffordanceRegistry, ProgramExecutionError, compose, render_python
 
 class AffordanceComputationTests(unittest.TestCase):
@@ -48,6 +49,14 @@ class AffordanceComputationTests(unittest.TestCase):
         self.assertTrue(receipt.verify_chain())
         self.assertEqual(len(receipt.steps), 3)
         self.assertEqual(receipt.steps[1].previous_chain_digest, receipt.steps[0].chain_digest)
+
+    def test_receipt_verifier_binds_output_and_step_continuity(self):
+        program = compose((self.extract, self.normalize, self.annotate))
+        _, receipt = self.registry.execute(program, "  affordances  ")
+        self.assertFalse(replace(receipt, output_digest="0" * 64).verify_chain())
+        altered_step = replace(receipt.steps[1], input_digest="f" * 64)
+        altered_steps = (receipt.steps[0], altered_step, receipt.steps[2])
+        self.assertFalse(replace(receipt, steps=altered_steps).verify_chain())
 
     def test_precondition_failure_is_not_success(self):
         program = compose((self.extract, self.normalize, self.annotate))
