@@ -205,3 +205,8 @@ This is close to the shared-head/prototype candidate's best shifted scores, whil
 6. **Scale law probe.** Only after the task is real and held out, vary the budget (100, 256, 1 KiB, 4 KiB) and track transfer, compositional depth, robustness, and inference cost. The aim is to discover which capability grows with representational capacity and which requires a better invariant or interface.
 
 A promising architectural hypothesis is that each modality should expose a compact *relational field* rather than a modality-specific semantic label. A common interpreter could then compose role, order, boundary, repetition, and spatial/temporal relations across carriers. This remains a research hypothesis; the current experiments establish only a tiny structural classifier and expose the need for better encoders and genuinely compositional evaluation.
+
+
+### Prototype count is not a monotonic scaling law
+
+Candidate B's two-prototype-per-class memory, evaluated without its linear head, scored 76.3% on shifted vision/audio and 63.4% on shifted language. Candidate D's three-prototype-per-class memory scored 75.6% and 62.8%, respectively. More prototype capacity did not improve this test. The difference is small and only one fixed generator/seed, but it cautions against assuming that additional stored exemplars automatically produce better generalization. Prototype selection, feature geometry, and coverage matter at least as much as count.
