@@ -6,6 +6,8 @@ on:
     paths:
       - "inverse_eval/**"
       - "gtn_activation_repair/**"
+      - "sharded_gtn_v2/**"
+      - "sharded_self_improvement/**"
       - "agent_improv/**"
       - "scripts/**"
       - "tests/**"
@@ -131,6 +133,9 @@ jobs:
           path: ${{ runner.temp }}/vlo-description-model
           if-no-files-found: error
           retention-days: 30
+      - name: Verify lineage-bound exact GTN2D patch composition
+        working-directory: Agent-Improv
+        run: python -W error -m unittest tests.test_delta_lineage_composition -v
       - name: Verify every committed GTN2C model shard and Merkle root
         working-directory: Agent-Improv
         run: python -W error tests/verify_sharded_model_integrity.py
