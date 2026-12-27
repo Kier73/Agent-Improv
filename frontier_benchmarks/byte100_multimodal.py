@@ -104,6 +104,9 @@ def _train_weights(seed: int = 100) -> np.ndarray:
     rng = np.random.default_rng(seed)
     all_weights = []
     for modality in MODALITIES:
+        # Pair the underlying synthetic examples across modalities. This prevents
+        # optimizer/data-order randomness from masquerading as modality effects.
+        rng = np.random.default_rng(seed)
         samples, labels = [], []
         for label in range(CLASSES):
             for _ in range(160):
@@ -190,6 +193,7 @@ def evaluate(seed: int = 20261227, samples_per_class: int = 80) -> dict:
     for head in MODALITIES:
         transfer[head] = {}
         for input_name in MODALITIES:
+            rng = np.random.default_rng(seed + 2000)
             correct = total = 0
             for label in range(CLASSES):
                 for _ in range(samples_per_class):
@@ -200,6 +204,7 @@ def evaluate(seed: int = 20261227, samples_per_class: int = 80) -> dict:
                     total += 1
             transfer[head][input_name] = correct / total
     for label in range(CLASSES):
+        rng = np.random.default_rng(seed + 3000 + label)
         signal = _synthetic_signal(label, rng)
         codes = [
             model.predict(m, _as_modality_value(m, signal))["class_id"]
