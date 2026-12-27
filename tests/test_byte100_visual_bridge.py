@@ -2,7 +2,7 @@ import unittest
 import numpy as np
 
 from frontier_benchmarks.byte100_visual_bridge import (
-    VisualBridgeModel, evaluate, visual_bridge_features,
+    VisualBridgeModel, audio_spectral_raster, evaluate, visual_bridge_features,
 )
 from frontier_benchmarks.byte100_multimodal import _as_modality_value, _synthetic_signal
 
@@ -20,6 +20,12 @@ class VisualBridgeTests(unittest.TestCase):
     def test_audio_requires_full_frame_stack(self):
         with self.assertRaises(ValueError):
             visual_bridge_features("audio", np.zeros(64))
+
+    def test_audio_raster_retains_nyquist_bin(self):
+        alternating = np.tile([0.0, 1.0], 64)
+        raster = audio_spectral_raster(alternating)
+        self.assertEqual(raster.shape, (8, 9))
+        self.assertTrue(np.all(raster[:, 8] > 0.0))
 
     def test_exact_budget_round_trip(self):
         model = VisualBridgeModel.train()
