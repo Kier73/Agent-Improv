@@ -39,7 +39,7 @@ class ImplementationIdentityTests(unittest.TestCase):
         registry = ImplementationRegistry()
         registry.register_predicate("is_text", lambda x: isinstance(x, str))
         with self.assertRaisesRegex(ValueError, "do not match"):
-            registry.register(self.op, str.upper, bad, self.artifact)
+            registry.register(self.op, lambda value: value.upper(), bad, self.artifact)
 
     def test_receipt_binds_implementation_and_contract(self):
         output, receipt = self.registry.execute(compose((self.op,)), "  layer ")
