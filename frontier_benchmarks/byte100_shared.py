@@ -58,6 +58,29 @@ def train_shared(seed: int = 200) -> tuple[np.ndarray, np.ndarray]:
     return _quantize_rows(weights), _quantize_rows(np.asarray(prototypes))
 
 
+def _shifted_signal(label: int, rng: np.random.Generator, n: int = 128) -> np.ndarray:
+    """Distribution-shifted families, intentionally unlike the training generator."""
+    t = np.arange(n, dtype=np.float64)
+    if label == 0:
+        period = rng.uniform(8.0, 32.0)
+        phase = rng.uniform(0.0, 2.0 * np.pi)
+        amplitude = rng.uniform(0.15, 0.48)
+        x = 0.5 + amplitude * np.sin(2.0 * np.pi * t / period + phase)
+    elif label == 1:
+        x = np.full(n, rng.uniform(0.02, 0.18))
+        count = int(rng.integers(2, 25))
+        positions = rng.choice(n, size=count, replace=False)
+        x[positions] = rng.uniform(0.65, 1.0, count)
+    elif label == 2:
+        period = int(rng.choice([2, 4]))
+        duty = rng.uniform(0.2, 0.8)
+        phase = int(rng.integers(0, period))
+        x = np.where(((t + phase) % period) < period * duty, 0.85, 0.15)
+    else:
+        x = np.clip(rng.normal(0.5, rng.uniform(0.12, 0.32), n), 0.0, 1.0)
+    return np.clip(x + rng.normal(0.0, 0.035, n), 0.0, 1.0)
+
+
 class SharedByteModel:
     def __init__(self, weights: np.ndarray, prototypes: np.ndarray):
         self.weights = np.asarray(weights, dtype=np.int8)
@@ -128,11 +151,30 @@ def evaluate(seed: int = 20261227, samples_per_class: int = 80) -> dict:
         method: {m: metrics[method][m] / totals[m] for m in MODALITIES}
         for method in metrics
     }
+    shifted = {method: {m: 0 for m in MODALITIES} for method in
+               ("linear", "prototype", "hybrid")}
+    shifted_totals = {m: 0 for m in MODALITIES}
+    for modality in MODALITIES:
+        rng = np.random.default_rng(seed + 5000)
+        for label in range(CLASSES):
+            for _ in range(samples_per_class):
+                signal = _shifted_signal(label, rng)
+                value = _as_modality_value(modality, signal)
+                result = model.predict(modality, value)
+                shifted_totals[modality] += 1
+                shifted["linear"][modality] += int(result["linear_class"] == label)
+                shifted["prototype"][modality] += int(result["prototype_class"] == label)
+                shifted["hybrid"][modality] += int(result["hybrid_class"] == label)
+    shifted_accuracy = {
+        method: {m: shifted[method][m] / shifted_totals[m] for m in MODALITIES}
+        for method in shifted
+    }
     return {
         "schema": "agent-improv.100-byte-shared-prototype.v1",
         "model_bytes": len(model.to_bytes()),
         "layout": {"header": 4, "linear_head": 32, "prototype_memory": 64},
         "accuracy_on_synthetic_families": accuracy,
+        "accuracy_under_distribution_shift": shifted_accuracy,
         "limitations": [
             "synthetic structural-family recognition only",
             "character-code language path is not semantic language understanding",
