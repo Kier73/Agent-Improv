@@ -1,6 +1,6 @@
 # Multimodal observation bridge: interface and training contract
 
-**Status:** design contract for the next implementation stage. The CPU Gemma text encoder is verified; the TEMP causal byte Transformer is a separate, newly trained prototype. The audio/vision bridge and target-conditioned neural training described here are proposed interfaces, not yet implemented.
+**Status:** design contract with a successful CPU trimodal representation-bridge smoke test. The CPU Gemma text encoder and deterministic VLD audio/vision transforms now execute together on raw synthetic PCM and RGB24 fixtures. The bridge is implemented in `scripts/run_trimodal_cpu_bridge.py` and `/.github/workflows/trimodal-cpu-bridge.yml`. Learned cross-modal alignment and target-conditioned neural training remain proposed work.
 
 ## 1. Purpose
 
@@ -37,15 +37,21 @@ The observer reports what was measured. The representation encodes those observa
 | Component | Reusable capability | Boundary |
 |---|---|---|
 | EmbeddingGemma 2 text runner | Verified 24-layer, 768-dimensional bidirectional text embeddings on CPU; pinned tokenizer; sealed text-tower shard loading | Embedding encoder, not a causal decoder |
-| VLD vision ribosome | Deterministic Q16.16 16-layer spatial transform and 768-dimensional output | Not yet established as general learned image perception |
-| VLD audio ribosome | Deterministic Q16.16 12-layer temporal transform and 768-dimensional output | Not yet established as general learned audio perception |
+| VLD vision ribosome | Deterministic Q16.16 16-layer spatial transform; now run on 4×4 patches from a raw 32×32 RGB24 frame | Verified on a synthetic optical-grating fixture; not general learned image perception |
+| VLD audio ribosome | Deterministic Q16.16 12-layer temporal transform; now run on eight 768-dimensional PCM windows | Verified on a synthetic Doppler-shift fixture; not general learned audio perception |
 | TEMP causal byte Transformer | 256-symbol byte vocabulary, causal attention, bounded autoregressive generation, CPU training | Compact model trained from scratch; current corpus is repository text and exchange messages |
 | TEMP packet bridge / VLO adapters | Typed, digest-bound audio/video observer packets and verified synthetic description targets | Current examples are synthetic observer tasks, not open-domain media |
 | Agent Improv | Evidence retrieval, bounded decisions, refusal, action ledger and evaluation control | Must not let the agent rewrite its own promotion criteria or challenge labels |
 
 A 768-dimensional vector is a shape contract, not evidence that two encoders inhabit the same semantic coordinate system.
 
-## 3. Canonical observation envelope
+## 3. First CPU bridge result
+
+The GitHub Actions run `52037840389` completed successfully on CPU. It loaded 413 Gemma text-tower tensors from 30/30 seal-verified chunks (120,419,648 bytes), executed the text embedding forward pass in 77 ms after a 7.46-second weight decode, processed eight 768-dimensional audio frames in 60 ms, processed sixteen 768-dimensional vision patches in 276 ms, and fused the three 768-dimensional vectors in under 1 ms. The source WAV and RGB24 digests, modality feature digests and 128/256/512/768 MRL digests are preserved in the run artifact.
+
+These timings are one synthetic smoke run, not throughput guarantees. Audio/vision are deterministic Q16.16 transforms and the fusion weights are fixed (text 1/2, vision 1/4, audio 1/4). No learned cross-modal alignment was trained.
+
+## 4. Canonical observation envelope
 
 Every modality adapter should emit a versioned envelope containing:
 
@@ -59,7 +65,7 @@ Every modality adapter should emit a versioned envelope containing:
 
 Identity-only fields (repository names, file names, source hashes and timestamps) belong in provenance, not in the predictive feature payload unless the task explicitly requires them. This prevents models from solving tasks through source identity leakage.
 
-## 4. Representation adapters
+## 5. Representation adapters
 
 ### Text
 
@@ -77,7 +83,7 @@ Start with RGB24 frame sequences. Preserve frame order, source dimensions, patch
 
 Do not assume that text, audio and vision vectors are aligned because all have 768 dimensions. Establish correspondence with paired, independently generated examples. First compare untrained cosine similarity, then a simple linear/ridge projection, then a small contrastive or predictive adapter. Split by source seed and trajectory family; report recall@1, recall@k, calibration and worst-fold results. Keep ambiguous pairs unlabelled.
 
-## 5. Causal training format
+## 6. Causal training format
 
 The current byte Transformer can consume only byte tokens. For the first multimodal experiments, serialize packets with a deterministic ASCII representation and fixed modality/task markers. Hex or another reversible encoding may be used for packed Q16.16 payloads until a reserved-token tokenizer is introduced.
 
@@ -101,7 +107,7 @@ Use multiple objectives as separate tasks:
 
 Each task needs its own baseline and metrics. Do not collapse all objectives into one undifferentiated loss.
 
-## 6. Leakage-safe evaluation
+## 7. Leakage-safe evaluation
 
 - Split by source seed, trajectory family and repository before generating examples.
 - Keep train, validation and challenge source digests disjoint.
@@ -113,7 +119,7 @@ Each task needs its own baseline and metrics. Do not collapse all objectives int
 
 For synthetic data, vary the generating law and parameters between splits. Repeating one deterministic signal with different source IDs is not an independent challenge set.
 
-## 7. Agent control and autonomy
+## 8. Agent control and autonomy
 
 Agent Improv should orchestrate bounded episodes:
 
@@ -128,15 +134,16 @@ Agent Improv should orchestrate bounded episodes:
 
 The agent may author candidate code and operators, but must not alter permissions, promotion thresholds, challenge labels or its own approval gate. Repository changes and model releases remain separate from inference-time autonomy.
 
-## 8. Next implementation sequence
+## 9. Next implementation sequence
 
-1. Add raw PCM/RGB24-to-Q16.16 adapters with exact parity and source-digest tests.
-2. Produce paired audio/video/text examples from disjoint parameter families.
-3. Benchmark VLD modality outputs against the Gemma text embedding space without assuming alignment.
-4. Train a small CPU alignment adapter and evaluate held-out retrieval.
-5. Extend TEMP's causal trainer with target-only loss over serialized observation packets.
-6. Connect the resulting model artifact to Agent Improv through a digest-verified adapter.
-7. Run bounded agent episodes and measure prediction, observation selection, tool outcomes and refusal calibration.
-8. Promote only after independent challenge evaluation and reproducible receipts.
+1. **Completed smoke:** raw PCM and RGB24 synthetic fixtures are converted into Q16.16 features and run through the VLD audio/vision operators; the Gemma text encoder and fixed fusion operator produce a joint representation with provenance receipts.
+2. Add unit/property tests for adapter parity, edge cases, quantization error and repeated-run determinism.
+3. Produce larger paired audio/video/text examples from disjoint parameter families and source trajectories.
+4. Benchmark VLD modality outputs against the Gemma text embedding space without assuming alignment.
+5. Train a small CPU alignment adapter and evaluate held-out retrieval.
+6. Extend TEMP's causal trainer with target-only loss over serialized observation packets.
+7. Connect the resulting model artifact to Agent Improv through a digest-verified adapter.
+8. Run bounded agent episodes and measure prediction, observation selection, tool outcomes and refusal calibration.
+9. Promote only after independent challenge evaluation and reproducible receipts.
 
 The first success criterion is a CPU agent that receives a provenance-bound multimodal observation, predicts a later verified event or asks for another observation, and improves a held-out score over frozen statistical and deterministic baselines. It is not a claim of general multimodal intelligence.
