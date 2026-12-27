@@ -80,7 +80,7 @@ class CPUByteLanguageAdapter:
             raise TypeError("context must be a validated AgentObservationContext")
         if not isinstance(task, str) or not _TASK_NAME.fullmatch(task):
             raise ValueError("task must be a short stable identifier")
-        return f"TASK={task}\\n".encode("utf-8") + (
+        return f"TASK={task}\n".encode("utf-8") + (
             context.query_text.encode("utf-8") + b"TARGET_JSON="
         )
 
