@@ -197,3 +197,73 @@ jobs:
           path: Agent-Improv/inverse_eval_receipt.json
           if-no-files-found: error
           retention-days: 30
+
+  repository-semantic-memory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout Agent Improv semantic-memory implementation and sealed model assets
+        uses: actions/checkout@v4
+      - name: Checkout current 25-peer In-Formation-Space exchange ledger
+        uses: actions/checkout@v4
+        with:
+          repository: Kier73/In-Formation-Space
+          ref: main
+          path: In-Formation-Space
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install CPU semantic retrieval dependencies
+        run: |
+          python -m pip install --disable-pip-version-check numpy safetensors 'tokenizers<1.0'
+          python -m pip install --disable-pip-version-check torch --index-url https://download.pytorch.org/whl/cpu
+      - name: Download and verify pinned EmbeddingGemma 2 tokenizer
+        env:
+          TOKENIZER_PATH: ${{ runner.temp }}/embeddinggemma2/tokenizer.json
+        run: |
+          set -euo pipefail
+          mkdir -p "$(dirname "$TOKENIZER_PATH")"
+          curl --fail --location --retry 3 --silent --show-error \
+            "https://huggingface.co/google/embeddinggemma-2/resolve/75c274c824f336ceab700681334ea7f15c71edb5/tokenizer.json" \
+            -o "$TOKENIZER_PATH"
+          echo "4d777ef5bdc1aa36227abdfb77c3e49e7b9c892d16e1b6bda41c393504828be4  $TOKENIZER_PATH" | sha256sum --check
+      - name: Select latest complete 25-peer observation epoch
+        env:
+          IFS_ROOT: ${{ github.workspace }}/In-Formation-Space
+        run: |
+          set -euo pipefail
+          selected=""
+          while IFS= read -r summary; do
+            epoch_dir="$(dirname "$summary")"
+            if [ -s "$epoch_dir/observations.json" ] && [ -s "$epoch_dir/exchanges.json" ]; then
+              selected="$epoch_dir"
+              break
+            fi
+          done < <(find "$IFS_ROOT/exchange-ledger" -type f -name summary.json | sort -r)
+          test -n "$selected"
+          echo "IFS_OBSERVATIONS_PATH=$selected/observations.json" >> "$GITHUB_ENV"
+          echo "IFS_EPOCH_PATH=${selected#"$IFS_ROOT"/}" >> "$GITHUB_ENV"
+          echo "IFS_LEDGER_COMMIT=$(git -C "$IFS_ROOT" rev-parse HEAD)" >> "$GITHUB_ENV"
+          echo "AGENT_IMPROV_COMMIT=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+          echo "Selected complete epoch: $selected"
+      - name: Build and verify provenance-bound 25-peer semantic index
+        env:
+          AGENT_IMPROV_TOKENIZER_PATH: ${{ runner.temp }}/embeddinggemma2/tokenizer.json
+          REPO_SEMANTIC_INDEX_DIR: ${{ runner.temp }}/repo-semantic-index
+        run: python -W error scripts/build_repo_semantic_index.py
+      - name: Query the semantic index using an external natural-language intention
+        env:
+          AGENT_IMPROV_TOKENIZER_PATH: ${{ runner.temp }}/embeddinggemma2/tokenizer.json
+          REPO_SEMANTIC_INDEX_DIR: ${{ runner.temp }}/repo-semantic-index
+        run: |
+          python -W error scripts/query_repo_semantic_index.py \
+            --query "Find source operations that enforce invariants and verify reversible state transitions." \
+            --index-dir "$REPO_SEMANTIC_INDEX_DIR" --top-k 5
+      - name: Preserve 25-peer semantic index and build receipt
+        uses: actions/upload-artifact@v4
+        with:
+          name: agent-improv-25-peer-semantic-memory-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/repo-semantic-index/
+          if-no-files-found: error
+          retention-days: 90
