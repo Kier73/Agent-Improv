@@ -6,9 +6,11 @@ on:
       - "frontier_benchmarks/byte100_multimodal.py"
       - "frontier_benchmarks/byte100_shared.py"
       - "frontier_benchmarks/byte100_visual_bridge.py"
+      - "frontier_benchmarks/byte100_prototype.py"
       - "tests/test_byte100_multimodal.py"
       - "tests/test_byte100_shared.py"
       - "tests/test_byte100_visual_bridge.py"
+      - "tests/test_byte100_prototype.py"
       - ".github/workflows/byte100-multimodal.yml"
   pull_request:
     paths:
@@ -35,14 +37,16 @@ jobs:
         run: python -m pip install --upgrade numpy
       - name: Verify exact model sizes and compile
         run: |
-          python -m compileall -q frontier_benchmarks/byte100_multimodal.py frontier_benchmarks/byte100_shared.py frontier_benchmarks/byte100_visual_bridge.py tests/test_byte100_multimodal.py tests/test_byte100_shared.py tests/test_byte100_visual_bridge.py
+          python -m compileall -q frontier_benchmarks/byte100_multimodal.py frontier_benchmarks/byte100_shared.py frontier_benchmarks/byte100_visual_bridge.py frontier_benchmarks/byte100_prototype.py tests/test_byte100_multimodal.py tests/test_byte100_shared.py tests/test_byte100_visual_bridge.py tests/test_byte100_prototype.py
           python -c "from frontier_benchmarks.byte100_multimodal import TinyModel; assert len(TinyModel.train().to_bytes()) == 100"
           python -c "from frontier_benchmarks.byte100_shared import SharedByteModel; assert len(SharedByteModel.train().to_bytes()) == 100"
           python -c "from frontier_benchmarks.byte100_visual_bridge import VisualBridgeModel; assert len(VisualBridgeModel.train().to_bytes()) == 100"
+          python -c "from frontier_benchmarks.byte100_prototype import PrototypeByteModel; assert len(PrototypeByteModel.train().to_bytes()) == 100"
       - name: Run tests
-        run: python -W error -m unittest tests.test_byte100_multimodal tests.test_byte100_shared tests.test_byte100_visual_bridge -v
+        run: python -W error -m unittest tests.test_byte100_multimodal tests.test_byte100_shared tests.test_byte100_visual_bridge tests.test_byte100_prototype -v
       - name: Emit synthetic reports
         run: |
           python -m frontier_benchmarks.byte100_multimodal
           python -m frontier_benchmarks.byte100_shared
           python -m frontier_benchmarks.byte100_visual_bridge
+          python -m frontier_benchmarks.byte100_prototype
