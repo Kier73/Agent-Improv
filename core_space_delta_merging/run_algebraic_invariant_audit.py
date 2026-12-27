@@ -86,6 +86,45 @@ def run_audit(seed: int = 20261227) -> dict[str, Any]:
         _dense(reversed_pair, name) - _dense(compose_deltas(patches[0], patches[1]), name)
     )
 
+    # Construct a counterexample showing that truncating after each update
+    # is not equivalent to composing exactly and truncating once at commit time.
+    scale = 1.1 ** 0.5
+    crafted = [
+        (
+            torch.tensor([[scale], [0.0]], dtype=torch.float64),
+            torch.tensor([[scale, 0.0]], dtype=torch.float64),
+        ),
+        (
+            torch.tensor([[0.0], [1.0]], dtype=torch.float64),
+            torch.tensor([[0.0, 1.0]], dtype=torch.float64),
+        ),
+        (
+            torch.tensor([[scale], [0.0]], dtype=torch.float64),
+            torch.tensor([[-scale, 0.0]], dtype=torch.float64),
+        ),
+    ]
+    crafted_reference = sum(a @ b for a, b in crafted)
+    one_shot = merge_layer_core_space(
+        crafted, method="two_qr_sum", target_rank=1,
+        weights=[1.0, 1.0, 1.0], norm_match=False,
+    )
+    first_truncation = merge_layer_core_space(
+        crafted[:2], method="two_qr_sum", target_rank=1,
+        weights=[1.0, 1.0], norm_match=False,
+    )
+    sequential = merge_layer_core_space(
+        [first_truncation, crafted[2]], method="two_qr_sum",
+        target_rank=1, weights=[1.0, 1.0], norm_match=False,
+    )
+    one_shot_matrix = one_shot[0].double() @ one_shot[1].double()
+    sequential_matrix = sequential[0].double() @ sequential[1].double()
+    one_shot_residual = torch.linalg.norm(crafted_reference - one_shot_matrix)
+    sequential_residual = torch.linalg.norm(crafted_reference - sequential_matrix)
+    sequential_path_distance = (
+        torch.linalg.norm(one_shot_matrix - sequential_matrix)
+        / torch.linalg.norm(crafted_reference).clamp_min(1e-12)
+    )
+
     metrics = {
         "full_rank_raw_sum_relative_error": float(exact_error.item()),
         "norm_match_normalized_sum_relative_error": float(norm_match_semantics_error.item()),
@@ -94,6 +133,9 @@ def run_audit(seed: int = 20261227) -> dict[str, Any]:
         "rank_k_frobenius_optimality_ratio": float(rank_k_optimality_ratio.item()),
         "factor_composition_associativity_error": float(associativity_error.item()),
         "factor_composition_commutativity_error": float(commutativity_error.item()),
+        "rank1_one_shot_residual": float(one_shot_residual.item()),
+        "rank1_sequential_residual": float(sequential_residual.item()),
+        "rank1_sequential_path_distance_relative": float(sequential_path_distance.item()),
     }
     checks = {
         "full_rank_raw_sum_is_exact_within_tolerance": metrics["full_rank_raw_sum_relative_error"] < 2e-6,
@@ -102,6 +144,7 @@ def run_audit(seed: int = 20261227) -> dict[str, Any]:
         "rank_k_matches_optimal_svd": metrics["rank_k_frobenius_optimality_ratio"] < 1.00001,
         "factor_composition_is_associative": metrics["factor_composition_associativity_error"] < 1e-5,
         "factor_composition_is_commutative_in_weight_space": metrics["factor_composition_commutativity_error"] < 1e-5,
+        "rank_bounded_compression_is_path_dependent": metrics["rank1_one_shot_residual"] < 1e-5 and metrics["rank1_sequential_residual"] > 0.99 and metrics["rank1_sequential_path_distance_relative"] > 0.99,
     }
     return {
         "schema": "agent-improv.core-space-algebraic-invariants.v1",
@@ -117,6 +160,8 @@ def run_audit(seed: int = 20261227) -> dict[str, Any]:
             "norm_match is an intentional reweighting operator, not raw additive composition.",
             "Rank-bounded Two-QR is compared against the optimal truncated SVD of the same sum.",
             "Associativity and commutativity are evaluated after reconstructing factor products.",
+            "Rank-bounded projection is path-dependent: compressing each intermediate update can discard a direction needed by later updates.",
+            "Preserve exact deltas through the learning trajectory and compress once at an explicit consolidation boundary when possible.",
         ],
     }
 
