@@ -37,3 +37,33 @@ The codebook test compares NumPy's signed-int64 power behavior against an explic
 ## Next research step
 
 Reconstruct the original maze and vision datasets, including label order, environment dynamics, and exact feature extraction, before making any benchmark-equivalence claim. Then compare the compact controller with random, fixed-turn, reactive, and conventional occupancy-grid baselines under identical seeds and obstacle layouts.
+
+
+# Procedural intelligence research: reproducibility and operator order
+
+This round adds two safeguards to the procedural-computation line.
+
+## Reproducible vision-motion diagnostics
+
+See \`frontier_benchmarks/vision_motion_reproducibility.py\` and \`research/vision_motion/REPRODUCIBILITY_ROUND.md\`. The harness uses deterministic synthetic families to report feature separation, noise stability, codebook-index distribution, controller replay, and state bounds. It is explicitly not a reproduction of the original note's semantic accuracy or navigation claims.
+
+The adaptive controller was corrected so obstacle-only events cannot bypass the winding reset. Initial and ongoing controller state is validated. Signed-int64 codebook arithmetic is compared to an explicit modulo-2^64 reference.
+
+## Non-commutative order contracts
+
+\`affordance_computation/ordered_pipeline.py\` adds a declarative \`OrderContract\`. A contract records required operation IDs, pairwise precedence constraints, rationale, and provenance; it has a stable digest and rejects missing, duplicate, or reordered operations.
+
+The canonical order from \`Affordance.md\` can be represented as:
+
+1. Restrict the ambient system.
+2. Project into observer-specific subspaces.
+3. Close the combined action fields under Lie composition.
+4. Evaluate reachable value and holonomy.
+5. Differentiate value with respect to scarcity/constraint parameters.
+6. Optimize the admissible constraints.
+
+This is an executable ordering policy, not a proof of every mathematical proposition in the source note. It prevents a procedural generator from silently treating declared non-commuting stages as freely interchangeable.
+
+## Next advancement
+
+Bind order contracts to cross-repository program manifests. A producer should publish an affordance contract, implementation/version digest, preconditions, invariants, effects, and provenance. A consumer should negotiate compatible input/output types and order policies before code generation. Execution receipts should include the selected contract digests and the exact cross-repository dependency versions.
