@@ -89,6 +89,9 @@ jobs:
       - name: Test portable Gemma model asset configuration
         working-directory: Agent-Improv
         run: python -W error -m unittest tests.test_model_assets -v
+      - name: Test digest-verified 25-peer repository semantic memory
+        working-directory: Agent-Improv
+        run: python -W error -m unittest tests.test_repo_semantic_memory -v
       - name: Download content-addressed CPU byte-model release
         env:
           MODEL_RELEASE_TAG: byte-lm-03fe1e78-06303dbe2fe6f3eb-69e0cf2dda4b5c89
