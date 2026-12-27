@@ -42,12 +42,25 @@ class ObservationResult:
     order: tuple[int, ...]
 
 
-def _utility(features: tuple[int, ...]) -> int:
-    # Hidden relevance is a stable relation over four observable summary lanes.
-    return 3 * features[0] + 2 * features[1] - 2 * features[2] + features[3]
+TASK_WEIGHTS = (
+    (3, 2, -2, 1, 0, 0, 0, 0),
+    (-2, 3, 1, -2, 0, 0, 0, 0),
+    (1, -2, 3, 2, 0, 0, 0, 0),
+    (2, 1, 1, -3, 0, 0, 0, 0),
+    (-3, 1, 2, 2, 0, 0, 0, 0),
+    (1, 3, -1, -2, 0, 0, 0, 0),
+    (2, -3, 1, 1, 0, 0, 0, 0),
+    (-1, -2, 3, 1, 0, 0, 0, 0),
+)
 
 
-def make_episode(seed: int, *, shifted: bool = False) -> Episode:
+def _utility(features: tuple[int, ...], task: int = 0) -> int:
+    return sum(weight * value for weight, value in zip(TASK_WEIGHTS[task], features))
+
+
+def make_episode(seed: int, *, shifted: bool = False, task: int = 0) -> Episode:
+    if type(task) is not int or task not in range(len(TASK_WEIGHTS)):
+        raise ValueError("task must be in [0, 7]")
     rng = random.Random(seed)
     candidates = []
     for _ in range(REGION_COUNT):
@@ -57,16 +70,19 @@ def make_episode(seed: int, *, shifted: bool = False) -> Episode:
             values[4] = max(-128, min(127, values[4] + 7))
             values[5] = max(-128, min(127, values[5] - 6))
         candidates.append(tuple(values))
-    target = max(range(REGION_COUNT), key=lambda i: (_utility(candidates[i]), -i))
+    target = max(range(REGION_COUNT), key=lambda i: (_utility(candidates[i], task), -i))
     return Episode(tuple(candidates), target)
 
 
-def train_policy(*, count: int = 768, epochs: int = 8) -> GenomeTensor:
+def train_policy(
+    *, count: int = 768, epochs: int = 8, task: int = 0, slot: int = 0,
+    base_genome: GenomeTensor | None = None,
+) -> GenomeTensor:
     if type(count) is not int or count < 16:
         raise ValueError("training count must be an integer >= 16")
-    episodes = [make_episode(100_000 + i) for i in range(count)]
+    episodes = [make_episode(100_000 + i, task=task) for i in range(count)]
     samples = [(episode.candidates, episode.target_index) for episode in episodes]
-    return fit_retrieval_policy(samples, epochs=epochs)
+    return fit_retrieval_policy(samples, epochs=epochs, slot=slot, base_genome=base_genome)
 
 
 def observe(
