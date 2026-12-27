@@ -1,7 +1,12 @@
 from __future__ import annotations
 
 from pathlib import Path
+import sys
 import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
 from gtn_activation_repair.model_assets import resolve_model_asset_paths
 
