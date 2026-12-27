@@ -134,7 +134,15 @@ Agent Improv should orchestrate bounded episodes:
 
 The agent may author candidate code and operators, but must not alter permissions, promotion thresholds, challenge labels or its own approval gate. Repository changes and model releases remain separate from inference-time autonomy.
 
-## 9. Next implementation sequence
+## 9. First target-conditioned description evaluation
+
+Agent Improv's CPU VLO description run `52039435026` selected an order-7 byte n-gram candidate. Its validation bits-per-byte improved by 90.78% relative to the unigram baseline, and its challenge loss guard ratio was 0.1206. However, exact-match generation was 0.0 on both validation and challenge. The promotion decision was therefore `REJECTED`.
+
+This is a second independent example of why predictive loss alone is insufficient. The VLO observer packets and statistical decoder can model local byte distributions, but the current candidate does not reliably produce the requested target continuation. It remains an experiment artifact, not a promoted language model.
+
+The next decoder experiment must report target-only loss, exact-match or task accuracy, UTF-8/schema validity, repetition and held-out generalization. It should use more diverse paired examples and a stronger conditional architecture rather than simply increasing n-gram order.
+
+## 10. Next implementation sequence
 
 1. **Completed smoke:** raw PCM and RGB24 synthetic fixtures are converted into Q16.16 features and run through the VLD audio/vision operators; the Gemma text encoder and fixed fusion operator produce a joint representation with provenance receipts.
 2. Add unit/property tests for adapter parity, edge cases, quantization error and repeated-run determinism.
