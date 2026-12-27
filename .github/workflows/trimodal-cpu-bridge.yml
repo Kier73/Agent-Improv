@@ -24,7 +24,6 @@ jobs:
       MKL_NUM_THREADS: "2"
       VLD_ROOT: ${{ github.workspace }}/VLD-Genomic-Algebra
       VLO_ROOT: ${{ github.workspace }}/Virtual-Layer-Observer
-      TRIMODAL_BRIDGE_RECEIPT: ${{ runner.temp }}/trimodal-cpu-bridge-receipt.json
     steps:
       - name: Checkout Agent Improv and sealed Gemma text weights
         uses: actions/checkout@v4
@@ -62,6 +61,7 @@ jobs:
       - name: Run text plus raw PCM and RGB24 through the CPU representation bridge
         env:
           AGENT_IMPROV_TOKENIZER_PATH: ${{ runner.temp }}/embeddinggemma2/tokenizer.json
+          TRIMODAL_BRIDGE_RECEIPT: ${{ runner.temp }}/trimodal-cpu-bridge-receipt.json
         run: python -W error scripts/run_trimodal_cpu_bridge.py
       - name: Preserve trimodal representation and provenance receipt
         uses: actions/upload-artifact@v4
