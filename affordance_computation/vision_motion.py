@@ -23,7 +23,7 @@ def motion_features(image, *, chiral=False):
     x = _image(image)
     if chiral:
         x = x[:, ::-1]
-    return np.fft.irfftn(nested_k3_response(x)).transpose().reshape(-1)[:54]
+    return np.fft.irfftn(nested_k3_response(x)).transpose()[:3, :3].reshape(-1)
 
 def structural_vision_features(image, *, center=True):
     x = _image(image)
