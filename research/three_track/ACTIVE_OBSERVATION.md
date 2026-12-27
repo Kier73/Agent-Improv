@@ -46,6 +46,12 @@ Expected comparison:
 
 Measure success rate, full reads, bytes read, checkpoint bytes, and receipt replay reproducibility. The metadata scan costs 32 bytes per episode; each full-region read costs 64 bytes. A checkpoint is accounted separately from the learned artifact.
 
+### First measured outcome (512 held-out episodes per distribution)
+
+With a two-full-read budget, the learned genome achieved 99.41% target discovery in both the base and nuisance-shifted synthetic distributions. Fixed order achieved 50.00%; seeded random order achieved 50.78%. Mean full-region reads were 1.107 for the learned policy, 1.740 for fixed order, and 1.756 for random. Mean total bytes read (32 metadata bytes plus 64 per full read) were 102.875, 143.375, and 144.375 respectively. Hash-chain receipt replay was reproducible for all three policies.
+
+These numbers show that the learned ranking rule can exploit the disclosed synthetic relevance relation to order reads efficiently. The "shift" only perturbs two nuisance lanes; it is not a strong semantic or adversarial distribution shift. The high score is therefore a controlled proof of mechanism, not evidence of broad generalization. A harder test must vary the latent relation, query, source structure, and summary quality.
+
 ## Interpretation and limitations
 
 A successful result demonstrates a learned *observation-order policy* under a controlled synthetic relevance rule. It does not demonstrate open-ended file understanding, semantic retrieval, multimodal perception, or a general autonomous agent. The summary encoder is supplied by the environment; the genome learns the ranking rule only. Training episodes and runtime are not included in the 100-byte model budget.
