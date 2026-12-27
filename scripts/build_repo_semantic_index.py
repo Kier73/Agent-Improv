@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from agent_improv.repo_semantic_memory import RepoSemanticMemory
 from gtn_activation_repair.gemma2_text_runner import (
     forward_embeddinggemma2_text,
     load_lm_weights_from_gtn2c,
@@ -255,6 +256,10 @@ def main() -> None:
     ).encode("utf-8") + b"\n"
     manifest_path = output_dir / "manifest.json"
     manifest_path.write_bytes(manifest_bytes)
+    semantic_memory = RepoSemanticMemory.load(output_dir)
+    self_test = semantic_memory.search(matrix[0], top_k=1)
+    if self_test[0]["document_id"] != records[0]["document_id"]:
+        raise RuntimeError("semantic index self-retrieval did not return the source document")
 
     receipt = {
         "schema": "agent-improv.repo-semantic-index-build.v1",
@@ -268,6 +273,8 @@ def main() -> None:
         "weight_load_seconds": load_seconds,
         "embedding_seconds": embed_seconds,
         "source": source_receipt,
+        "self_retrieval_top1": self_test[0]["document_id"],
+        "self_retrieval_cosine": self_test[0]["cosine_similarity"],
     }
     (output_dir / "build-receipt.json").write_text(
         json.dumps(receipt, sort_keys=True, indent=2, allow_nan=False) + "\n",
