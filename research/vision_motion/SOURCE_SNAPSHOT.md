@@ -4,31 +4,31 @@ Source: Agent-Improv, Vision and Motion from code exploration.md, main blob 8450
 
 ## Upgraded 171-byte structural vision engine
 
-\`\`\`python
+```python
 from numpy import *
 d=gradient
-p=argmin([*b"9UW?M@[:2d{gDMiJjA\`Hqd@1P{qoGGC(R3xeFz6-+[C^R_H.oe0b1H5xe"]**c_[11:17]@
+p=argmin([*b"9UW?M@[:2d{gDMiJjA`Hqd@1P{qoGGC(R3xeFz6-+[C^R_H.oe0b1H5xe"]**c_[11:17]@
  ((f:=abs(fft.rfftn(X*d(d(X)))).T[:,:3].flat[:57])-mean(f)))
-\`\`\`
+```
 
 The six outputs are argmin indices; the note does not provide a portable semantic label mapping.
 
 ## Continuous SE(2) controller excerpt
 
-\`\`\`python
+```python
 from numpy import *
 d=gradient
-W=([*b"&9xyYt<dmU6%JKdELb<@Ri;#;$7=ILDZQtd;=\`(iO15api,i)93dK;"]**c_[11:15])/3.794e+19
+W=([*b"&9xyYt<dmU6%JKdELb<@Ri;#;$7=ILDZQtd;=`(iO15api,i)93dK;"]**c_[11:15])/3.794e+19
 def steer(X,h=.07):
  f=array(fft.irfftn(X*d(d(X))).T[:3,:3].flat)
  z=-W@(f/(linalg.norm(f)+1e-12))/h
  p=exp(z-z.max());p/=p.sum()
  return .24*(p[1]-p[2]+1.8*p[3]),1.45*(p[0]+.72*(p[1]+p[2])+.1*p[3])
-\`\`\`
+```
 
 ## Unified adaptive organism excerpt
 
-\`\`\`python
+```python
 from numpy import *
 d=gradient
 W=[*b"1fjKa>'bv5}E,a}kFXz/XE;azEh'mAR=|/,pX]zLl#]!/a>$}Nd7iF"]**c_[11:15]
@@ -45,7 +45,7 @@ class Org:
   o.w+=om
   if abs(o.w)>6.283:o.e^=1;o.w=0
   return om,v
-\`\`\`
+```
 
 The source also gives a 289-byte maze navigator, but its fetched line contains an ambiguous byte-string boundary; it is intentionally not copied into the executable module until its literal is verified.
 
