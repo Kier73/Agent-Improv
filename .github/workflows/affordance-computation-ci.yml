@@ -8,6 +8,7 @@ on:
       - "tests/test_affordance_computation.py"
       - "tests/test_vision_motion.py"
       - "tests/test_vision_motion_bridge.py"
+      - "tests/test_vision_motion_reproducibility.py"
       - "tests/test_ordered_pipeline.py"
       - "frontier_benchmarks/vision_motion_reproducibility.py"
       - "docs/AFFORDANCE_DRIVEN_PROCEDURAL_COMPUTATION.md"
