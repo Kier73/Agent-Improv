@@ -11,7 +11,7 @@ from __future__ import annotations
 import json
 import numpy as np
 
-from .byte100_multimodal import (
+from .byte100_shared import _shifted_signal\nfrom .byte100_multimodal import (
     CLASSES, FEATURES, LABELS, MODALITIES, _as_modality_value,
     _synthetic_signal, structural_features,
 )
@@ -141,11 +141,27 @@ def evaluate(seed: int = 20261227, samples_per_class: int = 80) -> dict:
                     scores[kind][modality] += int(prediction[kind] == label)
     accuracy = {kind: {m: scores[kind][m] / totals[m] for m in MODALITIES}
                 for kind in scores}
+    shifted_scores = {kind: {m: 0 for m in MODALITIES} for kind in scores}
+    shifted_totals = {m: 0 for m in MODALITIES}
+    for modality in MODALITIES:
+        rng = np.random.default_rng(seed + 7000)
+        for label in range(CLASSES):
+            for _ in range(samples_per_class):
+                value = _as_modality_value(modality, _shifted_signal(label, rng))
+                prediction = model.predict(modality, value)
+                shifted_totals[modality] += 1
+                for kind in shifted_scores:
+                    shifted_scores[kind][modality] += int(prediction[kind] == label)
+    shifted_accuracy = {
+        kind: {m: shifted_scores[kind][m] / shifted_totals[m] for m in MODALITIES}
+        for kind in shifted_scores
+    }
     return {
         "schema": "agent-improv.100-byte-visual-bridge.v1",
         "model_bytes": len(model.to_bytes()),
         "layout": {"header": 4, "shared_linear_head": 32, "prototype_memory": 64},
         "accuracy_on_synthetic_families": accuracy,
+        "accuracy_under_distribution_shift": shifted_accuracy,
         "encoder_paths": {
             "vision": "grayscale raster -> structural statistics",
             "audio": "8x16 waveform frames -> 8x8 log-magnitude spectrum -> structural statistics",
