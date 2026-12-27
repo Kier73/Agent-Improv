@@ -146,6 +146,27 @@ def build_documents(observations_path: Path) -> tuple[list[dict[str, Any]], dict
                     f"Schema identifier: {schema_id}.",
                 )
 
+        # A peer may be present in the exchange before its source sampler has
+        # produced typed artifacts. Preserve its bounded README observation as
+        # a lower-confidence fallback instead of silently dropping that peer.
+        if not any(record["repository"] == repository for record in records):
+            readme_excerpt = profile.get("readme_excerpt")
+            if isinstance(readme_excerpt, str) and readme_excerpt.strip():
+                add(
+                    repository,
+                    "README.md#observed-excerpt",
+                    "readme_excerpt",
+                    "readme_excerpt_only",
+                    f"Repository README excerpt (not runtime-verified): {readme_excerpt}",
+                )
+                readme_sha256 = profile.get("readme_sha256")
+                if (
+                    isinstance(readme_sha256, str)
+                    and len(readme_sha256) == 64
+                    and all(character in "0123456789abcdef" for character in readme_sha256)
+                ):
+                    records[-1]["source_sha256"] = readme_sha256
+
     repositories = {profile["repository"] for profile in profiles}
     indexed_repositories = {record["repository"] for record in records}
     if len(repositories) < 25:
