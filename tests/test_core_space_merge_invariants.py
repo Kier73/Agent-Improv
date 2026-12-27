@@ -15,6 +15,9 @@ class CoreSpaceAlgebraicInvariantTests(unittest.TestCase):
         self.assertGreater(receipt["metrics"]["norm_match_distance_from_raw_sum"], 1e-3)
         self.assertLess(receipt["metrics"]["factor_composition_associativity_error"], 1e-5)
         self.assertLess(receipt["metrics"]["factor_composition_commutativity_error"], 1e-5)
+        self.assertLess(receipt["metrics"]["rank1_one_shot_residual"], 1e-5)
+        self.assertGreater(receipt["metrics"]["rank1_sequential_residual"], 0.99)
+        self.assertGreater(receipt["metrics"]["rank1_sequential_path_distance_relative"], 0.99)
 
 
 if __name__ == "__main__":
