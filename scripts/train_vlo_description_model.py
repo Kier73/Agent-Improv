@@ -131,7 +131,7 @@ def conditional_target_metrics(model: ByteNGramModel, examples: list) -> dict[st
         target_json = json.dumps(
             example.target_text, ensure_ascii=False, separators=(",", ":")
         ).encode("utf-8")
-        target = target_json + b"\\nEND_EXAMPLE\\n"
+        target = target_json + b"\nEND_EXAMPLE\n"
         history = [BOS] * model.order + list(prompt)
         for symbol in (*target, EOS):
             probability = model.probability(history, symbol)
