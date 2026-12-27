@@ -123,6 +123,8 @@ def fit_retrieval_policy(
     samples: Iterable[tuple[Iterable[Iterable[int]], int]],
     *,
     epochs: int = 8,
+    slot: int = 0,
+    base_genome: GenomeTensor | None = None,
 ) -> GenomeTensor:
     """Learn a shared ranking vector from four-candidate observation episodes.
 
@@ -132,6 +134,12 @@ def fit_retrieval_policy(
     """
     if type(epochs) is not int or epochs < 1:
         raise ValueError("epochs must be a positive integer")
+    if type(slot) is not int or slot not in range(8):
+        raise ValueError("policy slot must be in [0, 7]")
+    if base_genome is not None and (
+        base_genome.strand[0] != 0x07 or any(op != 0x00 for op in base_genome.strand[1:])
+    ):
+        raise ValueError("base genome must contain the SCORE_CANDIDATES program")
     episodes = []
     for candidates, target in samples:
         rows = tuple(tuple(int(v) for v in row) for row in candidates)
@@ -155,8 +163,12 @@ def fit_retrieval_policy(
                 for lane in range(8):
                     delta = candidates[truth][lane] - candidates[predicted][lane]
                     weights[lane] = max(-127, min(127, weights[lane] + delta))
-    row = [value & 0xFF for value in weights]
-    tensor = bytes(row * 8)
+    matrix = [
+        list(base_genome.tensor_values[i:i + 8]) if base_genome is not None else [0] * 8
+        for i in range(0, 64, 8)
+    ]
+    matrix[slot] = weights
+    tensor = bytes(value & 0xFF for row in matrix for value in row)
     strand = bytes([0x07] + [0x00] * 31)
     return GenomeTensor(strand, tensor)
 
@@ -164,8 +176,12 @@ def fit_retrieval_policy(
 def rank_candidates(
     genome: GenomeTensor,
     candidates: Iterable[Iterable[int]],
+    *,
+    slot: int = 0,
 ) -> tuple[int, ...]:
     """Rank four candidate summaries using the genome's shared learned locus."""
+    if type(slot) is not int or slot not in range(8):
+        raise ValueError("policy slot must be in [0, 7]")
     rows = tuple(tuple(int(v) for v in row) for row in candidates)
     if len(rows) != 4 or any(len(row) != 8 for row in rows):
         raise ValueError("exactly four candidates with eight lanes are required")
@@ -173,7 +189,7 @@ def rank_candidates(
         raise ValueError("candidate features must be signed int8")
     if genome.strand[0] != 0x07 or any(op != 0x00 for op in genome.strand[1:]):
         raise ValueError("genome does not contain the SCORE_CANDIDATES program")
-    weights = genome.tensor_values[:8]
+    weights = genome.tensor_values[slot * 8:(slot + 1) * 8]
     scores = [sum(w * v for w, v in zip(weights, row)) for row in rows]
     return tuple(sorted(range(4), key=lambda i: (-scores[i], i)))
 
