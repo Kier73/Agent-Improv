@@ -175,3 +175,21 @@ The shared model's shifted-distribution test showed that the linear head could r
 `4-byte header + 12 × 8 signed-int8 prototype values = 100 bytes`.
 
 The prototypes are fitted by deterministic three-cluster k-means within each class over paired samples from all three modalities. This tests whether a tiny memory of structural exemplars is a better use of the budget than combining a linear classifier with only two prototypes per class. It reports both fixed-family and shifted-family performance.
+
+
+## Nyquist-bin ablation: the hypothesis was incomplete
+
+The first visual-bridge audio raster omitted the Nyquist bin. Restoring all nine real-FFT bins was the correct signal-processing choice and is now covered by a unit test. However, it did **not** rescue the classifier. In the corrected run, fixed-family accuracy was approximately 49.4% (audio linear), 37.2% (audio prototype), and 50.0% (audio hybrid); the visual and language paths also shifted downward under this changed training geometry.
+
+This is an important distinction: we found a real information-loss bug, but it was not the only cause of the poor result. The chosen eight global statistics may not preserve the local time-frequency patterns that the spectrogram introduces. A future audio path needs local patch/temporal pooling features rather than simply flattening the spectrogram and applying global scalar statistics.
+
+## Prototype-only allocation result
+
+The prototype-only 100-byte candidate passed its exact-size checks and tests. It uses four header bytes plus twelve 8-dimensional prototypes (three per class), with no linear head.
+
+| Evaluation | Vision | Audio | Language |
+|---|---:|---:|---:|
+| Original synthetic families | 100.0% | 100.0% | 100.0% |
+| Shifted families | 75.6% | 75.6% | 62.8% |
+
+This is close to the shared-head/prototype candidate's best shifted scores, while removing the linear head entirely. The evidence suggests that, for this toy task, prototype memory is doing most of the useful work. The linear head is not yet justified by measured gains. The prototype-only candidate is now the simplest current baseline for further 100-byte work.
