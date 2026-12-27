@@ -153,6 +153,9 @@ def main() -> None:
         text_embeddings, _ = forward_embeddinggemma2_text(
             weights, input_ids, attention_mask, capture_activations=False
         )
+        text_embeddings_repeat, _ = forward_embeddinggemma2_text(
+            weights, input_ids, attention_mask, capture_activations=False
+        )
     text_seconds = time.perf_counter() - text_start
     if tuple(text_embeddings.shape) != (1, 768):
         raise RuntimeError(f"unexpected text embedding shape: {tuple(text_embeddings.shape)}")
@@ -162,6 +165,12 @@ def main() -> None:
     ]
     if len(text_q16) != 768:
         raise RuntimeError("text embedding quantization changed vector dimension")
+    text_repeat_q16 = [
+        int(round(float(value) * 65536.0))
+        for value in text_embeddings_repeat[0].detach().cpu().tolist()
+    ]
+    if sha256_i32_vec(text_q16) != sha256_i32_vec(text_repeat_q16):
+        raise RuntimeError("Gemma text encoder is not deterministic on repeated CPU inference")
 
     with tempfile.TemporaryDirectory(prefix="agent-improv-trimodal-") as directory:
         root = Path(directory)
@@ -188,7 +197,12 @@ def main() -> None:
         audio_q16 = audio_12l_conformer_forward_q16(
             audio_frames, dim=768, layers=12
         )
+        audio_repeat_q16 = audio_12l_conformer_forward_q16(
+            audio_frames, dim=768, layers=12
+        )
         audio_seconds = time.perf_counter() - audio_start
+        if sha256_i32_vec(audio_q16) != sha256_i32_vec(audio_repeat_q16):
+            raise RuntimeError("VLD audio ribosome is not deterministic on repeated input")
 
         video_meta = {
             "width": video_result["width"],
@@ -207,10 +221,18 @@ def main() -> None:
         vision_q16 = vision_16l_forward_q16(
             patches, grid_h=4, grid_w=4, dim=768, layers=16
         )
+        vision_repeat_q16 = vision_16l_forward_q16(
+            patches, grid_h=4, grid_w=4, dim=768, layers=16
+        )
         vision_seconds = time.perf_counter() - vision_start
+        if sha256_i32_vec(vision_q16) != sha256_i32_vec(vision_repeat_q16):
+            raise RuntimeError("VLD vision ribosome is not deterministic on repeated input")
 
         fusion_start = time.perf_counter()
         joint = fuse_trimodal_768_q16(text_q16, vision_q16, audio_q16)
+        joint_repeat = fuse_trimodal_768_q16(text_q16, vision_q16, audio_q16)
+        if joint["raw_sha256"] != joint_repeat["raw_sha256"]:
+            raise RuntimeError("trimodal fusion is not deterministic on repeated input")
         fusion_seconds = time.perf_counter() - fusion_start
 
         if not all(len(vector) == 768 for vector in (text_q16, audio_q16, vision_q16, joint["raw_768"])):
@@ -254,6 +276,12 @@ def main() -> None:
                 "ribosome": "vld_vision_16l_axial_rope_q16",
                 "embedding_sha256": sha256_i32_vec(vision_q16),
                 "forward_seconds": vision_seconds,
+            },
+            "determinism_checks": {
+                "text_encoder_repeat_match": True,
+                "audio_ribosome_repeat_match": True,
+                "vision_ribosome_repeat_match": True,
+                "joint_fusion_repeat_match": True,
             },
             "joint": {
                 "dimensions": 768,
