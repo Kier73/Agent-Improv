@@ -14,8 +14,10 @@ on:
     paths:
       - "frontier_benchmarks/byte100_multimodal.py"
       - "frontier_benchmarks/byte100_shared.py"
+      - "frontier_benchmarks/byte100_visual_bridge.py"
       - "tests/test_byte100_multimodal.py"
       - "tests/test_byte100_shared.py"
+      - "tests/test_byte100_visual_bridge.py"
       - ".github/workflows/byte100-multimodal.yml"
   workflow_dispatch:
 permissions:
@@ -36,6 +38,7 @@ jobs:
           python -m compileall -q frontier_benchmarks/byte100_multimodal.py frontier_benchmarks/byte100_shared.py frontier_benchmarks/byte100_visual_bridge.py tests/test_byte100_multimodal.py tests/test_byte100_shared.py tests/test_byte100_visual_bridge.py
           python -c "from frontier_benchmarks.byte100_multimodal import TinyModel; assert len(TinyModel.train().to_bytes()) == 100"
           python -c "from frontier_benchmarks.byte100_shared import SharedByteModel; assert len(SharedByteModel.train().to_bytes()) == 100"
+          python -c "from frontier_benchmarks.byte100_visual_bridge import VisualBridgeModel; assert len(VisualBridgeModel.train().to_bytes()) == 100"
       - name: Run tests
         run: python -W error -m unittest tests.test_byte100_multimodal tests.test_byte100_shared tests.test_byte100_visual_bridge -v
       - name: Emit synthetic reports
