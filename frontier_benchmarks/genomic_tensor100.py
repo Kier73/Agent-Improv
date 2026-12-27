@@ -119,6 +119,65 @@ def fit_linear_classifier(
     return GenomeTensor(strand, tensor)
 
 
+def fit_retrieval_policy(
+    samples: Iterable[tuple[Iterable[Iterable[int]], int]],
+    *,
+    epochs: int = 8,
+) -> GenomeTensor:
+    """Learn a shared ranking vector from four-candidate observation episodes.
+
+    The genome uses the 0x07 SCORE_CANDIDATES instruction. One learned 8-lane
+    vector scores each of four candidate summaries. Pairwise perceptron updates
+    compare the true target against the highest-ranked incorrect candidate.
+    """
+    if type(epochs) is not int or epochs < 1:
+        raise ValueError("epochs must be a positive integer")
+    episodes = []
+    for candidates, target in samples:
+        rows = tuple(tuple(int(v) for v in row) for row in candidates)
+        target = int(target)
+        if len(rows) != 4 or any(len(row) != 8 for row in rows):
+            raise ValueError("each episode must contain four eight-lane candidates")
+        if any(v < -128 or v > 127 for row in rows for v in row):
+            raise ValueError("candidate features must be signed int8")
+        if target not in range(4):
+            raise ValueError("target index must be in [0, 3]")
+        episodes.append((rows, target))
+    if not episodes:
+        raise ValueError("at least one training episode is required")
+
+    weights = [0] * 8
+    for _ in range(epochs):
+        for candidates, truth in episodes:
+            scores = [sum(w * v for w, v in zip(weights, row)) for row in candidates]
+            predicted = max(range(4), key=lambda i: (scores[i], -i))
+            if predicted != truth:
+                for lane in range(8):
+                    delta = candidates[truth][lane] - candidates[predicted][lane]
+                    weights[lane] = max(-127, min(127, weights[lane] + delta))
+    row = [value & 0xFF for value in weights]
+    tensor = bytes(row * 8)
+    strand = bytes([0x07] + [0x00] * 31)
+    return GenomeTensor(strand, tensor)
+
+
+def rank_candidates(
+    genome: GenomeTensor,
+    candidates: Iterable[Iterable[int]],
+) -> tuple[int, ...]:
+    """Rank four candidate summaries using the genome's shared learned locus."""
+    rows = tuple(tuple(int(v) for v in row) for row in candidates)
+    if len(rows) != 4 or any(len(row) != 8 for row in rows):
+        raise ValueError("exactly four candidates with eight lanes are required")
+    if any(v < -128 or v > 127 for row in rows for v in row):
+        raise ValueError("candidate features must be signed int8")
+    if genome.strand[0] != 0x07 or any(op != 0x00 for op in genome.strand[1:]):
+        raise ValueError("genome does not contain the SCORE_CANDIDATES program")
+    weights = genome.tensor_values[:8]
+    scores = [sum(w * v for w, v in zip(weights, row)) for row in rows]
+    return tuple(sorted(range(4), key=lambda i: (-scores[i], i)))
+
+
 # A tiny deterministic reference ribosome. The same genome can be interpreted
 # through distinct profiles; profiles change output contracts, not the bytes.
 def execute(genome: GenomeTensor, inputs: Iterable[int], profile: str = "classifier"):
