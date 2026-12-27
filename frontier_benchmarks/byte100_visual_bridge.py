@@ -11,7 +11,8 @@ from __future__ import annotations
 import json
 import numpy as np
 
-from .byte100_shared import _shifted_signal\nfrom .byte100_multimodal import (
+from .byte100_shared import _shifted_signal
+from .byte100_multimodal import (
     CLASSES, FEATURES, LABELS, MODALITIES, _as_modality_value,
     _synthetic_signal, structural_features,
 )
