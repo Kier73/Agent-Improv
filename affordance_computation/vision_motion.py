@@ -48,24 +48,37 @@ class AdaptiveSE2Controller:
     chirality: int = 0
     winding: float = 0.0
 
+    def __post_init__(self):
+        if not np.isfinite(self.temperature) or self.temperature <= 0:
+            raise ValueError("temperature must be finite and positive")
+        if self.chirality not in (0, 1):
+            raise ValueError("chirality must be 0 or 1")
+        if not np.isfinite(self.winding):
+            raise ValueError("winding must be finite")
+
     def step(self, image, *, bumped=False, reward=1.0):
+        if not isinstance(bumped, (bool, np.bool_)):
+            raise ValueError("bumped must be boolean")
         if not np.isfinite(reward):
             raise ValueError("reward must be finite")
+        if not np.isfinite(self.temperature) or self.temperature <= 0:
+            raise ValueError("temperature must remain finite and positive")
+        if self.chirality not in (0, 1) or not np.isfinite(self.winding):
+            raise ValueError("controller state is invalid")
         if reward < 0:
             self.chirality ^= 1
         self.temperature = 0.6 * self.temperature + 0.4 * (0.05 if bumped else 0.25)
         if bumped:
-            omega = 0.35 * (1 - 2 * self.chirality)
-            self.winding += omega
-            return float(omega), 0.0
-        f = motion_features(image, chiral=bool(self.chirality))
-        weights = _integer_codebook(MOTION_WEIGHTS)
-        logits = weights @ f / 3.794e19
-        z = -(logits - logits.mean()) / ((logits.std() + 1e-12) * self.temperature)
-        p = np.exp(z - z.max())
-        p /= p.sum()
-        omega = 0.24 * (p[1] - p[2] + 1.8 * p[3]) * (1 - 2 * self.chirality)
-        speed = 1.45 * (p[0] + 0.72 * (p[1] + p[2]) + 0.1 * p[3])
+            omega, speed = 0.35 * (1 - 2 * self.chirality), 0.0
+        else:
+            f = motion_features(image, chiral=bool(self.chirality))
+            weights = _integer_codebook(MOTION_WEIGHTS)
+            logits = weights @ f / 3.794e19
+            z = -(logits - logits.mean()) / ((logits.std() + 1e-12) * self.temperature)
+            p = np.exp(z - z.max())
+            p /= p.sum()
+            omega = 0.24 * (p[1] - p[2] + 1.8 * p[3]) * (1 - 2 * self.chirality)
+            speed = 1.45 * (p[0] + 0.72 * (p[1] + p[2]) + 0.1 * p[3])
         self.winding += omega
         if abs(self.winding) > 2 * np.pi:
             self.chirality ^= 1
