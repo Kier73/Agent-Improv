@@ -41,10 +41,15 @@ def main() -> None:
     if tokenizer_sha256 != memory.manifest["tokenizer_sha256"]:
         raise RuntimeError("query tokenizer does not match the index tokenizer")
 
+    indexed_agent_commit = memory.manifest["source"].get("agent_improv_commit")
+    current_agent_commit = os.environ.get("AGENT_IMPROV_COMMIT")
+    if indexed_agent_commit and current_agent_commit and indexed_agent_commit != current_agent_commit:
+        raise RuntimeError("semantic index was built from a different Agent Improv model-weight commit")
+
     tokenizer = load_tokenizer()
     weights, receipt = load_lm_weights_from_gtn2c(verify_seals=True)
     indexed_receipt = memory.manifest["weight_receipt"]
-    for field in ("lm_chunks_loaded", "lm_chunks_seal_verified", "lm_tensors_decoded"):
+    for field in ("lm_chunks_loaded", "lm_chunks_seal_verified", "lm_tensors_decoded", "lm_total_chunk_bytes"):
         if receipt[field] != indexed_receipt[field]:
             raise RuntimeError(f"query text tower differs from index build for {field}")
 
