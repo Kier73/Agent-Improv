@@ -14,6 +14,8 @@ class VisionMotionTests(unittest.TestCase):
     def test_nested_k3_and_feature_dimensions(self):
         x = np.arange(28 * 28, dtype=float).reshape(28, 28) / 784
         self.assertEqual(nested_k3_response(x).shape, (3, 2, 28, 28))
+        expected = np.fft.irfftn(nested_k3_response(x)).transpose()[:3, :3].reshape(-1)
+        np.testing.assert_array_equal(motion_features(x), expected)
         self.assertEqual(motion_features(x).shape, (54,))
         self.assertEqual(structural_vision_features(x).shape, (57,))
         self.assertIn(classify_topology(x), range(6))
