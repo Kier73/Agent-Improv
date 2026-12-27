@@ -28,3 +28,37 @@ A larger between/within ratio indicates stronger separation of these four synthe
 The most informative result is the *difference between ablations*, not any one absolute ratio. If gating improves separation, that supports the hypothesis that local amplitude gates differential structure. If the FFT improves separation over spatial flattening, that supports a frequency-coordinate advantage for these patterns. If centering changes little, it may be numerically incidental for this distribution; if it changes substantially, it is an important part of the decision surface.
 
 No causal claim is made until the same ablations are run on the original source dataset with original labels and train/test separation. Runtime profiling and memory accounting should be performed separately from this deterministic feature-quality report.
+
+
+## Source-level operator reconstruction
+
+A subtle but consequential detail is that the lifted code relies on NumPy defaults:
+
+- For a 2-D frame (X\in\mathbb{R}^{28\times28}), the inner `np.gradient(X)` returns two spatial-gradient arrays.
+- The outer `np.gradient(np.gradient(X))` receives that pair as an array with shape ((2,28,28)), then differentiates along all three axes by default. It therefore returns three arrays, each shaped ((2,28,28)).
+- Multiplication by (X) broadcasts the frame across those arrays, producing a tensor of shape ((3,2,28,28)).
+- `np.fft.rfftn` is called without an `axes` argument. It transforms **all four axes**, including the two derivative/channel axes, not only the image's spatial axes. The subsequent transpose reverses all axes before the fixed slice is selected.
+
+This means the actual representation is a coupled transform over spatial and derivative-channel coordinates. It should not be casually rewritten as a conventional 2-D image FFT or a textbook Hessian. A future refactor must first establish exact numerical equivalence.
+
+The byte codebooks are also not ordinary learned floating-point weights. Each byte in the compact source string is interpreted as an unsigned integer, raised to powers in signed int64 arithmetic, and therefore wraps modulo (2^{64}). The resulting small matrix is multiplied by the feature vector. Vision selects the minimum-scoring row; motion scales four scores and applies a temperature-controlled softmax. This is a compact *storage encoding*, but runtime codebook expansion and matrix products still need profiling before calling it compute-optimal.
+
+## Controller bounds derivable from the equations
+
+For the non-obstacle branch, the four softmax probabilities sum to one:
+
+[
+\omega=0.24(p_1-p_2+1.8p_3)(1-2c)
+]
+
+Thus the pre-chirality angular output lies in ([-0.24,0.432]) radians per step. For speed,
+
+[
+v=1.45(p_0+0.72(p_1+p_2)+0.1p_3)
+]
+
+so the non-obstacle speed lies in ([0.145,1.45]). The obstacle branch instead emits angular output (\pm0.35) and zero speed. After each update, winding is reset to zero if its absolute value exceeds (2\pi), so the post-step stored winding is bounded by (2\pi), assuming finite arithmetic and a successful step.
+
+Temperature follows a convex update toward either 0.05 (obstacle) or 0.25 (ordinary step). With a positive finite initial temperature, this preserves positivity; it does not by itself establish an optimal exploration schedule. Negative reward flips the binary chirality before the motion calculation, while winding overflow can flip it again at the end of the same step. That double-transition case deserves an explicit test and a policy-level explanation.
+
+These bounds are mathematical consequences of the implemented equations, not empirical performance claims. They should be turned into property tests and compared with the intended control semantics.
