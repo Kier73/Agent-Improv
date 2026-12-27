@@ -32,7 +32,7 @@ def visual_bridge_features(modality: str, value) -> np.ndarray:
         if waveform.size < 128 or not np.all(np.isfinite(waveform)):
             raise ValueError("audio waveform must contain at least 64 finite samples")
         frames = waveform[:128].reshape(8, 16)
-        spectrum = np.abs(np.fft.rfft(frames, axis=1))[:, :8]
+        spectrum = np.abs(np.fft.rfft(frames, axis=1))
         return structural_features(np.log1p(spectrum).reshape(-1))
     if modality == "language":
         if not isinstance(value, str) or len(value) < 8:
@@ -165,7 +165,7 @@ def evaluate(seed: int = 20261227, samples_per_class: int = 80) -> dict:
         "accuracy_under_distribution_shift": shifted_accuracy,
         "encoder_paths": {
             "vision": "grayscale raster -> structural statistics",
-            "audio": "8x16 waveform frames -> 8x8 log-magnitude spectrum -> structural statistics",
+            "audio": "8x16 waveform frames -> 8x9 log-magnitude spectrum -> structural statistics",
             "language": "UTF-8 bytes -> 8-bit glyph raster -> structural statistics",
         },
         "limitations": [
