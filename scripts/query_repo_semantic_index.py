@@ -1,0 +1,65 @@
+"""Query the content-addressed 24-peer semantic memory using EmbeddingGemma 2."""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import sys
+
+import torch
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from agent_improv.repo_semantic_memory import RepoSemanticMemory
+from gtn_activation_repair.gemma2_text_runner import (
+    forward_embeddinggemma2_text,
+    load_lm_weights_from_gtn2c,
+    load_tokenizer,
+    tokenize_batch,
+)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--query", required=True)
+    parser.add_argument("--index-dir", default=os.environ.get("REPO_SEMANTIC_INDEX_DIR", "repo-semantic-index"))
+    parser.add_argument("--top-k", type=int, default=5)
+    args = parser.parse_args()
+
+    torch.set_num_threads(2)
+    torch.set_grad_enabled(False)
+    if torch.cuda.is_available():
+        raise RuntimeError("semantic query smoke test must run on CPU")
+
+    memory = RepoSemanticMemory.load(args.index_dir)
+    tokenizer_path = Path(os.environ["AGENT_IMPROV_TOKENIZER_PATH"])
+    tokenizer_sha256 = hashlib.sha256(tokenizer_path.read_bytes()).hexdigest()
+    if tokenizer_sha256 != memory.manifest["tokenizer_sha256"]:
+        raise RuntimeError("query tokenizer does not match the index tokenizer")
+
+    tokenizer = load_tokenizer()
+    weights, receipt = load_lm_weights_from_gtn2c(verify_seals=True)
+    indexed_receipt = memory.manifest["weight_receipt"]
+    for field in ("lm_chunks_loaded", "lm_chunks_seal_verified", "lm_tensors_decoded"):
+        if receipt[field] != indexed_receipt[field]:
+            raise RuntimeError(f"query text tower differs from index build for {field}")
+
+    input_ids, attention_mask = tokenize_batch(tokenizer, [args.query], max_len=128)
+    with torch.inference_mode():
+        embeddings, _ = forward_embeddinggemma2_text(
+            weights, input_ids, attention_mask, capture_activations=False
+        )
+    results = memory.search(embeddings[0].detach().cpu().numpy(), top_k=args.top_k)
+    print(json.dumps({
+        "query": args.query,
+        "index_document_count": memory.manifest["document_count"],
+        "results": results,
+    }, sort_keys=True, indent=2, ensure_ascii=False, allow_nan=False))
+
+
+if __name__ == "__main__":
+    main()
