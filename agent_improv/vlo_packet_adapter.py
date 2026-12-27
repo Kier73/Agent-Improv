@@ -48,7 +48,7 @@ def _require_certified_result(
     return source_digest
 
 
-def _target_digest(source_sha256: str, target: dict[str, int]) -> str:
+def _target_digest(source_sha256: str, target: dict[str, Any]) -> str:
     receipt = {
         "generator": "Kier73/Virtual-Layer-Observer",
         "source_sha256": source_sha256,
@@ -57,6 +57,136 @@ def _target_digest(source_sha256: str, target: dict[str, int]) -> str:
     }
     payload = json.dumps(receipt, sort_keys=True, separators=(",", ":")).encode("utf-8")
     return hashlib.sha256(payload).hexdigest()
+
+
+def audio_result_to_description_example(
+    result: dict[str, Any],
+    source_path: Path,
+    *,
+    example_id: str,
+) -> TrainingExample:
+    """Create a structured audio-observation-to-language example from certified results."""
+    source_sha256 = _require_certified_result(result, source_path, digest_key="wav_sha256")
+    detected = result.get("detected_shift_t")
+    ground_truth = result.get("ground_truth_shift_t")
+    pre_modes = result.get("lifted_pre_modes")
+    post_modes = result.get("lifted_post_modes")
+    if type(detected) is not int or detected != ground_truth:
+        raise ValueError("audio detected transition must equal generator ground truth")
+    if not isinstance(pre_modes, list) or len(pre_modes) != 3:
+        raise ValueError("audio pre-transition lift must contain exactly three modes")
+    if not isinstance(post_modes, list) or len(post_modes) != 3:
+        raise ValueError("audio post-transition lift must contain exactly three modes")
+
+    parity = int(_capsule_value(result, "parity_lsb_drift"))
+    sheaf_status = str(result["sheaf_h1_after_relift"]["status"])
+    pre_omega = int(pre_modes[2]["omega_mod8"])
+    post_omega = int(post_modes[2]["omega_mod8"])
+    features = [
+        Feature("sample_rate_hz", int(result["sample_rate_hz"]), "Hz", "observed"),
+        Feature("num_samples", int(result["num_samples"]), "samples", "observed"),
+        Feature("transition_sample_detected", detected, "sample", "observed"),
+        Feature("detection_lag", int(result["detection_lag"]), "samples", "verified"),
+        Feature("pre_mode_2_omega_mod8", pre_omega, "mod8", "observed"),
+        Feature("post_mode_2_omega_mod8", post_omega, "mod8", "observed"),
+        Feature("parity_lsb_drift", parity, "bits", "verified"),
+        Feature("sheaf_h1_status", sheaf_status, "state", "verified"),
+    ]
+    packet = ModalityPacket(
+        packet_id=example_id,
+        modality="audio",
+        source_sha256=source_sha256,
+        sequence_index=detected,
+        features=tuple(features),
+        relations=(
+            Relation("pre_mode_2_omega_mod8", "changes_to", "post_mode_2_omega_mod8", "verified"),
+            Relation("transition_sample_detected", "marks_change_between", "pre_mode_2_omega_mod8", "derived"),
+        ),
+        evidence_status="verified",
+        uncertainty_ppm=0,
+    )
+    target_text = (
+        f"Audio transition observed at sample {detected}: harmonic mode 2 changes "
+        f"from {pre_omega} to {post_omega} modulo 8; parity LSB drift is {parity}; "
+        f"sheaf H1 is {sheaf_status.lower()}."
+    )
+    return TrainingExample(
+        example_id=example_id,
+        task="describe_audio_transition",
+        input_packet=packet,
+        target_text=target_text,
+        target_source_sha256=_target_digest(source_sha256, {"description": target_text}),
+        target_evidence_status="verified",
+    )
+
+
+def video_result_to_description_example(
+    result: dict[str, Any],
+    source_path: Path,
+    *,
+    example_id: str,
+) -> TrainingExample:
+    """Create a structured video-observation-to-language example from certified results."""
+    source_sha256 = _require_certified_result(result, source_path, digest_key="rgb24_sha256")
+    detected = result.get("detected_shift_t")
+    ground_truth = result.get("ground_truth_shift_t")
+    law = result.get("lifted_dispersion_law")
+    if type(detected) is not int or detected != ground_truth:
+        raise ValueError("video detected transition must equal generator ground truth")
+    if not isinstance(law, dict):
+        raise ValueError("video lifted dispersion law is missing")
+    k3_defects = int(result.get("k3_spatial_defects", -1))
+    if k3_defects != 0:
+        raise ValueError("video spatial K3 guard must be defect-free")
+
+    parity = int(_capsule_value(result, "parity_lsb_drift"))
+    sheaf_status = str(result["sheaf_h1_after_relift"]["status"])
+    kx, ky = int(law["kx"]), int(law["ky"])
+    omega_pre, omega_post = int(law["omega_pre"]), int(law["omega_post"])
+    probe_fraction = int(result["probe_fraction_ppm"])
+    features = (
+        Feature("frame_count", int(result["frames"]), "frames", "observed"),
+        Feature("frame_height", int(result["height"]), "pixels", "observed"),
+        Feature("frame_width", int(result["width"]), "pixels", "observed"),
+        Feature("channel_count", int(result["channels"]), "channels", "observed"),
+        Feature("transition_frame_detected", detected, "frame", "observed"),
+        Feature("kx_mod8", kx, "mod8", "observed"),
+        Feature("ky_mod8", ky, "mod8", "observed"),
+        Feature("omega_pre_mod8", omega_pre, "mod8", "observed"),
+        Feature("omega_post_mod8", omega_post, "mod8", "observed"),
+        Feature("phi0_pre_mod8", int(law["phi0_pre"]), "mod8", "observed"),
+        Feature("probe_fraction_ppm", probe_fraction, "ppm", "verified"),
+        Feature("parity_lsb_drift", parity, "bits", "verified"),
+        Feature("sheaf_h1_status", sheaf_status, "state", "verified"),
+        Feature("k3_spatial_defects", k3_defects, "count", "verified"),
+    )
+    packet = ModalityPacket(
+        packet_id=example_id,
+        modality="video",
+        source_sha256=source_sha256,
+        sequence_index=detected,
+        features=features,
+        relations=(
+            Relation("kx_mod8", "spatial_axis_x", "ky_mod8", "derived"),
+            Relation("omega_pre_mod8", "changes_to", "omega_post_mod8", "verified"),
+        ),
+        evidence_status="verified",
+        uncertainty_ppm=0,
+    )
+    target_text = (
+        f"Video transition observed at frame {detected}: spatial law kx={kx} and ky={ky}; "
+        f"temporal frequency changes from {omega_pre} to {omega_post} modulo 8; "
+        f"sparse probe fraction is {probe_fraction} ppm; parity LSB drift is {parity}; "
+        f"sheaf H1 is {sheaf_status.lower()}."
+    )
+    return TrainingExample(
+        example_id=example_id,
+        task="describe_video_transition",
+        input_packet=packet,
+        target_text=target_text,
+        target_source_sha256=_target_digest(source_sha256, {"description": target_text}),
+        target_evidence_status="verified",
+    )
 
 
 def audio_result_to_training_example(
