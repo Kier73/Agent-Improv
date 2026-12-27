@@ -84,3 +84,34 @@ The 64-byte memory holds eight 8-dimensional prototypes: two per structural fami
 This design tests a different hypothesis from three independent heads: perhaps a tiny common classifier can be complemented by a small episodic memory that preserves modality-specific geometry. The report separately scores the linear head, prototype lookup, and their hybrid. This is a controlled architecture comparison, not an assumption that nearest-prototype memory is superior.
 
 The paired-data correction is used in this training path: all three modalities see the same underlying synthetic signals. This makes cross-modal transfer comparisons interpretable and lets us distinguish true representation differences from random sample selection.
+
+
+## Corrected paired-data results
+
+The paired-data revision was validated in GitHub Actions. Eight tests passed, including the exact 100-byte serialization round trips and an assertion that the vision/audio feature vectors and trained heads are byte-identical under the current rasterization.
+
+For the independent-head design, held-out synthetic accuracy was:
+
+| Head | Vision input | Audio input | Language input |
+|---|---:|---:|---:|
+| Vision | 100.0% | 100.0% | 50.0% |
+| Audio | 100.0% | 100.0% | 50.0% |
+| Language | 83.1% | 83.1% | 99.1% |
+
+This is the more revealing transfer matrix. Vision and audio are not merely similar in this experiment: their current encoders are mathematically identical after flattening, so their heads are duplicates. Language character-code features form a different geometry. The language head transfers partially to vision/audio, but the visual/audio heads do not transfer well to the language path.
+
+## Shared-head plus prototype-memory result
+
+The second 100-byte design was also tested successfully:
+
+| Inference path | Vision | Audio | Language |
+|---|---:|---:|---:|
+| Shared linear head | 100.0% | 100.0% | 99.7% |
+| Prototype memory alone | 100.0% | 100.0% | 100.0% |
+| Linear + prototype hybrid | 100.0% | 100.0% | 99.7% |
+
+Its exact layout is four header bytes, 32 bytes of shared linear weights, and 64 bytes of prototype memory. The prototype memory stores two representatives per class: one pooled vision/audio representative and one language representative.
+
+This is the strongest result so far, but it remains a deliberately easy synthetic benchmark. The training and test generators share the same four structural families, with different random draws. The perfect prototype score therefore shows that this compact memory captures these generated families; it does not show natural speech, semantic language, object recognition, or broad generalization. The prototype-only result also suggests the linear head may be unnecessary for this narrow task, so its value must be demonstrated by harder distribution shifts before keeping both components.
+
+The failed workflow immediately before this run was a CI command-formatting error: the test suite and both 100-byte assertions passed, but the report step contained a literal escaped newline and did not execute. The workflow was corrected to use a proper multiline shell block; the subsequent run completed successfully. This is recorded to distinguish infrastructure failure from model/test failure.
