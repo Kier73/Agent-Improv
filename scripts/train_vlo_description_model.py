@@ -106,24 +106,30 @@ def build_examples() -> dict[str, list]:
     return splits
 
 
-def exact_match_accuracy(model: ByteNGramModel, examples: list) -> float:
+def generate_predictions(model: ByteNGramModel, examples: list) -> tuple[list[dict[str, Any]], float]:
     adapter = CPUByteLanguageAdapter(model, hashlib.sha256(model.to_json_bytes()).hexdigest())
+    results = []
     correct = 0
     for example in examples:
         context = packet_to_observation_context(example.input_packet)
-        candidate = adapter.generate(
-            context,
-            task=example.task,
-            max_new_tokens=256,
-        )
+        candidate = adapter.generate(context, task=example.task, max_new_tokens=256)
         generated = bytes.fromhex(candidate.output_hex).decode("utf-8", errors="replace")
         try:
             predicted, _ = json.JSONDecoder().raw_decode(generated.lstrip())
         except json.JSONDecodeError:
             predicted = None
-        if predicted == example.target_text:
-            correct += 1
-    return correct / max(len(examples), 1)
+        exact_match = predicted == example.target_text
+        correct += int(exact_match)
+        results.append({
+            "example_id": example.example_id,
+            "task": example.task,
+            "expected": example.target_text,
+            "generated": generated,
+            "predicted": predicted,
+            "exact_match": exact_match,
+            "output_sha256": candidate.output_sha256,
+        })
+    return results, correct / max(len(examples), 1)
 
 
 def conditional_target_metrics(model: ByteNGramModel, examples: list) -> dict[str, Any]:
@@ -159,8 +165,6 @@ def evaluate_model(model: ByteNGramModel, validation: list, challenge: list) -> 
         "order": model.order,
         "validation": conditional_target_metrics(model, validation),
         "challenge": conditional_target_metrics(model, challenge),
-        "validation_exact_match": exact_match_accuracy(model, validation),
-        "challenge_exact_match": exact_match_accuracy(model, challenge),
         "fingerprint": model.fingerprint,
     }
 
@@ -194,6 +198,23 @@ def run(output_dir: Path) -> dict[str, Any]:
     selected = candidates[selected_index]
     selected_metrics = candidate_metrics[selected_index]
 
+    baseline_validation_predictions, baseline_validation_exact = generate_predictions(
+        baseline, validation
+    )
+    baseline_challenge_predictions, baseline_challenge_exact = generate_predictions(
+        baseline, challenge
+    )
+    selected_validation_predictions, selected_validation_exact = generate_predictions(
+        selected, validation
+    )
+    selected_challenge_predictions, selected_challenge_exact = generate_predictions(
+        selected, challenge
+    )
+    baseline_metrics["validation_exact_match"] = baseline_validation_exact
+    baseline_metrics["challenge_exact_match"] = baseline_challenge_exact
+    selected_metrics["validation_exact_match"] = selected_validation_exact
+    selected_metrics["challenge_exact_match"] = selected_challenge_exact
+
     baseline_validation = baseline_metrics["validation"]["bits_per_token"]
     baseline_challenge = baseline_metrics["challenge"]["bits_per_token"]
     validation_gain = (
@@ -207,9 +228,13 @@ def run(output_dir: Path) -> dict[str, Any]:
         if baseline_challenge > 0
         else float("inf")
     )
+    exact_generation_gain = (
+        selected_validation_exact > baseline_validation_exact
+        and selected_challenge_exact > baseline_challenge_exact
+    )
     promotion = (
         "ELIGIBLE_CANDIDATE"
-        if validation_gain > 0 and challenge_ratio <= 1.0
+        if validation_gain > 0 and challenge_ratio <= 1.0 and exact_generation_gain
         else "REJECTED"
     )
 
@@ -242,8 +267,17 @@ def run(output_dir: Path) -> dict[str, Any]:
         "split_sizes": {split: len(examples) for split, examples in splits.items()},
         "dataset": dataset_manifest,
         "baseline": baseline_metrics,
+        "baseline_generation": {
+            "validation": baseline_validation_predictions,
+            "challenge": baseline_challenge_predictions,
+        },
         "candidates": candidate_metrics,
         "selected": selected_metrics,
+        "selected_generation": {
+            "validation": selected_validation_predictions,
+            "challenge": selected_challenge_predictions,
+        },
+        "exact_generation_gain": exact_generation_gain,
         "validation_gain_fraction_vs_unigram": validation_gain,
         "challenge_guard_ratio_vs_unigram": challenge_ratio,
         "promotion": promotion,
