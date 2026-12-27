@@ -48,7 +48,7 @@ def _require_certified_result(
     return source_digest
 
 
-def _target_digest(source_sha256: str, target: dict[str, int]) -> str:
+def _target_digest(source_sha256: str, target: dict[str, Any]) -> str:
     receipt = {
         "generator": "Kier73/Virtual-Layer-Observer",
         "source_sha256": source_sha256,
