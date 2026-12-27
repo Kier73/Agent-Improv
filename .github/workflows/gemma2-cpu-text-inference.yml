@@ -25,7 +25,6 @@ jobs:
     env:
       OMP_NUM_THREADS: "2"
       MKL_NUM_THREADS: "2"
-      GEMMA2_SMOKE_RECEIPT: ${{ runner.temp }}/gemma2-cpu-smoke-receipt.json
     steps:
       - name: Checkout Agent Improv and sealed GTN2C weights
         uses: actions/checkout@v4
@@ -51,6 +50,7 @@ jobs:
       - name: Run sealed 24-layer text encoder on CPU
         env:
           AGENT_IMPROV_TOKENIZER_PATH: ${{ runner.temp }}/embeddinggemma2/tokenizer.json
+          GEMMA2_SMOKE_RECEIPT: ${{ runner.temp }}/gemma2-cpu-smoke-receipt.json
         run: python -W error scripts/run_gemma2_text_cpu_smoke.py
       - name: Preserve CPU inference receipt
         uses: actions/upload-artifact@v4
