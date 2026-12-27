@@ -33,7 +33,7 @@ class RepoSemanticMemoryTests(unittest.TestCase):
             root = Path(temporary)
             self._write_index(root)
             memory = RepoSemanticMemory.load(root)
-            results = memory.search([0.99, 0.01], top_k=2)
+            results = memory.search([1.0, 0.0], top_k=2)
         self.assertEqual(results[0]["document_id"], "a")
         self.assertAlmostEqual(results[0]["cosine_similarity"], 1.0, places=6)
         self.assertEqual(results[1]["document_id"], "b")
