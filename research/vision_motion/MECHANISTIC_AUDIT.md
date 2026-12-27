@@ -68,3 +68,32 @@ These bounds are mathematical consequences of the implemented equations, not emp
 The implementation binding now records two distinct hashes: the SHA-256 of the repository artifact bytes and a digest of the registered Python code object. The registry rechecks the code-object digest before execution, so replacing a registered function's code after registration is detected. To avoid hidden mutable closure/default state, this first implementation accepts plain Python functions without closures or default arguments.
 
 The association between a code object and a source artifact is still established by the trusted registration act; it is not independently proven by hashing alone. A stronger future loader should compile/import the pinned artifact in a controlled environment and derive the callable from those exact bytes. That step must be designed with an explicit trust boundary because loading executable source is code execution.
+
+
+## First measured ablation results
+
+The fixed-seed runner (48 samples; 12 per synthetic family) produced the following between/within mean-distance ratios:
+
+| Representation | Ratio |
+|---|---:|
+| Raw-frame spectrum | 10.5870 |
+| Ungated nested-gradient spectrum | 10.0312 |
+| Gated nested-gradient spectrum (source path) | 4.2827 |
+| Gated nested-gradient spectrum, uncentered | 4.3515 |
+| Spatially flattened gated gradients | 1.0411 |
+
+On this synthetic distribution, spectral coordinates are much more useful than the truncated spatial flattening, but frame gating reduces the separation ratio substantially relative to the raw and ungated spectra. Centering has only a small effect and slightly lowers this particular ratio. This falsifies the simple hypothesis that amplitude gating is the source of superior separation for these pattern families.
+
+For one representative sample, feature cosine similarities under transformations were:
+
+| Transformation | Cosine to original |
+|---|---:|
+| One-pixel horizontal translation | 0.9153 |
+| One-pixel vertical translation | 0.9992 |
+| Horizontal reflection | 0.9974 |
+| Contrast scale by 0.5 | 1.0000 |
+| Additive offset of 0.25 | 0.8380 |
+
+The axis asymmetry is a warning sign worth investigating: the all-axis FFT and fixed spectral slice may privilege one coordinate direction. Contrast-scale cosine invariance is expected from the quadratic gating: scaling the image by positive \(a\) scales the gated tensor by \(a^2\), and the normalized cosine ignores positive scalar magnitude. Additive offsets do not share that property because they alter the multiplicative gate.
+
+These are diagnostic observations, not a benchmark claim. The next experiment should vary pattern orientation continuously, rotate/translate the same underlying samples, test several phases and contrast levels, and evaluate whether the axis asymmetry follows the image or the array/FFT coordinate convention. Then repeat on the original source dataset with the original label mapping.
