@@ -12,7 +12,8 @@ A useful Agent-Improv design is to represent each stage as a typed affordance an
 ## Lifted R&D artifact
 
 - **affordance_computation/vision_motion.py**: normalized Python module for nested K3 features, 57-value topology feature/classifier, and the 54-byte adaptive SE(2) controller.
-- **tests/test_vision_motion.py**: transcription, shape, and state-transition checks.
+- **affordance_computation/vision_motion_bridge.py**: JSON-native typed stages for image validation, K3 response, vision classification, and motion policy logits; emits the existing hash-chained execution receipts.
+- **tests/test_vision_motion.py** and **tests/test_vision_motion_bridge.py**: transcription, shape, state-transition, typed-path, and receipt checks.
 - **research/vision_motion/SOURCE_SNAPSHOT.md**: preserved compact source excerpts and their original weight strings.
 
 The classifier returns the source model's six-way argmin index only. The source note does not provide a portable semantic label mapping, so the module deliberately does not invent one.
