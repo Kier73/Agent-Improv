@@ -44,6 +44,11 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: Kier73/FileVisor
+          ref: main
+          path: FileVisor
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -58,6 +63,8 @@ jobs:
           python -c "from frontier_benchmarks.byte100_prototype import PrototypeByteModel; assert len(PrototypeByteModel.train().to_bytes()) == 100"
           python -c "from frontier_benchmarks.genomic_tensor100 import GenomeTensor; assert len(GenomeTensor(bytes(32), bytes(64)).to_bytes()) == 100"
       - name: Run tests
+        env:
+          FILEVISOR_SRC: ${{ github.workspace }}/FileVisor/src
         run: python -W error -m unittest tests.test_byte100_multimodal tests.test_byte100_shared tests.test_byte100_visual_bridge tests.test_byte100_prototype tests.test_genomic_tensor100 tests.test_active_observation tests.test_filevisor_bridge -v
       - name: Emit synthetic reports
         run: |
