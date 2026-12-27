@@ -17,6 +17,11 @@ class RepoSemanticMemory:
             raise ValueError("semantic index record/vector cardinality mismatch")
         if vectors.shape[1] != int(manifest.get("embedding_dimensions", 0)):
             raise ValueError("semantic index embedding dimension mismatch")
+        document_ids = [record.get("document_id") for record in records]
+        if any(not isinstance(document_id, str) or not document_id for document_id in document_ids):
+            raise ValueError("semantic index contains an invalid document identifier")
+        if len(set(document_ids)) != len(document_ids):
+            raise ValueError("semantic index contains duplicate document identifiers")
         if not np.isfinite(vectors).all():
             raise ValueError("semantic index contains non-finite values")
         norms = np.linalg.norm(vectors, axis=1)
