@@ -86,7 +86,7 @@ class BoundExecutionReceipt:
         for binding, step in zip(self.bindings, self.execution_receipt.steps):
             if (binding.operation_id != step.operation_id or
                     binding.contract_digest != step.contract_digest or
-                    not re.fullmatch(r"[0-9a-f]{64}", binding.implementation_digest)):
+                    binding.implementation_digest != binding.descriptor.digest):
                 return False
         manifest = _sha256(_canonical({
             "bindings": [asdict(item) for item in self.bindings],
