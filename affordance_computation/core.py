@@ -105,9 +105,14 @@ class ExecutionReceipt:
     final_chain_digest: str
 
     def verify_chain(self) -> bool:
+        if not self.steps:
+            return False
         previous = _digest({"program_digest": self.program_digest, "input_digest": self.input_digest})
-        for step in self.steps:
-            if step.previous_chain_digest != previous:
+        expected_input = self.input_digest
+        for index, step in enumerate(self.steps):
+            if step.index != index or step.previous_chain_digest != previous:
+                return False
+            if step.input_digest != expected_input:
                 return False
             payload = {"index": step.index, "operation_id": step.operation_id,
                        "contract_digest": step.contract_digest, "input_digest": step.input_digest,
@@ -119,7 +124,8 @@ class ExecutionReceipt:
             if step.chain_digest != expected:
                 return False
             previous = expected
-        return previous == self.final_chain_digest
+            expected_input = step.output_digest
+        return expected_input == self.output_digest and previous == self.final_chain_digest
 
 class ProgramExecutionError(RuntimeError):
     """A contract boundary failed; no successful receipt is emitted."""
