@@ -154,24 +154,29 @@ class TinyModel:
             raise ValueError("invalid 100-byte model blob")
         return cls(np.frombuffer(blob[4:], dtype=np.int8).copy().reshape(3, 4, 8))
 
-    def predict(self, modality: str, value) -> dict:
-        m = MODALITIES.index(modality)
-        feature = modality_input(modality, value)
+    def predict_with_head(self, head_modality: str, input_modality: str, value) -> dict:
+        m = MODALITIES.index(head_modality)
+        feature = modality_input(input_modality, value)
         quantized = np.rint(feature * 127.0).clip(-127, 127).astype(np.int16)
         scores = self.weights[m].astype(np.int16) @ quantized
         winner = int(np.argmax(scores))
         return {
+            "head_modality": head_modality,
+            "input_modality": input_modality,
             "label": LABELS[winner],
             "class_id": winner,
             "scores": scores.astype(int).tolist(),
             "feature_code": np.rint(feature * 127).astype(int).tolist(),
         }
 
+    def predict(self, modality: str, value) -> dict:
+        return self.predict_with_head(modality, modality, value)
+
 
 def evaluate(seed: int = 20261227, samples_per_class: int = 80) -> dict:
     model = TinyModel.train()
     rng = np.random.default_rng(seed)
-    accuracy, confusion, crossmodal = {}, {}, []
+    accuracy, confusion, crossmodal, transfer = {}, {}, [], {}
     for modality in MODALITIES:
         matrix = np.zeros((CLASSES, CLASSES), dtype=int)
         for label in range(CLASSES):
@@ -182,6 +187,18 @@ def evaluate(seed: int = 20261227, samples_per_class: int = 80) -> dict:
                 matrix[label, predicted] += 1
         accuracy[modality] = float(np.trace(matrix) / matrix.sum())
         confusion[modality] = matrix.tolist()
+    for head in MODALITIES:
+        transfer[head] = {}
+        for input_name in MODALITIES:
+            correct = total = 0
+            for label in range(CLASSES):
+                for _ in range(samples_per_class):
+                    signal = _synthetic_signal(label, rng)
+                    value = _as_modality_value(input_name, signal)
+                    pred = model.predict_with_head(head, input_name, value)["class_id"]
+                    correct += int(pred == label)
+                    total += 1
+            transfer[head][input_name] = correct / total
     for label in range(CLASSES):
         signal = _synthetic_signal(label, rng)
         codes = [
@@ -198,6 +215,7 @@ def evaluate(seed: int = 20261227, samples_per_class: int = 80) -> dict:
         "header_bytes": HEADER_BYTES,
         "accuracy_on_synthetic_families": accuracy,
         "confusion_matrices": confusion,
+        "zero_shot_head_to_input_transfer_accuracy": transfer,
         "cross_modal_same_signal_agreement": crossmodal,
         "limitations": [
             "synthetic structural-family recognition only",
