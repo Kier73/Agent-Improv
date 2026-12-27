@@ -192,6 +192,7 @@ def main() -> None:
     documents, source_receipt = build_documents(observations_path)
     source_receipt["ledger_epoch_path"] = os.environ.get("IFS_EPOCH_PATH")
     source_receipt["ledger_commit"] = os.environ.get("IFS_LEDGER_COMMIT")
+    source_receipt["agent_improv_commit"] = os.environ.get("AGENT_IMPROV_COMMIT")
     tokenizer = load_tokenizer()
 
     load_start = time.perf_counter()
