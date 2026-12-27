@@ -182,6 +182,8 @@ def main() -> None:
         raise RuntimeError("tokenizer digest does not match pinned EmbeddingGemma 2 revision")
 
     documents, source_receipt = build_documents(observations_path)
+    source_receipt["ledger_epoch_path"] = os.environ.get("IFS_EPOCH_PATH")
+    source_receipt["ledger_commit"] = os.environ.get("IFS_LEDGER_COMMIT")
     tokenizer = load_tokenizer()
 
     load_start = time.perf_counter()
