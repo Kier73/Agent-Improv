@@ -6,11 +6,12 @@ import struct
 import sys
 import unittest
 
-from sharded_gtn_v2.codec import compute_merkle_root, verify_chunk
-
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
+
+from sharded_gtn_v2.codec import compute_merkle_root, verify_chunk
+
 SHARDS = ROOT / "sharded_gtn_v2"
 MANIFEST = SHARDS / "manifest.json"
 
