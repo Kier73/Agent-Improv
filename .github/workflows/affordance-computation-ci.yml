@@ -6,6 +6,7 @@ on:
     paths:
       - "affordance_computation/**"
       - "tests/test_affordance_computation.py"
+      - "tests/test_vision_motion.py"
       - "docs/AFFORDANCE_DRIVEN_PROCEDURAL_COMPUTATION.md"
       - ".github/workflows/affordance-computation-ci.yml"
   pull_request:
@@ -32,7 +33,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Install numerical runtime
+        run: python -m pip install --upgrade numpy
       - name: Compile package and tests
-        run: python -m compileall -q affordance_computation tests/test_affordance_computation.py
-      - name: Run affordance composition and execution tests
-        run: python -W error -m unittest tests.test_affordance_computation -v
+        run: python -m compileall -q affordance_computation tests/test_affordance_computation.py tests/test_vision_motion.py
+      - name: Run affordance and vision-motion tests
+        run: python -W error -m unittest tests.test_affordance_computation tests.test_vision_motion -v
