@@ -28,8 +28,9 @@ class VisualBridgeTests(unittest.TestCase):
     def test_evaluation_reports_all_modalities(self):
         report = evaluate(samples_per_class=8)
         self.assertEqual(report["model_bytes"], 100)
-        for scores in report["accuracy_on_synthetic_families"].values():
-            self.assertEqual(set(scores), {"vision", "audio", "language"})
+        for metric in ("accuracy_on_synthetic_families", "accuracy_under_distribution_shift"):
+            for scores in report[metric].values():
+                self.assertEqual(set(scores), {"vision", "audio", "language"})
 
 
 if __name__ == "__main__":
