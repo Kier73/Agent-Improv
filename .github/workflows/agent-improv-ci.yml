@@ -54,6 +54,12 @@ jobs:
           repository: Kier73/temp
           ref: e02950e8e0d79b7432484da58b59e9bf643d5e56
           path: TEMP
+      - name: Checkout pinned Virtual Layer Observer audio-video generators
+        uses: actions/checkout@v4
+        with:
+          repository: Kier73/Virtual-Layer-Observer
+          ref: 96e3b9a45fb15dd092791a57a6c6af9b7ced4e15
+          path: Virtual-Layer-Observer
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -106,6 +112,11 @@ jobs:
           AGENT_IMPROV_CPU_MODEL_PATH: ${{ runner.temp }}/agent-improv-model/exchange-model.json
           AGENT_IMPROV_MODEL_REGISTRY_PATH: ${{ runner.temp }}/agent-improv-model/registry.json
         run: python -W error -m unittest tests.test_packet_bridge tests.test_cpu_language_adapter -v
+      - name: Verify VLO audio-video to TEMP training adapters
+        working-directory: Agent-Improv
+        env:
+          PYTHONPATH: ${{ github.workspace }}/TEMP:${{ github.workspace }}/Virtual-Layer-Observer
+        run: python -W error -m unittest tests.test_vlo_packet_adapter -v
       - name: Verify every committed GTN2C model shard and Merkle root
         working-directory: Agent-Improv
         run: python -W error tests/verify_sharded_model_integrity.py
