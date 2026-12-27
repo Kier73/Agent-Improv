@@ -3,7 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 import numpy as np
 
-VISION_WEIGHTS = b"9UW?M@[:2d{gDMiJjA\`Hqd@1P{qoGGC(R3xeFz6-+[C^R_H.oe0b1H5xe"
+VISION_WEIGHTS = b"9UW?M@[:2d{gDMiJjA`Hqd@1P{qoGGC(R3xeFz6-+[C^R_H.oe0b1H5xe"
 MOTION_WEIGHTS = b"1fjKa>'bv5}E,a}kFXz/XE;azEh'mAR=|/,pX]zLl#]!/a>$}Nd7iF"
 
 def _image(image):
