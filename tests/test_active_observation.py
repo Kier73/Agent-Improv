@@ -27,6 +27,24 @@ class ActiveObservationTests(unittest.TestCase):
         self.assertEqual(result.bytes_read, 32 + 64 * result.reads)
         self.assertGreater(result.checkpoint_bytes, 0)
 
+
+    def test_one_genome_composes_two_task_specific_policy_slots(self):
+        from frontier_benchmarks.active_observation import make_episode
+        from frontier_benchmarks.genomic_tensor100 import GenomeTensor
+
+        first = train_policy(count=768, epochs=8, task=0, slot=0)
+        composed = train_policy(
+            count=768, epochs=8, task=1, slot=1, base_genome=first,
+        )
+        self.assertEqual(len(composed.to_bytes()), 100)
+        self.assertNotEqual(composed.tensor[:8], composed.tensor[8:16])
+        self.assertEqual(composed.tensor[16:], bytes(48))
+        for task, seed in ((0, 12345), (1, 12345)):
+            episode = make_episode(seed, task=task)
+            order = rank_candidates(composed, episode.candidates, slot=task)
+            self.assertEqual(order[0], episode.target_index)
+        self.assertEqual(GenomeTensor.from_bytes(composed.to_bytes()), composed)
+
     def test_learned_policy_beats_random_on_base_and_shifted_holdouts(self):
         base = evaluate(self.genome, episodes=128, budget=2)
         shifted = evaluate(self.genome, episodes=128, budget=2, shifted=True)
