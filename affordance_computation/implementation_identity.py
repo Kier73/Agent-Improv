@@ -64,6 +64,7 @@ class ImplementationBinding:
     operation_id: str
     contract_digest: str
     implementation_digest: str
+    descriptor: ImplementationDescriptor
 
 
 @dataclass(frozen=True)
@@ -142,6 +143,7 @@ class ImplementationRegistry:
                 operation_id=op.operation_id,
                 contract_digest=op.contract_digest,
                 implementation_digest=self._descriptors[op.operation_id].digest,
+                descriptor=self._descriptors[op.operation_id],
             )
             for op in program.operations
         )
