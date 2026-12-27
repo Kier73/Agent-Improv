@@ -39,3 +39,14 @@ The `agent_improv.cpu_language_adapter` loads a TEMP byte n-gram model only when
 Agent Improv CI now checks out the exact TEMP packet/model contract commit and downloads the content-addressed exchange model release. It verifies the release asset against its registry file digest, runs the packet bridge tests and exercises the published model against a synthetic audio packet. This is the first executable link from the multimodal packet contract through a released CPU language model into Agent Improv.
 
 The bridge is intentionally a baseline. The released byte n-gram model was trained on repository text and lexical exchange messages, not on multimodal semantic labels. Real multimodal prediction requires packet-aware training examples, independently aligned cross-modal targets and held-out evaluation.
+
+
+## Certified VLO-to-training examples
+
+The `agent_improv.vlo_packet_adapter` module converts the Virtual Layer Observer's synthetic PCM audio and RGB24 video pipeline results into TEMP `TrainingExample` records.
+
+The input packet contains only pre-transition observations: audio sample rate and pre-shift harmonic modes, or video dimensions and pre-shift spatial/temporal law. The known transition sample/frame is kept exclusively in the separate verified target. This prevents the training input from leaking the answer the model is meant to predict.
+
+The adapter rejects examples unless the source file SHA-256 matches the observer receipt, transition detection matches ground truth, native C11 parity has zero LSB drift, and post-relift sheaf consistency is resolved. The video path additionally requires a defect-free spatial K3 guard.
+
+Agent Improv CI checks out the exact VLO and TEMP commits and runs both complete synthetic observer pipelines before testing the resulting training examples. These are certified synthetic transition-prediction examples; they are not open-domain speech recognition or real-world video understanding.
