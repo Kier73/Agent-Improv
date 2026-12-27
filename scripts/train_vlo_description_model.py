@@ -9,11 +9,12 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 from pathlib import Path
 import tempfile
 from typing import Any
 
-from tempsynth.byte_ngram import ByteNGramModel
+from tempsynth.byte_ngram import BOS, EOS, ByteNGramModel
 from frontier_multimodal.multimodal_stream_observer import (
     run_audio_wav_stream_pipeline,
     run_video_rgb24_stream_pipeline,
@@ -120,13 +121,39 @@ def exact_match_accuracy(model: ByteNGramModel, examples: list) -> float:
     return correct / max(len(examples), 1)
 
 
+def conditional_target_metrics(model: ByteNGramModel, examples: list) -> dict[str, Any]:
+    """Score only the target continuation conditioned on its exact model prompt."""
+    weighted_loss = 0.0
+    token_count = 0
+    for example in examples:
+        context = packet_to_observation_context(example.input_packet)
+        prompt = CPUByteLanguageAdapter.prompt_bytes(context, example.task)
+        target_json = json.dumps(
+            example.target_text, ensure_ascii=False, separators=(",", ":")
+        ).encode("utf-8")
+        target = target_json + b"\\nEND_EXAMPLE\\n"
+        history = [BOS] * model.order + list(prompt)
+        for symbol in (*target, EOS):
+            probability = model.probability(history, symbol)
+            weighted_loss -= math.log2(probability)
+            token_count += 1
+            history.append(symbol)
+            if len(history) > model.order:
+                history = history[-model.order:] if model.order else []
+    mean_bits = weighted_loss / max(token_count, 1)
+    return {
+        "example_count": len(examples),
+        "target_token_count_including_eos": token_count,
+        "bits_per_token": mean_bits,
+        "perplexity": 2.0 ** mean_bits,
+    }
+
+
 def evaluate_model(model: ByteNGramModel, validation: list, challenge: list) -> dict[str, Any]:
-    validation_docs = [example.to_training_bytes() for example in validation]
-    challenge_docs = [example.to_training_bytes() for example in challenge]
     return {
         "order": model.order,
-        "validation": model.evaluate(validation_docs),
-        "challenge": model.evaluate(challenge_docs),
+        "validation": conditional_target_metrics(model, validation),
+        "challenge": conditional_target_metrics(model, challenge),
         "validation_exact_match": exact_match_accuracy(model, validation),
         "challenge_exact_match": exact_match_accuracy(model, challenge),
         "fingerprint": model.fingerprint,
