@@ -9,6 +9,7 @@ import unittest
 import numpy as np
 
 from agent_improv.repo_semantic_memory import RepoSemanticMemory
+from scripts.build_repo_semantic_index import build_documents
 
 
 class RepoSemanticMemoryTests(unittest.TestCase):
@@ -59,6 +60,49 @@ class RepoSemanticMemoryTests(unittest.TestCase):
             )
             with self.assertRaisesRegex(ValueError, "manifest digest mismatch"):
                 RepoSemanticMemory.load(root)
+
+
+    def test_readme_only_peer_is_retained_with_lower_epistemic_status(self):
+        profiles = []
+        for index in range(25):
+            repository = f"owner/repo-{index:02d}"
+            profile = {
+                "repository": repository,
+                "source_artifacts": {"files": []},
+                "readme_excerpt": f"Repository {index} describes its public purpose.",
+                "readme_sha256": f"{index:064x}",
+            }
+            if index < 24:
+                profile["source_artifacts"]["files"] = [{
+                    "path": "src/module.py",
+                    "artifact_kind": "python_source",
+                    "counts": {"operations": 1, "invariants": 0, "interfaces": 0, "test_evidence": 0},
+                    "operations": [{
+                        "name": "operation",
+                        "parameters": [],
+                        "return_annotation": "None",
+                        "docstring_excerpt": "A source-observed operation.",
+                        "assertion_count": 0,
+                        "source_status": "static_callable_signature_observed",
+                    }],
+                }]
+            profiles.append(profile)
+
+        with tempfile.TemporaryDirectory() as temporary:
+            observations = Path(temporary) / "observations.json"
+            observations.write_text(json.dumps(profiles), encoding="utf-8")
+            documents, receipt = build_documents(observations)
+
+        fallback = next(
+            item for item in documents
+            if item["record"]["repository"] == "owner/repo-24"
+        )
+        self.assertEqual(receipt["profile_count"], 25)
+        self.assertEqual(receipt["documents_by_repository"]["owner/repo-24"], 1)
+        self.assertEqual(fallback["record"]["kind"], "readme_excerpt")
+        self.assertEqual(fallback["record"]["source_status"], "readme_excerpt_only")
+        self.assertEqual(fallback["record"]["source_sha256"], f"{24:064x}")
+        self.assertIn("not runtime-verified", fallback["text"])
 
     def test_invalid_queries_are_rejected(self):
         with tempfile.TemporaryDirectory() as temporary:
