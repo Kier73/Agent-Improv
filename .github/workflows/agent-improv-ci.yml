@@ -52,7 +52,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: Kier73/temp
-          ref: e02950e8e0d79b7432484da58b59e9bf643d5e56
+          ref: 9bfc69aa5574df2c429dc47bba52ace32117122b
           path: TEMP
       - name: Checkout pinned Virtual Layer Observer audio-video generators
         uses: actions/checkout@v4
