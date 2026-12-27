@@ -17,9 +17,11 @@ on:
       - "frontier_benchmarks/byte100_multimodal.py"
       - "frontier_benchmarks/byte100_shared.py"
       - "frontier_benchmarks/byte100_visual_bridge.py"
+      - "frontier_benchmarks/byte100_prototype.py"
       - "tests/test_byte100_multimodal.py"
       - "tests/test_byte100_shared.py"
       - "tests/test_byte100_visual_bridge.py"
+      - "tests/test_byte100_prototype.py"
       - ".github/workflows/byte100-multimodal.yml"
   workflow_dispatch:
 permissions:
