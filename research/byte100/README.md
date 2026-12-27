@@ -145,16 +145,24 @@ The prototype memory is best on this shifted test, but its scores are far below 
 The visual-bridge candidate now receives the same shifted-family evaluation. Its comparison will help distinguish whether the spectrogram/glyph-raster front ends preserve useful structure under changed distributions, or merely make the easy training families easier to separate.
 
 
-## First visual-bridge run
+## First visual-bridge run — corrected interpretation
 
-The initial visual-bridge CI run passed its tests and exact 100-byte assertion. On the fixed synthetic families it reported:
+The initial visual-bridge CI run passed its tests and exact 100-byte assertion. Its actual fixed-family results were:
 
 | Input encoding | Accuracy |
 |---|---:|
-| Grayscale raster | 100.0% |
-| Audio log-spectrum raster | 100.0% |
-| UTF-8 bit raster | 99.1% |
+| Grayscale raster | 88.4% |
+| Audio log-spectrum raster | 47.2% |
+| UTF-8 bit raster | 92.8% |
 
-This is encouraging as a representation experiment: the shared 100-byte head plus prototype memory could classify the same four generated families after the audio waveform was transformed into a local time-frequency image and the language-like stream into a bit raster. The earlier direct character-code route scored 99.7%, so the bit-raster route did not improve this easy test. Its value is architectural comparability, not a demonstrated accuracy gain.
+The visual bridge therefore **did not** match the direct waveform/character-code route. The audio path was especially poor. Its first implementation used 16-sample FFT frames and retained only bins 0 through 7, discarding the 8th Nyquist bin. The alternating synthetic family has strong energy at that Nyquist frequency, so the representation discarded a highly diagnostic component. This is a concrete, testable explanation for at least part of the failure.
 
-The visual-bridge run initially did not include a shifted-distribution report. That has now been added, and its results are pending. Until those are available, do not compare this candidate's fixed-family accuracy with the other candidate's shifted-family scores.
+The shifted-family results were also weak:
+
+| Method | Vision | Audio | Language |
+|---|---:|---:|---:|
+| Linear head | 55.6% | 67.2% | 22.5% |
+| Prototype memory | 74.4% | 54.1% | 76.3% |
+| Hybrid | 60.6% | 69.1% | 22.5% |
+
+The language bit-raster prototype retained some shifted performance, but the linear/hybrid heads collapsed. The next code revision preserves the Nyquist bin (all nine real-FFT bins). We will rerun the exact same test suite and generator to see whether the audio improvement follows from restoring that omitted frequency.
