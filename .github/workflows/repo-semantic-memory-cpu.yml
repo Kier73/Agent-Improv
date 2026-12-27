@@ -62,8 +62,8 @@ jobs:
             fi
           done < <(find "$IFS_ROOT/exchange-ledger" -type f -name summary.json | sort -r)
           test -n "$selected"
-          echo "IFS_OBSERVATIONS_PATH=$IFS_ROOT/$selected/observations.json" >> "$GITHUB_ENV"
-          echo "IFS_EPOCH_PATH=$selected" >> "$GITHUB_ENV"
+          echo "IFS_OBSERVATIONS_PATH=$selected/observations.json" >> "$GITHUB_ENV"
+          echo "IFS_EPOCH_PATH=${selected#"$IFS_ROOT"/}" >> "$GITHUB_ENV"
           echo "IFS_LEDGER_COMMIT=$(git -C "$IFS_ROOT" rev-parse HEAD)" >> "$GITHUB_ENV"
           echo "Selected complete epoch: $selected"
       - name: Build sealed CPU semantic index from 24-peer source evidence
