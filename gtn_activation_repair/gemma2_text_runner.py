@@ -40,9 +40,12 @@ from sharded_gtn_v2.codec import (
     verify_chunk,
 )
 
-MODEL_DIR = Path(r"C:\Users\kross\Downloads\VL-E\embeddinggemma-2")
-SAFETENSORS_PATH = MODEL_DIR / "model.safetensors"
-TOKENIZER_PATH = MODEL_DIR / "tokenizer.json"
+from gtn_activation_repair.model_assets import resolve_model_asset_paths
+
+_ASSET_PATHS = resolve_model_asset_paths(_IMPROV_DIR)
+MODEL_DIR = _ASSET_PATHS.model_dir
+SAFETENSORS_PATH = _ASSET_PATHS.safetensors_path
+TOKENIZER_PATH = _ASSET_PATHS.tokenizer_path
 SHARDED_DIR = _IMPROV_DIR / "sharded_gtn_v2"
 CHUNKS_DIR = SHARDED_DIR / "chunks"
 MANIFEST_PATH = SHARDED_DIR / "manifest.json"
@@ -54,6 +57,13 @@ RMS_EPS = 1e-6
 
 
 def load_tokenizer() -> Tokenizer:
+    """Load the exact tokenizer asset supplied with the model release."""
+    if not TOKENIZER_PATH.is_file():
+        raise FileNotFoundError(
+            f"Gemma tokenizer not found at {TOKENIZER_PATH}. "
+            "Set AGENT_IMPROV_TOKENIZER_PATH or AGENT_IMPROV_MODEL_DIR to the "
+            "directory containing the matching tokenizer.json."
+        )
     return Tokenizer.from_file(str(TOKENIZER_PATH))
 
 
@@ -72,6 +82,11 @@ def tokenize_batch(tokenizer: Tokenizer, texts: Sequence[str], max_len: int = 64
 def load_lm_weights_bf16() -> Tuple[Dict[str, torch.Tensor], float]:
     """Load all 413 language_model.* tensors as float32 from BF16 safetensors."""
     t0 = time.perf_counter()
+    if not SAFETENSORS_PATH.is_file():
+        raise FileNotFoundError(
+            f"BF16 source weights not found at {SAFETENSORS_PATH}. "
+            "Set AGENT_IMPROV_SAFETENSORS_PATH if this optional reference is available."
+        )
     weights: Dict[str, torch.Tensor] = {}
     with safe_open(str(SAFETENSORS_PATH), framework="pt") as f:
         for k in f.keys():
