@@ -97,7 +97,7 @@ def build_documents(observations_path: Path) -> tuple[list[dict[str, Any]], dict
             for item in as_list(artifact.get("operations")):
                 text = (
                     f"Source operation: {item.get('name', '')}. "
-                    f"Parameters: {', '.join(item.get('parameters') or [])}. "
+                    f"Parameters: {', '.join(str(value) for value in (item.get('parameters') or []))}. "
                     f"Returns: {item.get('return_annotation') or 'unspecified'}. "
                     f"Description: {item.get('docstring_excerpt') or 'No docstring excerpt.'}. "
                     f"Assertions: {item.get('assertion_count', 0)}."
@@ -116,10 +116,10 @@ def build_documents(observations_path: Path) -> tuple[list[dict[str, Any]], dict
                 text = (
                     f"Source interface: {item.get('name', '')}. "
                     f"Kind: {item.get('interface_kind', 'unspecified')}. "
-                    f"Parameters: {', '.join(item.get('parameter_names') or [])}. "
-                    f"Properties: {', '.join(item.get('property_names') or [])}. "
+                    f"Parameters: {', '.join(str(value) for value in (item.get('parameter_names') or []))}. "
+                    f"Properties: {', '.join(str(value) for value in (item.get('property_names') or []))}. "
                     f"Fields: {json.dumps(fields, sort_keys=True, ensure_ascii=False)}. "
-                    f"Required: {', '.join(item.get('required') or [])}."
+                    f"Required: {', '.join(str(value) for value in (item.get('required') or []))}."
                 )
                 add(repository, source_path, "interface", item.get("source_status"), text)
 
