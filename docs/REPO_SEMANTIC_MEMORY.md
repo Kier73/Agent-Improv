@@ -7,13 +7,13 @@ Agent Improv can now build a CPU semantic index over the latest complete In-Form
 ## Data path
 
 1. In-Formation-Space publishes an hourly exchange epoch with one profile per connected repository.
-2. Each profile contains typed source observations: operation signatures and docstrings, invariant/assertion expressions, interfaces, test evidence, workflow dependencies and schema identifiers.
+2. Profiles contain typed source observations: operation signatures and docstrings, invariant/assertion expressions, interfaces, test evidence, workflow dependencies and schema identifiers. If a peer has no typed source artifacts in the selected epoch, its bounded README excerpt is retained as a lower-confidence `readme_excerpt_only` document with the observed README digest.
 3. The semantic-index workflow selects the latest epoch containing both `observations.json` and `exchanges.json`.
 4. Agent Improv converts each typed record into a compact text document. Repository and source-path identities remain in metadata; the embedding text contains the observed operation, invariant, interface, test or schema description.
 5. The sealed EmbeddingGemma 2 text tower embeds documents on CPU. The tokenizer revision and SHA-256 are pinned, and every loaded model shard must pass seal verification.
 6. A little-endian float32 matrix and manifest are written as a content-addressed workflow artifact.
 
-The current source set contains at least 25 peer profiles. The index builder requires every profile to contribute at least one document and permits the peer set to grow beyond the initial 25.
+The current source set contains at least 25 peer profiles. The index builder requires at least 25 unique peer profiles and one document per peer. A peer with no typed source artifacts may contribute only its source-linked README excerpt; this fallback is explicitly labeled and must not be treated as runtime evidence. The peer set may grow beyond 25.
 
 ## Build
 
