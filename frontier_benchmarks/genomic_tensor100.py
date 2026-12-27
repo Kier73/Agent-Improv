@@ -1,0 +1,119 @@
+"""A compact genomic-tensor container and profile-neutral interpreter prototype.
+
+The 100-byte format is deliberately split into:
+  4 bytes  container header
+ 32 bytes  vDNA-style quad-codon instruction strand (32 8-bit codons)
+ 64 bytes  signed-int8 8x8 tensor locus
+
+This is a learned-artifact experiment, not a complete model or a secure sandbox.
+Interpreter code, feature extraction, input buffers and runtime are outside the
+100-byte payload and must be measured separately.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Iterable
+
+MAGIC = b"GTN1"
+HEADER_BYTES = 4
+STRAND_BYTES = 32
+TENSOR_BYTES = 64
+MODEL_BYTES = HEADER_BYTES + STRAND_BYTES + TENSOR_BYTES
+BASES = "ACGT"
+
+
+def encode_bases(values: Iterable[int]) -> bytes:
+    """Pack four 2-bit bases per byte, most-significant base first."""
+    bases = tuple(int(v) for v in values)
+    if len(bases) % 4:
+        raise ValueError("base count must be divisible by four")
+    if any(v < 0 or v > 3 for v in bases):
+        raise ValueError("base values must be in [0, 3]")
+    out = bytearray()
+    for i in range(0, len(bases), 4):
+        a, b, c, d = bases[i:i + 4]
+        out.append((a << 6) | (b << 4) | (c << 2) | d)
+    return bytes(out)
+
+
+def decode_bases(blob: bytes) -> tuple[int, ...]:
+    return tuple(v for byte in blob for v in
+                 ((byte >> 6) & 3, (byte >> 4) & 3,
+                  (byte >> 2) & 3, byte & 3))
+
+
+@dataclass(frozen=True)
+class GenomeTensor:
+    strand: bytes
+    tensor: bytes
+
+    def __post_init__(self) -> None:
+        if len(self.strand) != STRAND_BYTES:
+            raise ValueError("strand must contain exactly 32 bytes")
+        if len(self.tensor) != TENSOR_BYTES:
+            raise ValueError("tensor locus must contain exactly 64 bytes")
+
+    def to_bytes(self) -> bytes:
+        blob = MAGIC + self.strand + self.tensor
+        if len(blob) != MODEL_BYTES:
+            raise AssertionError("genomic tensor must serialize to exactly 100 bytes")
+        return blob
+
+    @classmethod
+    def from_bytes(cls, blob: bytes) -> "GenomeTensor":
+        if len(blob) != MODEL_BYTES or blob[:4] != MAGIC:
+            raise ValueError("invalid GTN1 artifact")
+        return cls(blob[4:36], blob[36:100])
+
+    @property
+    def bases(self) -> tuple[int, ...]:
+        return decode_bases(self.strand)
+
+    @property
+    def tensor_values(self) -> tuple[int, ...]:
+        return tuple(v if v < 128 else v - 256 for v in self.tensor)
+
+
+# A tiny deterministic reference ribosome. The same genome can be interpreted
+# through distinct profiles; profiles change output contracts, not the bytes.
+def execute(genome: GenomeTensor, inputs: Iterable[int], profile: str = "classifier"):
+    x = tuple(int(v) for v in inputs)
+    if len(x) != 8:
+        raise ValueError("reference ribosome requires exactly eight input lanes")
+    if any(v < -128 or v > 127 for v in x):
+        raise ValueError("input lanes must be signed int8")
+    weights = genome.tensor_values
+    rows = [weights[i:i + 8] for i in range(0, 64, 8)]
+    accumulator = [0, 0, 0, 0]
+    pc = 0
+    for opcode in genome.strand:
+        if opcode == 0x00:       # NOP
+            continue
+        if opcode == 0x01:       # DOT current tensor row with input
+            row = rows[pc % 8]
+            accumulator[pc % 4] += sum(a * b for a, b in zip(row, x))
+        elif opcode == 0x02:     # SUM input
+            accumulator[pc % 4] += sum(x)
+        elif opcode == 0x03:     # MAX input
+            accumulator[pc % 4] += max(x)
+        elif opcode == 0x04:     # MIN input
+            accumulator[pc % 4] += min(x)
+        elif opcode == 0x05:     # NEGATE selected lane accumulator
+            accumulator[pc % 4] = -accumulator[pc % 4]
+        elif opcode == 0x06:     # ABS selected lane accumulator
+            accumulator[pc % 4] = abs(accumulator[pc % 4])
+        else:
+            raise ValueError(f"unsupported codon opcode: 0x{opcode:02x}")
+        pc += 1
+
+    if profile == "classifier":
+        return max(range(4), key=lambda i: (accumulator[i], -i))
+    if profile == "sequence_transducer":
+        return tuple(max(-128, min(127, value // 8)) for value in accumulator)
+    if profile == "retrieval_policy":
+        # Return a bounded, deterministic ordering of four candidate regions.
+        return tuple(sorted(range(4), key=lambda i: (-accumulator[i], i)))
+    if profile == "controller":
+        # A compact signed action vector; actuator authority remains external.
+        return tuple(max(-127, min(127, value // 64)) for value in accumulator)
+    raise ValueError(f"unknown interpreter profile: {profile}")
