@@ -1,0 +1,61 @@
+name: EmbeddingGemma 2 CPU text encoder smoke
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "gtn_activation_repair/**"
+      - "sharded_gtn_v2/**"
+      - "scripts/run_gemma2_text_cpu_smoke.py"
+      - ".github/workflows/gemma2-cpu-text-inference.yml"
+  push:
+    paths:
+      - "gtn_activation_repair/**"
+      - "sharded_gtn_v2/**"
+      - "scripts/run_gemma2_text_cpu_smoke.py"
+      - ".github/workflows/gemma2-cpu-text-inference.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  cpu-text-encoder:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      OMP_NUM_THREADS: "2"
+      MKL_NUM_THREADS: "2"
+      GEMMA2_SMOKE_RECEIPT: ${{ runner.temp }}/gemma2-cpu-smoke-receipt.json
+    steps:
+      - name: Checkout Agent Improv and sealed GTN2C weights
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install CPU inference dependencies
+        run: |
+          python -m pip install --disable-pip-version-check numpy safetensors tokenizers
+          python -m pip install --disable-pip-version-check torch --index-url https://download.pytorch.org/whl/cpu
+      - name: Download pinned official EmbeddingGemma 2 tokenizer
+        env:
+          TOKENIZER_PATH: ${{ runner.temp }}/embeddinggemma2/tokenizer.json
+        run: |
+          set -euo pipefail
+          mkdir -p "$(dirname "$TOKENIZER_PATH")"
+          curl --fail --location --retry 3 --silent --show-error \
+            "https://huggingface.co/google/embeddinggemma-2/resolve/75c274c824f336ceab700681334ea7f15c71edb5/tokenizer.json" \
+            -o "$TOKENIZER_PATH"
+          echo "4d777ef5bdc1aa36227abdfb77c3e49e7b9c892d16e1b6bda41c393504828be4  $TOKENIZER_PATH" | sha256sum --check
+      - name: Run sealed 24-layer text encoder on CPU
+        env:
+          AGENT_IMPROV_TOKENIZER_PATH: ${{ runner.temp }}/embeddinggemma2/tokenizer.json
+        run: python -W error scripts/run_gemma2_text_cpu_smoke.py
+      - name: Preserve CPU inference receipt
+        uses: actions/upload-artifact@v4
+        with:
+          name: gemma2-cpu-text-smoke-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/gemma2-cpu-smoke-receipt.json
+          if-no-files-found: error
+          retention-days: 30
