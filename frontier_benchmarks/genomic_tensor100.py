@@ -74,6 +74,51 @@ class GenomeTensor:
         return tuple(v if v < 128 else v - 256 for v in self.tensor)
 
 
+def fit_linear_classifier(
+    samples: Iterable[tuple[Iterable[int], int]],
+    *,
+    epochs: int = 12,
+    seed_rows: bytes | None = None,
+) -> GenomeTensor:
+    """Fit the first four tensor rows with a deterministic multiclass perceptron.
+
+    The instruction strand is a fixed four-DOT program; only the 8x8 int8
+    tensor is learned. Samples are (eight signed-int8 lanes, class 0..3).
+    This isolates tensor learning from program synthesis.
+    """
+    if type(epochs) is not int or epochs < 1:
+        raise ValueError("epochs must be a positive integer")
+    materialized = [(tuple(int(v) for v in x), int(y)) for x, y in samples]
+    if not materialized:
+        raise ValueError("at least one training sample is required")
+    for x, y in materialized:
+        if len(x) != 8 or any(v < -128 or v > 127 for v in x):
+            raise ValueError("each sample must contain eight signed-int8 lanes")
+        if y not in range(4):
+            raise ValueError("class labels must be in [0, 3]")
+    weights = [[0 for _ in range(8)] for _ in range(8)]
+    if seed_rows is not None:
+        if len(seed_rows) != 64:
+            raise ValueError("seed_rows must contain exactly 64 bytes")
+        weights = [
+            [v if v < 128 else v - 256 for v in seed_rows[i:i + 8]]
+            for i in range(0, 64, 8)
+        ]
+    # Stable order is intentional: replaying training produces identical bytes.
+    for _ in range(epochs):
+        for x, truth in materialized:
+            scores = [sum(w * v for w, v in zip(weights[k], x)) for k in range(4)]
+            predicted = max(range(4), key=lambda k: (scores[k], -k))
+            if predicted != truth:
+                for j, value in enumerate(x):
+                    weights[truth][j] = max(-127, min(127, weights[truth][j] + value))
+                    weights[predicted][j] = max(-127, min(127, weights[predicted][j] - value))
+    tensor = bytes((v & 0xFF) for row in weights for v in row)
+    # Four DOT instructions route one learned row to each class accumulator.
+    strand = bytes([0x01] * 4 + [0x00] * 28)
+    return GenomeTensor(strand, tensor)
+
+
 # A tiny deterministic reference ribosome. The same genome can be interpreted
 # through distinct profiles; profiles change output contracts, not the bytes.
 def execute(genome: GenomeTensor, inputs: Iterable[int], profile: str = "classifier"):
