@@ -17,6 +17,10 @@ class VisualBridgeTests(unittest.TestCase):
             self.assertEqual(feature.shape, (8,))
             self.assertTrue(np.all(np.isfinite(feature)))
 
+    def test_audio_requires_full_frame_stack(self):
+        with self.assertRaises(ValueError):
+            visual_bridge_features("audio", np.zeros(64))
+
     def test_exact_budget_round_trip(self):
         model = VisualBridgeModel.train()
         blob = model.to_bytes()
