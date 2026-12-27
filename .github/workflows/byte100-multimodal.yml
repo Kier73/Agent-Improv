@@ -7,10 +7,12 @@ on:
       - "frontier_benchmarks/byte100_shared.py"
       - "frontier_benchmarks/byte100_visual_bridge.py"
       - "frontier_benchmarks/byte100_prototype.py"
+      - "frontier_benchmarks/genomic_tensor100.py"
       - "tests/test_byte100_multimodal.py"
       - "tests/test_byte100_shared.py"
       - "tests/test_byte100_visual_bridge.py"
       - "tests/test_byte100_prototype.py"
+      - "tests/test_genomic_tensor100.py"
       - ".github/workflows/byte100-multimodal.yml"
   pull_request:
     paths:
@@ -18,10 +20,12 @@ on:
       - "frontier_benchmarks/byte100_shared.py"
       - "frontier_benchmarks/byte100_visual_bridge.py"
       - "frontier_benchmarks/byte100_prototype.py"
+      - "frontier_benchmarks/genomic_tensor100.py"
       - "tests/test_byte100_multimodal.py"
       - "tests/test_byte100_shared.py"
       - "tests/test_byte100_visual_bridge.py"
       - "tests/test_byte100_prototype.py"
+      - "tests/test_genomic_tensor100.py"
       - ".github/workflows/byte100-multimodal.yml"
   workflow_dispatch:
 permissions:
@@ -39,13 +43,14 @@ jobs:
         run: python -m pip install --upgrade numpy
       - name: Verify exact model sizes and compile
         run: |
-          python -m compileall -q frontier_benchmarks/byte100_multimodal.py frontier_benchmarks/byte100_shared.py frontier_benchmarks/byte100_visual_bridge.py frontier_benchmarks/byte100_prototype.py tests/test_byte100_multimodal.py tests/test_byte100_shared.py tests/test_byte100_visual_bridge.py tests/test_byte100_prototype.py
+          python -m compileall -q frontier_benchmarks/byte100_multimodal.py frontier_benchmarks/byte100_shared.py frontier_benchmarks/byte100_visual_bridge.py frontier_benchmarks/byte100_prototype.py tests/test_byte100_multimodal.py tests/test_byte100_shared.py tests/test_byte100_visual_bridge.py tests/test_byte100_prototype.py tests/test_genomic_tensor100.py
           python -c "from frontier_benchmarks.byte100_multimodal import TinyModel; assert len(TinyModel.train().to_bytes()) == 100"
           python -c "from frontier_benchmarks.byte100_shared import SharedByteModel; assert len(SharedByteModel.train().to_bytes()) == 100"
           python -c "from frontier_benchmarks.byte100_visual_bridge import VisualBridgeModel; assert len(VisualBridgeModel.train().to_bytes()) == 100"
           python -c "from frontier_benchmarks.byte100_prototype import PrototypeByteModel; assert len(PrototypeByteModel.train().to_bytes()) == 100"
+          python -c "from frontier_benchmarks.genomic_tensor100 import GenomeTensor; assert len(GenomeTensor(bytes(32), bytes(64)).to_bytes()) == 100"
       - name: Run tests
-        run: python -W error -m unittest tests.test_byte100_multimodal tests.test_byte100_shared tests.test_byte100_visual_bridge tests.test_byte100_prototype -v
+        run: python -W error -m unittest tests.test_byte100_multimodal tests.test_byte100_shared tests.test_byte100_visual_bridge tests.test_byte100_prototype tests.test_genomic_tensor100 -v
       - name: Emit synthetic reports
         run: |
           python -m frontier_benchmarks.byte100_multimodal
