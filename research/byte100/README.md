@@ -43,3 +43,22 @@ The next experiments should:
 The model is not a language model, speech recognizer, or vision model in the ordinary task sense. The language path is not lexical; the audio path is not acoustic-phonetic; the vision path is not spatially semantic. The model is a 100-byte learned classifier over eight handcrafted statistics per modality. Its code and runtime are larger than 100 bytes. Results are synthetic diagnostics, not evidence of real-world understanding.
 
 A meaningful breakthrough would require cross-modal transfer on held-out real examples, robustness under transformations, and an ablation showing that the shared structural interface contributes beyond modality-specific shortcuts.
+
+
+## First run: what happened
+
+The initial CI run successfully serialized a 100-byte model, passed all four unit tests, and produced these held-out synthetic accuracies (80 examples per class):
+
+| Input path | Accuracy |
+|---|---:|
+| Grayscale raster | 100.0% |
+| Scalar waveform | 75.0% |
+| Character sequence | 99.6875% |
+
+The audio confusion matrix identifies the weakness: all 80 alternating examples were classified as sparse impulses. The other three audio families were classified correctly. This is a useful failure, not a reason to hide the score. The current eight statistics do not adequately distinguish alternating high/low structure from sparse extremes in the waveform path.
+
+Same-signal predictions from the three separately trained heads agreed on periodic, sparse, and noise examples, but disagreed on the alternating example (vision=alternating, audio=sparse, language=alternating). This is only one generated sample per family, so it is a smoke test, not a statistically meaningful cross-modal agreement estimate.
+
+The first result therefore supports a narrow claim: tiny learned heads can classify selected coarse patterns from synthetic grayscale, waveform, and character streams. It also reveals that a shared eight-statistic interface does not automatically guarantee modality equivalence. Audio's alternating-vs-sparse confusion is the first target for feature ablation and transfer tests.
+
+A follow-up run adds a full head-to-input transfer matrix. This asks whether one modality's learned head can classify another modality's representation without retraining—a more meaningful test of whether the shared structural vocabulary is genuinely shared.
