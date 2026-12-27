@@ -193,3 +193,15 @@ The prototype-only 100-byte candidate passed its exact-size checks and tests. It
 | Shifted families | 75.6% | 75.6% | 62.8% |
 
 This is close to the shared-head/prototype candidate's best shifted scores, while removing the linear head entirely. The evidence suggests that, for this toy task, prototype memory is doing most of the useful work. The linear head is not yet justified by measured gains. The prototype-only candidate is now the simplest current baseline for further 100-byte work.
+
+
+## Next research sequence
+
+1. **Locality ablation for audio.** Replace global flattening with small time-frequency patch descriptors, preserving onset, harmonicity, modulation, and temporal order. Compare log-spectrum, mel-like bands, and raw-waveform local statistics. Keep the exact same shifted generator and report per-family confusion.
+2. **Language composition, not byte statistics.** Construct controlled minimal pairs where word identity, order, role, negation, and relation change independently. Compare character scalar, UTF-8 bit-raster, and token/glyph-layout encodings. The test must require compositional generalization to unseen combinations, not merely memorization of a vocabulary.
+3. **Visual relational tasks.** Move from global pattern families to object/attribute/relative-position examples. Measure whether spatial arrangement is preserved in the common representation.
+4. **Cross-modal pairing.** Present the same latent relation in image, sound, and text, then train on two carriers and test the third without updating weights or prototypes. Use multiple random seeds and held-out transformations.
+5. **Byte accounting escalation.** Keep the current learned-state budget at 100 bytes, then separately measure the full deployed system: encoder source, interpreter, runtime, tables, and buffers. Report model bytes, code bytes, peak memory, and operation counts independently.
+6. **Scale law probe.** Only after the task is real and held out, vary the budget (100, 256, 1 KiB, 4 KiB) and track transfer, compositional depth, robustness, and inference cost. The aim is to discover which capability grows with representational capacity and which requires a better invariant or interface.
+
+A promising architectural hypothesis is that each modality should expose a compact *relational field* rather than a modality-specific semantic label. A common interpreter could then compose role, order, boundary, repetition, and spatial/temporal relations across carriers. This remains a research hypothesis; the current experiments establish only a tiny structural classifier and expose the need for better encoders and genuinely compositional evaluation.
