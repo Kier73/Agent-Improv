@@ -44,7 +44,7 @@ python scripts/query_repo_semantic_index.py \
   --top-k 5
 ```
 
-The query path verifies the vector digest, dimensions, normalization, tokenizer digest and model-shard receipt before returning cosine-ranked evidence records.
+The query path verifies the vector digest, manifest against the build receipt, dimensions, normalization, tokenizer digest and model-shard receipt before returning cosine-ranked evidence records.
 
 Python callers can load the index with `RepoSemanticMemory.load(path)` and call `search(query_embedding, top_k=5)` after encoding the query with the same EmbeddingGemma 2 text tower.
 
