@@ -50,3 +50,10 @@ The input packet contains only pre-transition observations: audio sample rate an
 The adapter rejects examples unless the source file SHA-256 matches the observer receipt, transition detection matches ground truth, native C11 parity has zero LSB drift, and post-relift sheaf consistency is resolved. The video path additionally requires a defect-free spatial K3 guard.
 
 Agent Improv CI checks out the exact VLO and TEMP commits and runs both complete synthetic observer pipelines before testing the resulting training examples. These are certified synthetic transition-prediction examples; they are not open-domain speech recognition or real-world video understanding.
+
+
+## Provenance versus predictive input
+
+TEMP now exposes two distinct serializations. The full packet token stream and canonical fingerprint retain packet ID, source SHA-256 and timestamp for audit/replay. The predictive model view retains modality, sequence, evidence, features and relations but excludes those identity-only fields.
+
+Agent Improv's packet bridge uses the predictive view; its episode/continuation receipt still binds the full packet fingerprint and raw-source digest. The CPU adapter also prefixes the task and `TARGET_JSON=` boundary exactly as TEMP's supervised `TrainingExample` serializer does. This keeps training and inference prompts aligned while reducing source-identifier memorization and leakage.

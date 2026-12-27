@@ -8,7 +8,7 @@ import tempfile
 import unittest
 
 from tempsynth.byte_ngram import ByteNGramModel
-from tempsynth.multimodal import Feature, ModalityPacket
+from tempsynth.multimodal import Feature, ModalityPacket, TrainingExample
 from agent_improv.cpu_language_adapter import CPUByteLanguageAdapter
 from agent_improv.packet_bridge import packet_to_observation_context
 
@@ -68,14 +68,33 @@ class CPUByteLanguageAdapterTests(unittest.TestCase):
         )
         adapter = CPUByteLanguageAdapter(model, digest(model.to_json_bytes()))
         context = packet_to_observation_context(self.make_packet())
-        first = adapter.generate(context, max_new_tokens=24)
-        second = adapter.generate(context, max_new_tokens=24)
+        first = adapter.generate(context, task="describe_transition", max_new_tokens=24)
+        second = adapter.generate(context, task="describe_transition", max_new_tokens=24)
         self.assertEqual(first.to_dict(), second.to_dict())
         self.assertEqual(first.packet_fingerprint, context.packet_fingerprint)
         self.assertEqual(first.source_sha256, context.source_sha256)
         self.assertEqual(first.model_fingerprint, model.fingerprint)
         self.assertEqual(first.output_sha256, digest(bytes.fromhex(first.output_hex)))
         self.assertEqual(first.interpretation_status, "unverified_language_continuation_candidate")
+
+    def test_prompt_prefix_matches_temp_supervised_training_format(self):
+        packet = self.make_packet()
+        context = packet_to_observation_context(packet)
+        task = "predict_audio_transition_sample"
+        example = TrainingExample(
+            example_id="audio-prefix-01",
+            task=task,
+            input_packet=packet,
+            target_text='{"transition_sample":129}',
+            target_source_sha256=digest(b"verified-label"),
+            target_evidence_status="verified",
+        )
+        prompt = CPUByteLanguageAdapter.prompt_bytes(context, task)
+        self.assertTrue(example.to_training_bytes().startswith(prompt))
+        self.assertNotIn(packet.source_sha256.encode(), prompt)
+        self.assertNotIn(packet.packet_id.encode(), prompt)
+        with self.assertRaises(ValueError):
+            CPUByteLanguageAdapter.prompt_bytes(context, "invalid task with spaces")
 
     @unittest.skipUnless(
         os.environ.get("AGENT_IMPROV_CPU_MODEL_PATH") and os.environ.get("AGENT_IMPROV_MODEL_REGISTRY_PATH"),
@@ -91,7 +110,7 @@ class CPUByteLanguageAdapterTests(unittest.TestCase):
             expected_model_fingerprint=entry["promoted_fingerprint"],
         )
         context = packet_to_observation_context(self.make_packet())
-        candidate = adapter.generate(context, max_new_tokens=32)
+        candidate = adapter.generate(context, task="predict_audio_transition_sample", max_new_tokens=32)
         self.assertEqual(candidate.model_fingerprint, entry["promoted_fingerprint"])
         self.assertEqual(candidate.packet_fingerprint, context.packet_fingerprint)
         self.assertEqual(candidate.source_sha256, context.source_sha256)

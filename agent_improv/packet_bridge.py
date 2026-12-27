@@ -37,7 +37,7 @@ def packet_to_observation_context(packet: ModalityPacket) -> AgentObservationCon
     """Render one validated TEMP packet into deterministic retrieval/planning context."""
     if not isinstance(packet, ModalityPacket):
         raise TypeError("packet must be a validated TEMP ModalityPacket")
-    query_bytes = packet.to_token_bytes()
+    query_bytes = packet.to_model_bytes()
     query_text = query_bytes.decode("utf-8")
     return AgentObservationContext(
         schema="agent-improv.observation-context.v1",
