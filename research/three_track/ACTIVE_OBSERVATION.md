@@ -63,3 +63,10 @@ A successful result demonstrates a learned *observation-order policy* under a co
 ## Architectural hypothesis
 
 The learned object may become a compact policy over *what evidence to acquire next*. FileVisor supplies addressable observations; Structural Vision supplies typed relations and realizations; VL-64 supplies deterministic, bounded execution. The genome can then learn trajectories through information, not just labels over completed inputs. This remains a hypothesis pending the falsification steps above.
+
+
+## Real FileVisor protocol bridge
+
+The experiment now includes frontier_benchmarks/filevisor_bridge.py. It consumes the actual FileVisor source contract (describe plus read_range) without copying FileVisor code or adding a mandatory dependency. It reads four compact metadata windows, ranks them with the learned genome, then reads full regions in policy order. It checks source identity and revision on every accepted range, requires a strong revision by default, enforces an adapter byte ceiling, and produces a digest-bound checkpoint and hash-chained evidence root.
+
+Optional adapters delegate observed ranges to FileVisor's maintained Structural-Vision and VL-64 integrations. A caller-supplied match function remains responsible for task-specific interpretation. Tests use a FileVisor-compatible source double to exercise bounded reads, early stopping, and fail-closed revision drift. A live HTTPS/local FileVisor deployment has not yet been run in this PR.
