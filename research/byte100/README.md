@@ -143,3 +143,18 @@ The shared-head/prototype model's near-perfect fixed-family score did not surviv
 The prototype memory is best on this shifted test, but its scores are far below the fixed-generator result. This is the central caution: the model learned the original generator's statistical fingerprints, not robust modality understanding. The perfect fixed-family scores should not be used as evidence of broad capability.
 
 The visual-bridge candidate now receives the same shifted-family evaluation. Its comparison will help distinguish whether the spectrogram/glyph-raster front ends preserve useful structure under changed distributions, or merely make the easy training families easier to separate.
+
+
+## First visual-bridge run
+
+The initial visual-bridge CI run passed its tests and exact 100-byte assertion. On the fixed synthetic families it reported:
+
+| Input encoding | Accuracy |
+|---|---:|
+| Grayscale raster | 100.0% |
+| Audio log-spectrum raster | 100.0% |
+| UTF-8 bit raster | 99.1% |
+
+This is encouraging as a representation experiment: the shared 100-byte head plus prototype memory could classify the same four generated families after the audio waveform was transformed into a local time-frequency image and the language-like stream into a bit raster. The earlier direct character-code route scored 99.7%, so the bit-raster route did not improve this easy test. Its value is architectural comparability, not a demonstrated accuracy gain.
+
+The visual-bridge run initially did not include a shifted-distribution report. That has now been added, and its results are pending. Until those are available, do not compare this candidate's fixed-family accuracy with the other candidate's shifted-family scores.
