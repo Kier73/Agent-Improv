@@ -6,6 +6,7 @@ on:
     paths:
       - "inverse_eval/**"
       - "gtn_activation_repair/**"
+      - "agent_improv/**"
       - "tests/**"
       - ".github/workflows/agent-improv-ci.yml"
       - "README.md"
@@ -13,6 +14,7 @@ on:
     paths:
       - "inverse_eval/**"
       - "gtn_activation_repair/**"
+      - "agent_improv/**"
       - "tests/**"
       - ".github/workflows/agent-improv-ci.yml"
       - "README.md"
@@ -46,6 +48,12 @@ jobs:
         with:
           repository: Kier73/I_Star
           path: I_star
+      - name: Checkout pinned TEMP multimodal packet and byte-model contract
+        uses: actions/checkout@v4
+        with:
+          repository: Kier73/temp
+          ref: e02950e8e0d79b7432484da58b59e9bf643d5e56
+          path: TEMP
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -68,6 +76,36 @@ jobs:
       - name: Test portable Gemma model asset configuration
         working-directory: Agent-Improv
         run: python -W error -m unittest tests.test_model_assets -v
+      - name: Download content-addressed CPU byte-model release
+        env:
+          MODEL_RELEASE_TAG: byte-lm-06303dbe2fe6f3eb-948234450fcc9303
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/agent-improv-model"
+          base="https://github.com/Kier73/In-Formation-Space/releases/download/$MODEL_RELEASE_TAG"
+          curl --fail --location --silent --show-error "$base/model-registry-manifest.json" -o "$RUNNER_TEMP/agent-improv-model/registry.json"
+          curl --fail --location --silent --show-error "$base/exchange-byte-ngram-model.json" -o "$RUNNER_TEMP/agent-improv-model/exchange-model.json"
+          python - <<'PY'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+          root = Path(os.environ["RUNNER_TEMP"]) / "agent-improv-model"
+          registry = json.loads((root / "registry.json").read_text(encoding="utf-8"))
+          entry = registry["models"]["exchange"]
+          raw = (root / "exchange-model.json").read_bytes()
+          actual = hashlib.sha256(raw).hexdigest()
+          if actual != entry["file_sha256"]:
+              raise SystemExit("downloaded CPU model does not match registry file digest")
+          print(f"Verified exchange model asset: {actual}")
+          PY
+      - name: Test TEMP packet bridge and published CPU model adapter
+        working-directory: Agent-Improv
+        env:
+          PYTHONPATH: ${{ github.workspace }}/TEMP
+          AGENT_IMPROV_CPU_MODEL_PATH: ${{ runner.temp }}/agent-improv-model/exchange-model.json
+          AGENT_IMPROV_MODEL_REGISTRY_PATH: ${{ runner.temp }}/agent-improv-model/registry.json
+        run: python -W error -m unittest tests.test_packet_bridge tests.test_cpu_language_adapter -v
       - name: Verify every committed GTN2C model shard and Merkle root
         working-directory: Agent-Improv
         run: python -W error tests/verify_sharded_model_integrity.py

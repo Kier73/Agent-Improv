@@ -28,3 +28,14 @@ The repository-exchange workflow reads source files statically; it does not exec
 ## GPU-independent improvement path
 
 The preferred baseline is deterministic CPU execution. Candidate mechanisms include byte and n-gram models, sparse operators, analytical delta composition, low-rank updates, quantized integer features, reversible state transitions, event-driven computation and specialist routing. A GPU may accelerate a validated operation, but it is never a required dependency for the experiment protocol.
+
+
+## First executable TEMP-to-Agent-Improv bridge
+
+The `agent_improv.packet_bridge` adapter consumes TEMP's pinned `ModalityPacket` type and creates a deterministic retrieval/planning context. It preserves the packet fingerprint, raw-source SHA-256, modality, sequence index, evidence state and query digest.
+
+The `agent_improv.cpu_language_adapter` loads a TEMP byte n-gram model only when both the model-file SHA-256 and model fingerprint match the registry manifest. It can generate a bounded continuation conditioned on the packet context. The output is explicitly marked `unverified_language_continuation_candidate`; it is not treated as a factual answer or verified modality interpretation.
+
+Agent Improv CI now checks out the exact TEMP packet/model contract commit and downloads the content-addressed exchange model release. It verifies the release asset against its registry file digest, runs the packet bridge tests and exercises the published model against a synthetic audio packet. This is the first executable link from the multimodal packet contract through a released CPU language model into Agent Improv.
+
+The bridge is intentionally a baseline. The released byte n-gram model was trained on repository text and lexical exchange messages, not on multimodal semantic labels. Real multimodal prediction requires packet-aware training examples, independently aligned cross-modal targets and held-out evaluation.
