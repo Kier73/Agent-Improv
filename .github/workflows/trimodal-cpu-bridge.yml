@@ -1,0 +1,72 @@
+name: CPU trimodal observation bridge
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/run_trimodal_cpu_bridge.py"
+      - ".github/workflows/trimodal-cpu-bridge.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: trimodal-cpu-bridge-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  cpu-trimodal-bridge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      OMP_NUM_THREADS: "2"
+      MKL_NUM_THREADS: "2"
+      VLD_ROOT: ${{ github.workspace }}/VLD-Genomic-Algebra
+      VLO_ROOT: ${{ github.workspace }}/Virtual-Layer-Observer
+      TRIMODAL_BRIDGE_RECEIPT: ${{ runner.temp }}/trimodal-cpu-bridge-receipt.json
+    steps:
+      - name: Checkout Agent Improv and sealed Gemma text weights
+        uses: actions/checkout@v4
+      - name: Checkout pinned VLD Q16.16 modality operators
+        uses: actions/checkout@v4
+        with:
+          repository: Kier73/VLD-Genomic-Algebra
+          ref: 72b6bb9ec09e841379366d4ccee90e44e9c9368c
+          path: VLD-Genomic-Algebra
+          persist-credentials: false
+      - name: Checkout pinned Virtual Layer Observer media generators
+        uses: actions/checkout@v4
+        with:
+          repository: Kier73/Virtual-Layer-Observer
+          ref: 96e3b9a45fb15dd092791a57a6c6af9b7ced4e15
+          path: Virtual-Layer-Observer
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install CPU inference dependencies
+        run: |
+          python -m pip install --disable-pip-version-check numpy safetensors 'tokenizers<1.0'
+          python -m pip install --disable-pip-version-check torch --index-url https://download.pytorch.org/whl/cpu
+      - name: Download and verify pinned official Gemma tokenizer
+        env:
+          TOKENIZER_PATH: ${{ runner.temp }}/embeddinggemma2/tokenizer.json
+        run: |
+          set -euo pipefail
+          mkdir -p "$(dirname "$TOKENIZER_PATH")"
+          curl --fail --location --retry 3 --silent --show-error \
+            "https://huggingface.co/google/embeddinggemma-2/resolve/75c274c824f336ceab700681334ea7f15c71edb5/tokenizer.json" \
+            -o "$TOKENIZER_PATH"
+          echo "4d777ef5bdc1aa36227abdfb77c3e49e7b9c892d16e1b6bda41c393504828be4  $TOKENIZER_PATH" | sha256sum --check
+      - name: Run text plus raw PCM and RGB24 through the CPU representation bridge
+        env:
+          AGENT_IMPROV_TOKENIZER_PATH: ${{ runner.temp }}/embeddinggemma2/tokenizer.json
+        run: python -W error scripts/run_trimodal_cpu_bridge.py
+      - name: Preserve trimodal representation and provenance receipt
+        uses: actions/upload-artifact@v4
+        with:
+          name: agent-improv-trimodal-cpu-bridge-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/trimodal-cpu-bridge-receipt.json
+          if-no-files-found: error
+          retention-days: 90
