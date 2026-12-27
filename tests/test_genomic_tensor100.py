@@ -1,7 +1,7 @@
 import unittest
 
 from frontier_benchmarks.genomic_tensor100 import (
-    GenomeTensor, MODEL_BYTES, decode_bases, encode_bases, execute,
+    GenomeTensor, MODEL_BYTES, decode_bases, encode_bases, execute, fit_linear_classifier,
 )
 
 
@@ -33,6 +33,20 @@ class GenomicTensorTests(unittest.TestCase):
         self.assertEqual(execute(genome, x, "sequence_transducer"), (4, 4, 4, 4))
         self.assertEqual(execute(genome, x, "retrieval_policy"), (0, 1, 2, 3))
         self.assertEqual(execute(genome, x, "controller"), (0, 0, 0, 0))
+
+
+    def test_tensor_learning_fits_separable_four_class_task(self):
+        samples = []
+        for label in range(4):
+            for magnitude in (8, 12, 16):
+                row = [0] * 8
+                row[label] = magnitude
+                samples.append((row, label))
+        model = fit_linear_classifier(samples, epochs=8)
+        self.assertEqual(len(model.to_bytes()), 100)
+        for features, label in samples:
+            self.assertEqual(execute(model, features, "classifier"), label)
+        self.assertEqual(model.to_bytes(), fit_linear_classifier(samples, epochs=8).to_bytes())
 
     def test_rejects_bad_framing_and_unknown_opcodes(self):
         with self.assertRaises(ValueError):
