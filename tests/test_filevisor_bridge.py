@@ -116,6 +116,10 @@ class MemoryHTTPTransport:
 
 
 class ActualFileVisorSourceTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.genome = train_policy(count=768, epochs=8)
+
     def test_real_remote_http_source_drives_genomic_policy(self):
         import os
         import sys
