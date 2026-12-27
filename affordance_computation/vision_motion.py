@@ -31,10 +31,15 @@ def structural_vision_features(image, *, center=True):
     feature = spectrum[:, :3].reshape(-1)[:57]
     return feature - feature.mean() if center else feature
 
-def _integer_codebook(weights):
+def _integer_codebook(weights, start=11, stop=15):
     raw = np.frombuffer(weights, dtype=np.uint8).astype(np.int64)
     with np.errstate(over="ignore"):
-        return raw[None, :] ** np.arange(11, 15, dtype=np.int64)[:, None]
+        return raw[None, :] ** np.arange(start, stop, dtype=np.int64)[:, None]
+
+def classify_topology(image):
+    """Return the six-way source classifier's argmin index (not semantic labels)."""
+    f = structural_vision_features(image, center=True)
+    return int(np.argmin(_integer_codebook(VISION_WEIGHTS, 11, 17) @ f))
 
 @dataclass
 class AdaptiveSE2Controller:
