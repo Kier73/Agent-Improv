@@ -33,7 +33,7 @@ A deterministic pairwise perceptron learns the shared ranking vector from episod
 - checkpoint-size accounting;
 - append-only SHA-256 hash-chain receipts binding episode, region, hit result, content digest, and predecessor receipt.
 
-The receipt is replayable and tamper-evident as a chain, but it is not signed and does not authenticate the source. The simulation does not yet connect to FileVisor's actual range-read API; it models the same bounded-read and checkpoint contract locally.
+The receipt is replayable and tamper-evident as a chain, but it is not signed and does not authenticate the source. The bridge now consumes the actual FileVisor source interface. CI checks out the FileVisor repository and instantiates its real RemoteHTTPSource against a deterministic in-memory HTTP transport, exercising HEAD discovery, ETag revision pinning, exact HTTP 206 ranges, and policy-ranked reads without relying on an external network. This validates the source API path, not a live remote host or production deployment.
 
 ## Initial result
 
