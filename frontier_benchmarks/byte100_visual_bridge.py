@@ -29,7 +29,7 @@ def visual_bridge_features(modality: str, value) -> np.ndarray:
         return structural_features(image.reshape(-1))
     if modality == "audio":
         waveform = np.asarray(value, dtype=np.float64).reshape(-1)
-        if waveform.size < 64 or not np.all(np.isfinite(waveform)):
+        if waveform.size < 128 or not np.all(np.isfinite(waveform)):
             raise ValueError("audio waveform must contain at least 64 finite samples")
         frames = waveform[:128].reshape(8, 16)
         spectrum = np.abs(np.fft.rfft(frames, axis=1))[:, :8]
