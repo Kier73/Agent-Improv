@@ -17,6 +17,7 @@ on:
       - "tests/test_genomic_tensor100.py"
       - "tests/test_active_observation.py"
       - "tests/test_filevisor_bridge.py"
+      - "tests/test_ecosystem_adapters.py"
       - ".github/workflows/byte100-multimodal.yml"
   pull_request:
     paths:
@@ -34,6 +35,7 @@ on:
       - "tests/test_genomic_tensor100.py"
       - "tests/test_active_observation.py"
       - "tests/test_filevisor_bridge.py"
+      - "tests/test_ecosystem_adapters.py"
       - ".github/workflows/byte100-multimodal.yml"
   workflow_dispatch:
 permissions:
