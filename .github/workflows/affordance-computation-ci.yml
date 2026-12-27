@@ -8,7 +8,8 @@ on:
       - "tests/test_affordance_computation.py"
       - "tests/test_vision_motion.py"
       - "tests/test_vision_motion_bridge.py"
-      - "tests/test_vision_motion_reproducibility.py"
+      - "tests/test_vision_motion_reproducibility.py tests/test_ordered_pipeline.py"
+      - "tests/test_ordered_pipeline.py"
       - "frontier_benchmarks/vision_motion_reproducibility.py"
       - "docs/AFFORDANCE_DRIVEN_PROCEDURAL_COMPUTATION.md"
       - ".github/workflows/affordance-computation-ci.yml"
@@ -19,6 +20,7 @@ on:
       - "tests/test_vision_motion.py"
       - "tests/test_vision_motion_bridge.py"
       - "tests/test_vision_motion_reproducibility.py"
+      - "tests/test_ordered_pipeline.py"
       - "frontier_benchmarks/vision_motion_reproducibility.py"
       - "docs/AFFORDANCE_DRIVEN_PROCEDURAL_COMPUTATION.md"
       - ".github/workflows/affordance-computation-ci.yml"
@@ -45,4 +47,4 @@ jobs:
       - name: Compile package and tests
         run: python -m compileall -q affordance_computation tests/test_affordance_computation.py tests/test_vision_motion.py tests/test_vision_motion_bridge.py tests/test_vision_motion_reproducibility.py
       - name: Run affordance and vision-motion tests
-        run: python -W error -m unittest tests.test_affordance_computation tests.test_vision_motion tests.test_vision_motion_bridge tests.test_vision_motion_reproducibility -v
+        run: python -W error -m unittest tests.test_affordance_computation tests.test_vision_motion tests.test_vision_motion_bridge tests.test_vision_motion_reproducibility tests.test_ordered_pipeline -v
