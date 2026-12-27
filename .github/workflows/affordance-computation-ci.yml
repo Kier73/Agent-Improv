@@ -13,6 +13,7 @@ on:
     paths:
       - "affordance_computation/**"
       - "tests/test_affordance_computation.py"
+      - "tests/test_vision_motion.py"
       - "docs/AFFORDANCE_DRIVEN_PROCEDURAL_COMPUTATION.md"
       - ".github/workflows/affordance-computation-ci.yml"
   workflow_dispatch:
