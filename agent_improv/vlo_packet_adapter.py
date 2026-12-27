@@ -34,6 +34,8 @@ def _require_certified_result(
     *,
     digest_key: str,
 ) -> str:
+    if not Path(source_path).is_file():
+        raise ValueError("VLO source media file does not exist")
     source_digest = _sha256(source_path)
     if result.get(digest_key) != source_digest:
         raise ValueError("VLO result source digest does not match the supplied media file")
