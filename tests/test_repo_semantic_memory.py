@@ -46,6 +46,20 @@ class RepoSemanticMemoryTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "digest mismatch"):
                 RepoSemanticMemory.load(root)
 
+    def test_build_receipt_binds_manifest_digest(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            self._write_index(root)
+            (root / "build-receipt.json").write_text(
+                json.dumps({
+                    "manifest_sha256": "0" * 64,
+                    "vectors_sha256": json.loads((root / "manifest.json").read_text())["vectors_sha256"],
+                }),
+                encoding="utf-8",
+            )
+            with self.assertRaisesRegex(ValueError, "manifest digest mismatch"):
+                RepoSemanticMemory.load(root)
+
     def test_invalid_queries_are_rejected(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
