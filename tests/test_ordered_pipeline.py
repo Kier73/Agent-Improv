@@ -11,7 +11,7 @@ class OrderedPipelineTests(unittest.TestCase):
             "affordance.canonical.O-pipeline",
             ("restrict", "project", "lie_close", "evaluate", "differentiate", "optimize"),
             rationale="The source framework declares this operator order non-commutative.",
-            provenance="Agent-Improv/Affordance.md@main",
+            provenance="Agent-Improv/Affordance.md@6278221ab745aab688398abefab3d79fc2e1417b",
         )
 
     def test_canonical_order_is_valid_and_digest_stable(self):
