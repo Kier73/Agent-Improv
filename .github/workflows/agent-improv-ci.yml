@@ -91,7 +91,7 @@ jobs:
         run: python -W error -m unittest tests.test_model_assets -v
       - name: Download content-addressed CPU byte-model release
         env:
-          MODEL_RELEASE_TAG: byte-lm-06303dbe2fe6f3eb-948234450fcc9303
+          MODEL_RELEASE_TAG: byte-lm-03fe1e78-06303dbe2fe6f3eb-69e0cf2dda4b5c89
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/agent-improv-model"
