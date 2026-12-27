@@ -148,8 +148,8 @@ def build_documents(observations_path: Path) -> tuple[list[dict[str, Any]], dict
 
     repositories = {profile["repository"] for profile in profiles}
     indexed_repositories = {record["repository"] for record in records}
-    if len(repositories) != 24:
-        raise ValueError(f"expected 24 unique peer profiles, received {len(repositories)}")
+    if len(repositories) < 24:
+        raise ValueError(f"expected at least 24 unique peer profiles, received {len(repositories)}")
     if indexed_repositories != repositories:
         raise ValueError("every peer must contribute at least one semantic document")
     if not records:
