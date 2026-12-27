@@ -8,6 +8,7 @@ on:
       - "gtn_activation_repair/**"
       - "sharded_gtn_v2/**"
       - "sharded_self_improvement/**"
+      - "core_space_delta_merging/**"
       - "agent_improv/**"
       - "scripts/**"
       - "tests/**"
@@ -138,6 +139,19 @@ jobs:
       - name: Verify lineage-bound exact GTN2D patch composition
         working-directory: Agent-Improv
         run: python -W error -m unittest tests.test_delta_lineage_composition -v
+      - name: Verify Core Space algebraic and rank-projection invariants
+        working-directory: Agent-Improv
+        run: python -W error -m unittest tests.test_core_space_merge_invariants -v
+      - name: Run reproducible Core Space invariant audit
+        working-directory: Agent-Improv
+        run: python -W error -m core_space_delta_merging.run_algebraic_invariant_audit --output "$RUNNER_TEMP/core-space-invariant-audit.json"
+      - name: Preserve Core Space invariant audit receipt
+        uses: actions/upload-artifact@v4
+        with:
+          name: agent-improv-core-space-invariants-${{ github.run_id }}
+          path: ${{ runner.temp }}/core-space-invariant-audit.json
+          if-no-files-found: error
+          retention-days: 30
       - name: Verify every committed GTN2C model shard and Merkle root
         working-directory: Agent-Improv
         run: python -W error tests/verify_sharded_model_integrity.py
