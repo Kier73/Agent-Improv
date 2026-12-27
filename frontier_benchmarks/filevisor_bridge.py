@@ -43,6 +43,7 @@ def observe_filevisor_source(
     payload_width: int = 64,
     max_total_bytes: int = 1_048_576,
     require_strong_revision: bool = True,
+    on_observation: Callable[[str, int, object, object], None] | None = None,
 ) -> FileVisorPolicyResult:
     """Rank four regions, then demand-read them under a pinned revision.
 
@@ -103,6 +104,8 @@ def observe_filevisor_source(
         }
         encoded = json.dumps(body, sort_keys=True, separators=(",", ":")).encode("utf-8")
         previous = hashlib.sha256(previous + encoded).digest()
+        if on_observation is not None:
+            on_observation(kind, index, observation, pinned)
         return observation.data
 
     for i, offset in enumerate(metadata_offsets):
@@ -147,3 +150,21 @@ def observe_filevisor_source(
         receipt_root=previous.hex(),
         checkpoint_digest=checkpoint_digest,
     )
+
+
+def adapt_to_structural_vision(observation, descriptor, *, task="interpret observed file region"):
+    """Delegate to FileVisor's maintained Structural-Vision contract adapter."""
+    try:
+        from filevisor.integrations.structural_vision import build_bundle
+    except ImportError as exc:
+        raise RuntimeError("FileVisor and Structural-Vision packages are required") from exc
+    return build_bundle(observation, descriptor, task=task)
+
+
+def adapt_to_vl64(observation, descriptor, *, hint=""):
+    """Delegate to FileVisor's maintained VL-64 byte-fabric bridge."""
+    try:
+        from filevisor.integrations.vl64 import build_ground
+    except ImportError as exc:
+        raise RuntimeError("FileVisor and VL-64 research packages are required") from exc
+    return build_ground(observation, descriptor, hint=hint)
