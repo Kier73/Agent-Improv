@@ -25,6 +25,14 @@ class Byte100MultimodalTests(unittest.TestCase):
             self.assertTrue(np.all(np.isfinite(feature)))
             self.assertTrue(np.all(np.abs(feature) <= 1.0))
 
+    def test_vision_raster_and_audio_vector_share_exact_encoder(self):
+        signal = np.linspace(0.0, 1.0, 128)
+        vision_features = modality_input("vision", signal.reshape(8, 16))
+        audio_features = modality_input("audio", signal)
+        self.assertTrue(np.array_equal(vision_features, audio_features))
+        model = TinyModel.train()
+        self.assertTrue(np.array_equal(model.weights[0], model.weights[1]))
+
     def test_rejects_bad_inputs_and_budget(self):
         with self.assertRaises(ValueError):
             modality_input("vision", np.arange(32))
