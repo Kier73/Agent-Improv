@@ -65,6 +65,7 @@ jobs:
           echo "IFS_OBSERVATIONS_PATH=$selected/observations.json" >> "$GITHUB_ENV"
           echo "IFS_EPOCH_PATH=${selected#"$IFS_ROOT"/}" >> "$GITHUB_ENV"
           echo "IFS_LEDGER_COMMIT=$(git -C "$IFS_ROOT" rev-parse HEAD)" >> "$GITHUB_ENV"
+          echo "AGENT_IMPROV_COMMIT=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
           echo "Selected complete epoch: $selected"
       - name: Build sealed CPU semantic index from 24-peer source evidence
         env:
