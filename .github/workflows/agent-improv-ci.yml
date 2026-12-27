@@ -7,6 +7,7 @@ on:
       - "inverse_eval/**"
       - "gtn_activation_repair/**"
       - "agent_improv/**"
+      - "scripts/**"
       - "tests/**"
       - ".github/workflows/agent-improv-ci.yml"
       - "README.md"
@@ -15,6 +16,7 @@ on:
       - "inverse_eval/**"
       - "gtn_activation_repair/**"
       - "agent_improv/**"
+      - "scripts/**"
       - "tests/**"
       - ".github/workflows/agent-improv-ci.yml"
       - "README.md"
@@ -117,6 +119,18 @@ jobs:
         env:
           PYTHONPATH: ${{ github.workspace }}/TEMP:${{ github.workspace }}/Virtual-Layer-Observer
         run: python -W error -m unittest tests.test_vlo_packet_adapter -v
+      - name: Train CPU multimodal observation-description candidate
+        working-directory: Agent-Improv
+        env:
+          PYTHONPATH: ${{ github.workspace }}/TEMP:${{ github.workspace }}/Virtual-Layer-Observer
+        run: python -W error scripts/train_vlo_description_model.py --output-dir "$RUNNER_TEMP/vlo-description-model"
+      - name: Preserve multimodal training receipt and candidate model
+        uses: actions/upload-artifact@v4
+        with:
+          name: agent-improv-vlo-description-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/vlo-description-model
+          if-no-files-found: error
+          retention-days: 30
       - name: Verify every committed GTN2C model shard and Merkle root
         working-directory: Agent-Improv
         run: python -W error tests/verify_sharded_model_integrity.py
