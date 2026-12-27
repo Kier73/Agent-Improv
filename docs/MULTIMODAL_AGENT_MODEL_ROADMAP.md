@@ -227,3 +227,8 @@ The first meaningful end-to-end milestone is not a claim of general intelligence
 - can be replayed from immutable inputs and model fingerprints.
 
 That milestone would connect the existing repositories into a genuine learning-and-action loop while leaving the larger generative multimodal model as an explicit next stage.
+
+## First target-conditioned generation result
+
+The CPU VLO description experiment in Actions run `52039435026` selected a seventh-order byte n-gram model and substantially reduced validation/challenge loss relative to a unigram baseline. Nevertheless, exact-match generation was zero on both validation and challenge, so the candidate was rejected. This confirms that observer-to-text predictive loss and usable target-conditioned generation are separate capabilities. The candidate remains an experiment artifact and is not part of the promoted runtime.
+
