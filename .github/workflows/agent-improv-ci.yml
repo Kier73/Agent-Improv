@@ -57,7 +57,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: Kier73/temp
-          ref: 9bfc69aa5574df2c429dc47bba52ace32117122b
+          ref: 03fe1e78ee8fae56014969e7d053e3d510d4e6b5
           path: TEMP
       - name: Checkout pinned Virtual Layer Observer audio-video generators
         uses: actions/checkout@v4
@@ -92,6 +92,9 @@ jobs:
       - name: Download content-addressed CPU byte-model release
         env:
           MODEL_RELEASE_TAG: byte-lm-03fe1e78-06303dbe2fe6f3eb-69e0cf2dda4b5c89
+          MODEL_TRAINER_COMMIT: 03fe1e78ee8fae56014969e7d053e3d510d4e6b5
+          MODEL_SOURCE_EXCHANGE_RUN: "52037675736"
+          MODEL_INPUT_ARTIFACT_DIGEST: 8896d02b037e7d42ec7525687e3ebb1f529ec51922c9f0dc781d067f2b07910c
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/agent-improv-model"
@@ -102,15 +105,41 @@ jobs:
           import hashlib
           import json
           import os
+          import sys
           from pathlib import Path
+          sys.path.insert(0, str(Path("TEMP").resolve()))
+          from tempsynth.byte_ngram import ByteNGramModel
           root = Path(os.environ["RUNNER_TEMP"]) / "agent-improv-model"
           registry = json.loads((root / "registry.json").read_text(encoding="utf-8"))
           entry = registry["models"]["exchange"]
           raw = (root / "exchange-model.json").read_bytes()
           actual = hashlib.sha256(raw).hexdigest()
+          if registry.get("tag") != os.environ["MODEL_RELEASE_TAG"]:
+              raise SystemExit("model registry tag mismatch")
+          if registry.get("trainer", {}).get("commit") != os.environ["MODEL_TRAINER_COMMIT"]:
+              raise SystemExit("model trainer commit mismatch")
+          if str(registry.get("source_exchange_run", {}).get("run_id")) != os.environ["MODEL_SOURCE_EXCHANGE_RUN"]:
+              raise SystemExit("model source exchange run mismatch")
+          if registry.get("input_artifact_digest") != os.environ["MODEL_INPUT_ARTIFACT_DIGEST"]:
+              raise SystemExit("model source artifact digest mismatch")
+          if registry.get("trainer", {}).get("repository") != "Kier73/temp":
+              raise SystemExit("model trainer repository mismatch")
+          if registry.get("source_exchange_run", {}).get("repository") != "Kier73/In-Formation-Space":
+              raise SystemExit("model source exchange repository mismatch")
+          if entry.get("promotion") != "ACCEPTED":
+              raise SystemExit("exchange model was not accepted")
           if actual != entry["file_sha256"]:
               raise SystemExit("downloaded CPU model does not match registry file digest")
-          print(f"Verified exchange model asset: {actual}")
+          model = ByteNGramModel.from_json_bytes(raw)
+          if model.fingerprint != entry["promoted_fingerprint"]:
+              raise SystemExit("downloaded CPU model fingerprint mismatch")
+          if model.fingerprint != entry["candidate_fingerprint"]:
+              raise SystemExit("candidate/promoted model fingerprint mismatch")
+          if model.order != entry["promoted_order"] or model.order != 3:
+              raise SystemExit("exchange model order mismatch")
+          if model.manifest()["training_state"] != "integer_counts_only":
+              raise SystemExit("exchange model training-state mismatch")
+          print(f"Verified 25-peer exchange model: sha256={actual} fingerprint={model.fingerprint}")
           PY
       - name: Test TEMP packet bridge and published CPU model adapter
         working-directory: Agent-Improv
