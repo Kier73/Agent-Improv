@@ -12,6 +12,7 @@ on:
   pull_request:
     paths:
       - "inverse_eval/**"
+      - "gtn_activation_repair/**"
       - "tests/**"
       - ".github/workflows/agent-improv-ci.yml"
       - "README.md"
