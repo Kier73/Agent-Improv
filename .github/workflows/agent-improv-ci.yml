@@ -5,12 +5,14 @@ on:
     branches: [main]
     paths:
       - "inverse_eval/**"
+      - "gtn_activation_repair/**"
       - "tests/**"
       - ".github/workflows/agent-improv-ci.yml"
       - "README.md"
   pull_request:
     paths:
       - "inverse_eval/**"
+      - "gtn_activation_repair/**"
       - "tests/**"
       - ".github/workflows/agent-improv-ci.yml"
       - "README.md"
@@ -63,6 +65,9 @@ jobs:
         run: python -m pip install --disable-pip-version-check numpy
       - name: Verify Python syntax across all research modules
         run: python -m compileall -q Agent-Improv
+      - name: Test portable Gemma model asset configuration
+        working-directory: Agent-Improv
+        run: python -W error -m unittest tests.test_model_assets -v
       - name: Verify every committed GTN2C model shard and Merkle root
         working-directory: Agent-Improv
         run: python -W error tests/verify_sharded_model_integrity.py
