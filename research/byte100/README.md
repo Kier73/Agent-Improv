@@ -71,3 +71,16 @@ The first run used a single advancing random generator across modality training/
 The corrected run resets the generator for each modality, so each head sees the same underlying synthetic examples and the same training order. This creates an exact invariant in the current implementation: vision flattens an 8×16 raster in row-major order, while audio consumes that same 128-value vector. Their eight feature vectors are therefore identical, their trained int8 heads should be byte-identical, and cross-head transfer between these two paths should be perfect. A regression test now asserts this equality.
 
 This is a meaningful design discovery but also a limitation: the experiment has not demonstrated a genuinely different visual and acoustic representation. It has demonstrated that a raster can be used as a carrier for an audio-like scalar sequence without losing the handcrafted statistics. The next step is to test richer visual encodings (spatiotemporal frames or spectrograms) against raw waveforms, and richer text encodings (glyph images or token-layout maps) against character sequences. Only then can we ask whether routing audio/language through vision adds representational power rather than merely reshaping the same numbers.
+
+
+## Second architecture: shared classifier plus cross-modal memory
+
+A second candidate uses the same 100-byte budget differently:
+
+`4-byte header + 32-byte shared linear head + 64-byte prototype memory = 100 bytes`.
+
+The 64-byte memory holds eight 8-dimensional prototypes: two per structural family. One prototype summarizes the paired vision/audio feature distribution; the other preserves the language character-code distribution. Inference compares a query with both prototypes for each class and combines the best prototype similarity with the shared linear score.
+
+This design tests a different hypothesis from three independent heads: perhaps a tiny common classifier can be complemented by a small episodic memory that preserves modality-specific geometry. The report separately scores the linear head, prototype lookup, and their hybrid. This is a controlled architecture comparison, not an assumption that nearest-prototype memory is superior.
+
+The paired-data correction is used in this training path: all three modalities see the same underlying synthetic signals. This makes cross-modal transfer comparisons interpretable and lets us distinguish true representation differences from random sample selection.
