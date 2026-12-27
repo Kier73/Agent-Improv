@@ -115,3 +115,16 @@ Its exact layout is four header bytes, 32 bytes of shared linear weights, and 64
 This is the strongest result so far, but it remains a deliberately easy synthetic benchmark. The training and test generators share the same four structural families, with different random draws. The perfect prototype score therefore shows that this compact memory captures these generated families; it does not show natural speech, semantic language, object recognition, or broad generalization. The prototype-only result also suggests the linear head may be unnecessary for this narrow task, so its value must be demonstrated by harder distribution shifts before keeping both components.
 
 The failed workflow immediately before this run was a CI command-formatting error: the test suite and both 100-byte assertions passed, but the report step contained a literal escaped newline and did not execute. The workflow was corrected to use a proper multiline shell block; the subsequent run completed successfully. This is recorded to distinguish infrastructure failure from model/test failure.
+
+
+## Third architecture: make audio and language visual
+
+The visual-bridge candidate keeps the 100-byte shared-head/prototype layout but changes the front ends before the shared structural interpreter:
+
+- Audio becomes an 8-frame by 8-bin log-magnitude short-time spectrum.
+- Language becomes a two-dimensional raster of UTF-8 byte bits (eight columns per byte).
+- Vision remains a grayscale raster.
+
+This tests the stronger version of the "through vision" idea: not simply flatten every carrier into a scalar list, but transform each into a structured spatial field before extracting common invariants. The audio path now exposes local time-frequency structure; the language path exposes byte/glyph bit structure. The model still only predicts the four synthetic structural families. It is not being described as speech or semantic language understanding.
+
+This experiment is deliberately separate from the first two so that any improvement or failure can be attributed to the encoder change rather than silently changing an earlier result.
