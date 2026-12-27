@@ -128,3 +128,18 @@ The visual-bridge candidate keeps the 100-byte shared-head/prototype layout but 
 This tests the stronger version of the "through vision" idea: not simply flatten every carrier into a scalar list, but transform each into a structured spatial field before extracting common invariants. The audio path now exposes local time-frequency structure; the language path exposes byte/glyph bit structure. The model still only predicts the four synthetic structural families. It is not being described as speech or semantic language understanding.
 
 This experiment is deliberately separate from the first two so that any improvement or failure can be attributed to the encoder change rather than silently changing an earlier result.
+
+
+## Distribution-shift warning
+
+The shared-head/prototype model's near-perfect fixed-family score did not survive the first harder generator. Under shifted periods, amplitudes, sparse-event counts, alternating duty cycles, and noise distributions, the held-out accuracy was:
+
+| Method | Vision | Audio | Language |
+|---|---:|---:|---:|
+| Shared linear head | 73.1% | 73.1% | 57.2% |
+| Prototype memory | 76.3% | 76.3% | 63.4% |
+| Hybrid | 72.8% | 72.8% | 62.8% |
+
+The prototype memory is best on this shifted test, but its scores are far below the fixed-generator result. This is the central caution: the model learned the original generator's statistical fingerprints, not robust modality understanding. The perfect fixed-family scores should not be used as evidence of broad capability.
+
+The visual-bridge candidate now receives the same shifted-family evaluation. Its comparison will help distinguish whether the spectrogram/glyph-raster front ends preserve useful structure under changed distributions, or merely make the easy training families easier to separate.
