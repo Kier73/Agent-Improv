@@ -1,0 +1,38 @@
+name: Affordance-driven procedural computation
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "affordance_computation/**"
+      - "tests/test_affordance_computation.py"
+      - "docs/AFFORDANCE_DRIVEN_PROCEDURAL_COMPUTATION.md"
+      - ".github/workflows/affordance-computation-ci.yml"
+  pull_request:
+    paths:
+      - "affordance_computation/**"
+      - "tests/test_affordance_computation.py"
+      - "docs/AFFORDANCE_DRIVEN_PROCEDURAL_COMPUTATION.md"
+      - ".github/workflows/affordance-computation-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: affordance-computation-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile package and tests
+        run: python -m compileall -q affordance_computation tests/test_affordance_computation.py
+      - name: Run affordance composition and execution tests
+        run: python -W error -m unittest tests.test_affordance_computation -v
