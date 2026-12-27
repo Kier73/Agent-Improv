@@ -166,3 +166,12 @@ The shifted-family results were also weak:
 | Hybrid | 60.6% | 69.1% | 22.5% |
 
 The language bit-raster prototype retained some shifted performance, but the linear/hybrid heads collapsed. The next code revision preserves the Nyquist bin (all nine real-FFT bins). We will rerun the exact same test suite and generator to see whether the audio improvement follows from restoring that omitted frequency.
+
+
+## Fourth architecture: prototype-only 100-byte memory
+
+The shared model's shifted-distribution test showed that the linear head could reduce accuracy relative to prototype lookup. This motivates a direct allocation experiment: remove the linear head and spend all 96 payload bytes on twelve 8-dimensional prototypes (three per class):
+
+`4-byte header + 12 × 8 signed-int8 prototype values = 100 bytes`.
+
+The prototypes are fitted by deterministic three-cluster k-means within each class over paired samples from all three modalities. This tests whether a tiny memory of structural exemplars is a better use of the budget than combining a linear classifier with only two prototypes per class. It reports both fixed-family and shifted-family performance.
