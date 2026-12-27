@@ -179,7 +179,7 @@ def rank_candidates(
     *,
     slot: int = 0,
 ) -> tuple[int, ...]:
-    """Rank four candidate summaries using the genome's shared learned locus."""
+    """Rank four candidate summaries using one selected genomic policy slot."""
     if type(slot) is not int or slot not in range(8):
         raise ValueError("policy slot must be in [0, 7]")
     rows = tuple(tuple(int(v) for v in row) for row in candidates)
