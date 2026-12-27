@@ -52,6 +52,17 @@ class ImplementationIdentityTests(unittest.TestCase):
         altered = replace(receipt.bindings[0], implementation_digest="f" * 64)
         self.assertFalse(replace(receipt, bindings=(altered,)).verify())
 
+    def test_runtime_callable_code_is_rechecked(self):
+        _, receipt = self.registry.execute(compose((self.op,)), "layer")
+        self.assertEqual(len(receipt.bindings[0].callable_sha256), 64)
+
+        def substitute(value):
+            return value.lower()
+
+        self.registry._transforms[self.op.operation_id].__code__ = substitute.__code__
+        with self.assertRaisesRegex(ValueError, "callable changed"):
+            self.registry.execute(compose((self.op,)), "layer")
+
     def test_order_contract_digest_is_bound(self):
         order = OrderContract.from_sequence(
             "text.pipeline", ("text.normalize", "text.finish"),
