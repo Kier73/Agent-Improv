@@ -62,3 +62,9 @@ so the non-obstacle speed lies in ([0.145,1.45]). The obstacle branch instead em
 Temperature follows a convex update toward either 0.05 (obstacle) or 0.25 (ordinary step). With a positive finite initial temperature, this preserves positivity; it does not by itself establish an optimal exploration schedule. Negative reward flips the binary chirality before the motion calculation, while winding overflow can flip it again at the end of the same step. That double-transition case deserves an explicit test and a policy-level explanation.
 
 These bounds are mathematical consequences of the implemented equations, not empirical performance claims. They should be turned into property tests and compared with the intended control semantics.
+
+## Additional identity boundary: callable versus source artifact
+
+The implementation binding now records two distinct hashes: the SHA-256 of the repository artifact bytes and a digest of the registered Python code object. The registry rechecks the code-object digest before execution, so replacing a registered function's code after registration is detected. To avoid hidden mutable closure/default state, this first implementation accepts plain Python functions without closures or default arguments.
+
+The association between a code object and a source artifact is still established by the trusted registration act; it is not independently proven by hashing alone. A stronger future loader should compile/import the pinned artifact in a controlled environment and derive the callable from those exact bytes. That step must be designed with an explicit trust boundary because loading executable source is code execution.
