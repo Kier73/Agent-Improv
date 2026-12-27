@@ -37,6 +37,14 @@ class RepoSemanticMemory:
         manifest_path = root / "manifest.json"
         manifest_bytes = manifest_path.read_bytes()
         manifest = json.loads(manifest_bytes)
+        receipt_path = root / "build-receipt.json"
+        if receipt_path.exists():
+            receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
+            manifest_digest = hashlib.sha256(manifest_bytes).hexdigest()
+            if receipt.get("manifest_sha256") != manifest_digest:
+                raise ValueError("semantic index manifest digest mismatch")
+            if receipt.get("vectors_sha256") != manifest.get("vectors_sha256"):
+                raise ValueError("semantic index receipt/vector digest disagreement")
         vectors_path = root / manifest["vectors_file"]
         vector_bytes = vectors_path.read_bytes()
         actual_digest = hashlib.sha256(vector_bytes).hexdigest()
