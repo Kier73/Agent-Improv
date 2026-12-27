@@ -1,8 +1,8 @@
 from __future__ import annotations
 
 import json
-from pathlib import Path
 import struct
+from pathlib import Path
 import sys
 import unittest
 
@@ -37,8 +37,7 @@ class ShardedModelIntegrityTests(unittest.TestCase):
             self.assertEqual(verified["chunk_index"], item["chunk_index"])
             self.assertEqual(verified["sha256"], item["sha256"])
 
-            stored_seal = struct.unpack_from("<8I", blob, len(blob) - 64)
-            stored_seal_hex = "".join(f"{word:08x}" for word in stored_seal)
+            stored_seal_hex = blob[-64:-32].hex()
             self.assertEqual(stored_seal_hex, item["istar8_hex"])
 
             header = struct.unpack_from("<8sIIIIQQ24s", blob[:-64], 0)
