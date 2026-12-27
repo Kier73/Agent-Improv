@@ -76,3 +76,15 @@ The learned object may become a compact policy over *what evidence to acquire ne
 The experiment now includes frontier_benchmarks/filevisor_bridge.py. It consumes the actual FileVisor source contract (describe plus read_range) without copying FileVisor code or adding a mandatory dependency. It reads four compact metadata windows, ranks them with the learned genome, then reads full regions in policy order. It checks source identity and revision on every accepted range, requires a strong revision by default, enforces an adapter byte ceiling, and produces a digest-bound checkpoint and hash-chained evidence root.
 
 Optional adapters delegate observed ranges to FileVisor's maintained Structural-Vision and VL-64 integrations. A caller-supplied match function remains responsible for task-specific interpretation. Tests use a FileVisor-compatible source double to exercise bounded reads, early stopping, and fail-closed revision drift. A live HTTPS/local FileVisor deployment has not yet been run in this PR.
+
+
+## Reproducibility and cross-repository provenance
+
+The validated integration run used these exact source revisions:
+- Agent-Improv: `c0c5010e4d7eb79fc10a9f2a5f01f1d9470ecd06`
+- FileVisor: `c5e5e9450c062f1b1fc88e3f2dbfc47b8395d916`
+- Structural-Vision: `1be9afce35aa5fb5d8bb3beb3ea174b86d8c6836`
+- VL-64: `10e5d91952c1fdfd0f55804511555e8dd1f847d3`
+- Structural evidence dependency from In-Formation-Space: `7286dfac16316873ffdb42e0b3d8c71433158cc9`
+
+The dedicated workflow passed 30 tests, including the actual FileVisor RemoteHTTPSource, Structural-Vision receipt adapter, and VL-64 partial-capture adapter. The complete Agent-Improv cold-start verification workflow was separately triggered on the same Agent-Improv commit and was still running at the time this note was written. The integration workflow is the validated result for this experiment; the cold-start workflow should not be represented as passed until its terminal result is observed.
