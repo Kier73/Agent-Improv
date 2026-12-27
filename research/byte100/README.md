@@ -62,3 +62,12 @@ Same-signal predictions from the three separately trained heads agreed on period
 The first result therefore supports a narrow claim: tiny learned heads can classify selected coarse patterns from synthetic grayscale, waveform, and character streams. It also reveals that a shared eight-statistic interface does not automatically guarantee modality equivalence. Audio's alternating-vs-sparse confusion is the first target for feature ablation and transfer tests.
 
 A follow-up run adds a full head-to-input transfer matrix. This asks whether one modality's learned head can classify another modality's representation without retraining—a more meaningful test of whether the shared structural vocabulary is genuinely shared.
+
+
+## Experimental correction: paired samples and head transfer
+
+The first run used a single advancing random generator across modality training/evaluation. That unintentionally gave each modality different synthetic examples and optimizer permutations. Its 75% audio score and some apparent modality asymmetries were therefore confounded by sample/order variation. They are retained above as the historical first run, but should not be interpreted as modality effects.
+
+The corrected run resets the generator for each modality, so each head sees the same underlying synthetic examples and the same training order. This creates an exact invariant in the current implementation: vision flattens an 8×16 raster in row-major order, while audio consumes that same 128-value vector. Their eight feature vectors are therefore identical, their trained int8 heads should be byte-identical, and cross-head transfer between these two paths should be perfect. A regression test now asserts this equality.
+
+This is a meaningful design discovery but also a limitation: the experiment has not demonstrated a genuinely different visual and acoustic representation. It has demonstrated that a raster can be used as a carrier for an audio-like scalar sequence without losing the handcrafted statistics. The next step is to test richer visual encodings (spatiotemporal frames or spectrograms) against raw waveforms, and richer text encodings (glyph images or token-layout maps) against character sequences. Only then can we ask whether routing audio/language through vision adds representational power rather than merely reshaping the same numbers.
