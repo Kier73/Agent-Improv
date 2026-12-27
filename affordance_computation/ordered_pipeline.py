@@ -92,3 +92,18 @@ class OrderContract:
                     f"{rule.before} must precede {rule.after}: {rule.rationale}"
                 )
         return True
+
+
+AFFORDANCE_O_PIPELINE = OrderContract.from_sequence(
+    "affordance.canonical.O-pipeline",
+    ("restrict", "project", "lie_close", "evaluate", "differentiate", "optimize"),
+    rationale="The source framework declares this operator order non-commutative.",
+    provenance="Agent-Improv/Affordance.md@6278221ab745aab688398abefab3d79fc2e1417b",
+)
+
+
+def execute_ordered(registry, program, contract: OrderContract, value):
+    """Validate a program's operation order before handing it to the trusted registry."""
+    operation_ids = tuple(operation.operation_id for operation in program.operations)
+    contract.validate(operation_ids)
+    return registry.execute(program, value)
