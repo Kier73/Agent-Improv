@@ -109,6 +109,34 @@ class ModelInformationEnvelope:
             "cost": dict(self.cost),
         }
 
+    @classmethod
+    def from_dict(cls, value: Mapping[str, Any]) -> "ModelInformationEnvelope":
+        if not isinstance(value, Mapping):
+            raise ValueError("model-information envelope must be a mapping")
+        try:
+            source = value["source"]
+            artifact = value["artifact"]
+            content = value["content"]
+            return cls(
+                provider=source["provider"],
+                source_id=source["source_id"],
+                source_uri=source["uri"],
+                revision=source["revision"],
+                artifact_kind=artifact["kind"],
+                logical_name=artifact["logical_name"],
+                encoding=artifact["encoding"],
+                scope=value["scope"],
+                locator=value["locator"],
+                byte_length=content["byte_length"],
+                content_sha256=content["sha256"],
+                interpretation=value["interpretation"],
+                evidence=value["evidence"],
+                cost=value["cost"],
+                schema_version=value["schema_version"],
+            )
+        except (KeyError, TypeError) as exc:
+            raise ValueError("model-information envelope is missing a required field") from exc
+
     def canonical_bytes(self) -> bytes:
         return _canonical(self.to_dict())
 

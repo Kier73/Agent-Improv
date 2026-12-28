@@ -10,6 +10,7 @@ from filevisor.contracts import ResourceBudget
 from filevisor.http_range import HTTPResponse, RemoteHTTPSource, resolve_public_https_redirects
 from vld_genomic_algebra.compiler import compile_safetensors_to_gtn
 
+from frontier_benchmarks.model_information import ModelInformationEnvelope
 from frontier_benchmarks.active_tensor_selection import (
     TASKS,
     TensorCandidate,
@@ -192,6 +193,21 @@ class ActiveTensorSelectionTests(unittest.TestCase):
             self.assertEqual(receipt["gtn_policy"]["task"], "attention")
             self.assertEqual(receipt["selected_tensor_names"], [selected])
             self.assertEqual(receipt["selected_tensor_count"], 1)
+            self.assertEqual(len(receipt["information_envelopes"]), 1)
+            information = ModelInformationEnvelope.from_dict(
+                receipt["information_envelopes"][0]
+            )
+            self.assertEqual(information.logical_name, selected)
+            self.assertEqual(information.source_uri,
+                             "https://cdn.models.example/objects/model.safetensors")
+            tensor_header = json.loads(header_bytes)[selected]
+            tensor_start, tensor_end = tensor_header["data_offsets"]
+            expected_digest = hashlib.sha256(
+                payload[8 + len(header_bytes) + tensor_start:
+                        8 + len(header_bytes) + tensor_end]
+            ).hexdigest()
+            self.assertEqual(information.content_sha256, expected_digest)
+            self.assertEqual(information.scope, "verified_range")
             self.assertEqual(
                 receipt["remote_payload_bytes"],
                 8 + len(header_bytes) + self.candidates[1].byte_length,
