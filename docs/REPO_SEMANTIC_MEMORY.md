@@ -114,7 +114,7 @@ Python callers can load the index with `RepoSemanticMemory.load(path)` and call 
 - Exchange and relation candidates remain candidates; no lexical overlap is promoted to semantic equivalence, causality or verification.
 - Static source observations do not prove runtime behavior.
 - The index does not yet include full paper content, raw Lean proof terms, REA runtime traces, or complete model weights.
-- The separately pinned CPU byte-language model in Agent Improv CI is still a **legacy 25-peer release**. It remains a compatibility baseline until TEMP produces and promotes a validated 28-peer model from the updated exchange. The semantic-memory index itself already consumes the 28-peer epoch.
+- The CPU README and exchange byte-language models now train against the full 28-peer schema 0.3 corpus using TEMP commit `e5edbb3b9771eb393a3d9e97d0cb1ba943094644`, with a disjoint 15/4/9 train/validation/challenge split. The corrected content-addressed release is [`byte-lm-e5edbb3b-40d7184aae8a7537-9bf6f87a9b36f3cb`](https://github.com/Kier73/In-Formation-Space/releases/tag/byte-lm-e5edbb3b-40d7184aae8a7537-9bf6f87a9b36f3cb). The earlier `byte-lm-13552f95-40d7184aae8a7537-b4f92fd3bb3a9006` release is superseded because its publisher stamped the previous trainer commit even though the training job had used the new 28-peer trainer.
 - Next: benchmark retrieval with repository-disjoint queries, connect verified VL-MATH proof receipts and REA observations as new typed evidence classes, and let bounded Agent-Improv episodes propose cross-repository experiments while retaining evidence boundaries.
 
 ### Repeated source observations
