@@ -384,7 +384,7 @@ class RepoSemanticMemoryTests(unittest.TestCase):
     def test_verified_capability_receipt_is_indexed_as_separate_evidence(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
-            observations, summary_path, exchanges_path, profiles, _ = _make_epoch(
+            observations, summary_path, exchanges_path, profiles, exchange_records = _make_epoch(
                 root, include_intelligent_emulation=True
             )
             summary = json.loads(summary_path.read_text(encoding="utf-8"))
