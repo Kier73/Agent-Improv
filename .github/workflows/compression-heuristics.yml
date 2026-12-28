@@ -1,0 +1,38 @@
+name: Heuristic compression verification
+
+on:
+  pull_request:
+    paths:
+      - "compression_heuristics/**"
+      - "tests/test_compression_heuristics.py"
+      - "benchmarks/compression_heuristics.py"
+      - ".github/workflows/compression-heuristics.yml"
+  push:
+    branches: [main]
+    paths:
+      - "compression_heuristics/**"
+      - "tests/test_compression_heuristics.py"
+      - "benchmarks/compression_heuristics.py"
+      - ".github/workflows/compression-heuristics.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: heuristic-compression-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  codec:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run model and lossless codec tests
+        run: python -W error -m unittest tests.test_compression_heuristics -v
+      - name: Run deterministic compression benchmark smoke test
+        run: python benchmarks/compression_heuristics.py --smoke --json
