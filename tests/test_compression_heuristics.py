@@ -7,6 +7,28 @@ from compression_heuristics import Earn, Nav, universal_features
 
 
 class AdaptiveByteModelTests(unittest.TestCase):
+    def test_core_codec_does_not_require_numpy(self):
+        import subprocess
+        import sys
+        script = """
+import sys
+class BlockNumpy:
+    def find_spec(self, fullname, path=None, target=None):
+        if fullname == 'numpy' or fullname.startswith('numpy.'):
+            raise ImportError('NumPy blocked by test')
+sys.meta_path.insert(0, BlockNumpy())
+from compression_heuristics import AdaptiveByteModel, Nav, compress, decompress
+payload = b'pure-python-byte-model' * 3
+assert decompress(compress(payload)) == payload
+assert AdaptiveByteModel().predict_proba(65) > 0
+assert 0 <= Nav(actions=2, seed=1)('state') < 2
+"""
+        completed = subprocess.run(
+            [sys.executable, "-c", script],
+            capture_output=True, text=True, check=False,
+        )
+        self.assertEqual(completed.returncode, 0, completed.stderr)
+
     def test_uniform_prior(self):
         model = AdaptiveByteModel(max_order=4)
         distribution = model.predict_distribution()
