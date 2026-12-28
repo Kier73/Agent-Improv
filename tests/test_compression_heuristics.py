@@ -2,13 +2,16 @@ import math
 import unittest
 
 from compression_heuristics import AdaptiveByteModel
+from compression_heuristics.arithmetic import _frequencies, compress, decompress
 
 
 class AdaptiveByteModelTests(unittest.TestCase):
     def test_uniform_prior(self):
         model = AdaptiveByteModel(max_order=4)
-        self.assertAlmostEqual(sum(model.predict_proba(i) for i in range(256)), 1.0)
-        self.assertAlmostEqual(model.predict_proba(65), 1 / 256)
+        distribution = model.predict_distribution()
+        self.assertEqual(len(distribution), 256)
+        self.assertAlmostEqual(math.fsum(distribution), 1.0)
+        self.assertTrue(all(abs(p - 1 / 256) < 1e-12 for p in distribution))
 
     def test_component_distributions_normalize(self):
         model = AdaptiveByteModel(max_order=5)
@@ -20,7 +23,7 @@ class AdaptiveByteModelTests(unittest.TestCase):
     def test_prediction_is_read_only(self):
         model = AdaptiveByteModel()
         before = (bytes(model.history), list(model.weights))
-        self.assertGreater(model.predict_proba(65), 0)
+        model.predict_distribution()
         self.assertEqual(before, (bytes(model.history), list(model.weights)))
 
     def test_strict_prequential_scoring(self):
@@ -36,6 +39,34 @@ class AdaptiveByteModelTests(unittest.TestCase):
         model.score(bytes(range(256)) * 2)
         self.assertAlmostEqual(math.fsum(model.weights), 1.0, places=12)
         self.assertTrue(all(w > 0 for w in model.weights))
+
+    def test_integer_frequency_quantization(self):
+        for distribution in ([1 / 256] * 256, [1.0] + [0.0] * 255,
+                             [1e-12] * 255 + [1.0]):
+            frequencies, cumulative = _frequencies(distribution)
+            self.assertEqual(sum(frequencies), 1 << 16)
+            self.assertEqual(cumulative[-1], 1 << 16)
+            self.assertTrue(all(f > 0 for f in frequencies))
+
+    def test_lossless_round_trips(self):
+        cases = [
+            b"",
+            b"A",
+            b"ABRACADABRA" * 30,
+            bytes(range(256)),
+            bytes(range(256)) * 3,
+            bytes((i * 73 + i // 7) % 256 for i in range(4096)),
+            bytes((i * 17) % 256 for i in range(2048)),
+        ]
+        for payload in cases:
+            with self.subTest(length=len(payload)):
+                encoded = compress(payload)
+                self.assertEqual(decompress(encoded), payload)
+
+    def test_header_validation(self):
+        for payload in (b"", b"BAD!" + bytes(8), b"HIC1" + bytes(8) + b"x"):
+            with self.assertRaises(ValueError):
+                decompress(payload)
 
     def test_validation(self):
         model = AdaptiveByteModel()
