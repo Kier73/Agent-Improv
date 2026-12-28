@@ -7,24 +7,29 @@
 - The research source remains unchanged.
 
 ## First extraction: WB-HDP-Mix
-The 453-byte \`Mix\` snippet is an online probability estimator. It returns \`-log2(p)\` per byte: prequential code length / cross-entropy, not a complete compressed byte stream. It has no range/arithmetic encoder, decoder, framing, or round-trip test. This implementation therefore makes no claim that the snippet is a drop-in compressor or beats standard codecs.
+The source \`Mix\` snippet is an online probability estimator. Its \`-log2(p)\` output is prequential code length / cross-entropy, not itself a compressed byte stream. The original snippet has no range encoder, decoder, framing, or round-trip contract.
 
-The source snippet updates lower-order context counts while calculating higher-order predictions. That means later components in the same prediction step can see the current symbol, violating strict prequential scoring. The derived implementation computes all component probabilities from the pre-observation state, updates fixed-share weights, and only then updates context counts.
+The source updates each context's counts while still calculating deeper-context predictions. Later components in the same prediction step can therefore see the current symbol. This derived implementation calculates every component from the pre-observation state, updates the fixed-share mixture, and only then updates counts.
 
 ## Implemented
-\`compression_heuristics.AdaptiveByteModel\` provides byte validation, hierarchical Witten-Bell-style backoff, fixed-share depth mixing, read-only prediction, prequential observation, cumulative bit-cost, and reset.
+- Hierarchical Witten-Bell-style byte predictor with fixed-share context-depth mixture.
+- Complete, read-only predictive distribution.
+- Deterministic 32-bit arithmetic encoder/decoder with a 16-bit integer frequency table.
+- Self-framed stream format: \`HIC1\` magic, 64-bit uncompressed length, arithmetic payload.
+- Round-trip tests for empty, singleton, repetitive, full-alphabet, patterned, and mixed byte streams.
+
+## Interpretation boundary
+The codec is lossless when encoder and decoder use the same model implementation and defaults. It is not yet shown to outperform zlib, LZMA, bz2, or other codecs. The fixed 12-byte framing overhead is included in output size; future benchmark reports must compare total bytes, not just model cross-entropy.
 
 ## Not yet promoted
-- No range coder/decoder or lossless round trip.
 - No reproduction of the five-stream 1.942 bpb average.
 - No reproduction of the combined 2,521-byte suite or modality accuracies.
 - \`U(X)\`, \`Earn\`, and \`Nav\` remain source material pending separate extraction and adversarial tests.
-- The 2-adic ASCII codebook claims require byte-exact reproduction and proper baselines.
-- Navigation claims require full environment definitions, seeds, reward conventions, and baselines.
+- The 2-adic ASCII codebook claims require byte-exact reproduction and appropriate random/codebook baselines.
+- Navigation claims require environment definitions, seeds, reward conventions, and baselines.
 
 ## Next experiments
-1. Compare this estimator with a faithful source-version fixture.
-2. Add a range coder using the exact deterministic probability/update protocol; test empty, singleton, all-byte, repetitive, random, and regime-switching streams.
-3. Report predictive bits/byte separately from total encoded bytes, headers, and initialization.
-4. Re-run multiple seeds and publish per-stream distributions.
-5. Extract \`U\`, \`Earn\`, and \`Nav\` independently; test invariance, numerical stability, leakage, determinism, and generalization.
+1. Run round-trip and corruption tests in CI; add property-based randomized payloads.
+2. Compare total encoded bytes and runtime against zlib, bz2, and lzma on text, source code, JSON, binary, random, and nonstationary data.
+3. Compare predictor cross-entropy separately from actual encoded length and framing overhead.
+4. Extract \`U\`, \`Earn\`, and \`Nav\` independently; test invariance, numerical stability, leakage, determinism, and generalization.
