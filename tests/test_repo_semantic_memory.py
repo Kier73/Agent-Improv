@@ -15,6 +15,7 @@ from scripts.build_repo_semantic_index import (
     EXPECTED_PEER_COUNT,
     EXPECTED_EXCHANGE_COUNT,
     build_documents,
+    _assign_unique_document_ids,
 )
 
 
@@ -365,6 +366,26 @@ class RepoSemanticMemoryTests(unittest.TestCase):
         fallback = next(record for record in records if record["kind"] == "readme_excerpt")
         self.assertEqual(fallback["evidence_class"], "readme_claim")
         self.assertEqual(fallback["evidence_status"], "readme_excerpt_only")
+
+    def test_repeated_observations_receive_distinct_stable_document_ids(self):
+        records = [
+            {"document_id": "same"},
+            {"document_id": "same"},
+            {"document_id": "other"},
+            {"document_id": "same"},
+        ]
+        collisions = _assign_unique_document_ids(records)
+        identifiers = [record["document_id"] for record in records]
+        self.assertEqual(collisions, 2)
+        self.assertEqual(len(set(identifiers)), len(records))
+        self.assertEqual(records[1]["document_id_collision_index"], 1)
+        self.assertEqual(records[3]["document_id_collision_index"], 2)
+        repeated = [{"document_id": "same"} for _ in range(3)]
+        _assign_unique_document_ids(repeated)
+        self.assertEqual(
+            identifiers[:2],
+            [record["document_id"] for record in repeated[:2]],
+        )
 
     def test_stale_25_peer_epoch_is_rejected(self):
         with tempfile.TemporaryDirectory() as temporary:
