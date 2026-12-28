@@ -5,14 +5,14 @@ on:
     paths:
       - "compression_heuristics/**"
       - "tests/test_compression_heuristics.py"
-      - "benchmarks/compression_heuristics.py"
+      - "benchmarks/run_compression_benchmarks.py"
       - ".github/workflows/compression-heuristics.yml"
   push:
     branches: [main]
     paths:
       - "compression_heuristics/**"
       - "tests/test_compression_heuristics.py"
-      - "benchmarks/compression_heuristics.py"
+      - "benchmarks/run_compression_benchmarks.py"
       - ".github/workflows/compression-heuristics.yml"
   workflow_dispatch:
 
@@ -37,4 +37,4 @@ jobs:
       - name: Run model and lossless codec tests
         run: python -W error -m unittest tests.test_compression_heuristics -v
       - name: Run deterministic compression benchmark smoke test
-        run: python benchmarks/compression_heuristics.py --smoke --json
+        run: python benchmarks/run_compression_benchmarks.py --smoke --json
