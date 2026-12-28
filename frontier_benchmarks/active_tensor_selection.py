@@ -79,14 +79,16 @@ def tensor_features(candidate: TensorCandidate, task: str) -> tuple[int, ...]:
     if task not in TASK_SPECS:
         raise ValueError(f"unknown tensor-selection task: {task}")
     modality, target_layer, expected_rank = TASK_SPECS[task]
-    role_match = 112 if candidate.role == task else -48
-    modality_match = 96 if candidate.modality == modality else -32
-    layer_affinity = max(-128, 112 - abs(candidate.layer - target_layer) * 32)
-    rank_match = 96 if len(candidate.shape) == expected_rank else -64
-    dtype_support = 96 if candidate.dtype in _SUPPORTED_DTYPES else -96
-    width_alignment = 96 if candidate.shape[-1] % 8 == 0 else -64
-    budget_fit = max(-128, min(127, 127 - candidate.byte_length // 16))
-    revision_signal = 96 if candidate.revision_verified else -96
+    # Keep feature magnitudes modest: the 100-byte perceptron has bounded
+    # int8 weights, so unscaled metadata magnitudes would saturate its updates.
+    role_match = 8 if candidate.role == task else -4
+    modality_match = 6 if candidate.modality == modality else -2
+    layer_affinity = max(-8, 8 - abs(candidate.layer - target_layer) * 2)
+    rank_match = 6 if len(candidate.shape) == expected_rank else -4
+    dtype_support = 6 if candidate.dtype in _SUPPORTED_DTYPES else -8
+    width_alignment = 6 if candidate.shape[-1] % 8 == 0 else -4
+    budget_fit = max(-8, min(8, 8 - candidate.byte_length // 256))
+    revision_signal = 8 if candidate.revision_verified else -8
     return (
         role_match, modality_match, layer_affinity, rank_match,
         dtype_support, width_alignment, budget_fit, revision_signal,
@@ -138,8 +140,8 @@ def make_training_episode(seed: int, task: str):
 def train_tensor_policy(
     task: str,
     *,
-    count: int = 768,
-    epochs: int = 12,
+    count: int = 1536,
+    epochs: int = 16,
     slot: int | None = None,
     base_genome: GenomeTensor | None = None,
 ) -> GenomeTensor:
@@ -164,8 +166,8 @@ def train_tensor_policy(
 
 def train_tensor_policy_bank(
     *,
-    count: int = 768,
-    epochs: int = 12,
+    count: int = 1536,
+    epochs: int = 16,
 ) -> GenomeTensor:
     """Compose four intention-specific ranking policies in one 100-byte genome."""
     genome = None
