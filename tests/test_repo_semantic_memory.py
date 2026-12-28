@@ -16,6 +16,7 @@ from scripts.build_repo_semantic_index import (
     EXPECTED_EXCHANGE_COUNT,
     build_documents,
     _assign_unique_document_ids,
+    build_documents,
 )
 
 
@@ -117,12 +118,17 @@ def _make_profile(repository, role, upstream, license_id=None, is_fork=False, wi
     return profile
 
 
-def _make_epoch(root: Path, *, peer_count=28, tamper_exchange=False, role_mismatch=False, external_license_mismatch=False):
+def _make_epoch(root: Path, *, peer_count=28, tamper_exchange=False, role_mismatch=False, external_license_mismatch=False, include_intelligent_emulation=False):
     profiles = []
     for index in range(24):
-        repository = f"Kier73/core-{index:02d}"
+        repository = (
+            "Kier73/Intelligent-Emulation"
+            if include_intelligent_emulation and index == 0
+            else f"Kier73/core-{index:02d}"
+        )
+        role = "intelligent_emulation_runtime" if repository == "Kier73/Intelligent-Emulation" else "virtual_layer_project"
         profiles.append(_make_profile(
-            repository, "virtual_layer_project", repository,
+            repository, role, repository,
             license_id="MIT", is_fork=False, with_artifact=index != 23,
         ))
     for repository, role, upstream, license_id, is_fork in _external_profiles():
@@ -217,6 +223,9 @@ def _make_epoch(root: Path, *, peer_count=28, tamper_exchange=False, role_mismat
         "contract_candidate_count": sum(len(e["contract_relations"]) for e in exchanges),
         "schema_reference_candidate_count": 0,
         "capability_handoff_candidate_count": sum(len(e["capability_handoffs"]) for e in exchanges),
+        "capability_receipt_count": 0,
+        "capability_receipt_rejected_count": 0,
+        "capability_receipt_status": "not_configured",
         "claim_boundary": "Exchange and relation records are candidates, not semantic equivalence or verification.",
         "execution": {
             "source_commit": "1" * 40,
@@ -247,6 +256,9 @@ class RepoSemanticMemoryTests(unittest.TestCase):
             "observations_sha256": "c" * 64,
             "exchanges_sha256": "d" * 64,
             "claim_boundary": "Candidates are not verification.",
+            "capability_receipt_count": 0,
+            "capability_receipts_status": "not_configured",
+            "capability_receipts_sha256": "e" * 64,
             "external_peer_roles": {
                 "Kier73/math": {"repository_role": "mathematical_research_corpus", "upstream_repository": "openai/math", "license_spdx_id": "Apache-2.0", "is_fork": True},
                 "Kier73/formal-math": {"repository_role": "formalized_mathematics", "upstream_repository": "anthropics/formal-math", "license_spdx_id": "Apache-2.0", "is_fork": True},
@@ -366,6 +378,109 @@ class RepoSemanticMemoryTests(unittest.TestCase):
         fallback = next(record for record in records if record["kind"] == "readme_excerpt")
         self.assertEqual(fallback["evidence_class"], "readme_claim")
         self.assertEqual(fallback["evidence_status"], "readme_excerpt_only")
+
+    def test_verified_capability_receipt_is_indexed_as_separate_evidence(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            observations, summary_path, exchanges_path, profiles, _ = _make_epoch(
+                root, include_intelligent_emulation=True
+            )
+            summary = json.loads(summary_path.read_text(encoding="utf-8"))
+            tag = "temp-anf-capability-" + "1" * 24
+            item = {
+                "provider": "github-release",
+                "repository": "Kier73/Intelligent-Emulation",
+                "tag": tag,
+                "release_url": f"https://github.com/Kier73/Intelligent-Emulation/releases/tag/{tag}",
+                "capability_id": "tempsynth.boolean_anf_to_intelligent_emulation_genome",
+                "receipt_sha256": "a" * 64,
+                "receipt_asset_sha256": "b" * 64,
+                "manifest_asset_sha256": "c" * 64,
+                "producer": {
+                    "repository": "Kier73/temp",
+                    "commit": "d" * 40,
+                    "schema": "tempsynth.boolean-anf-source-ground.v2",
+                    "address_fingerprint": "e" * 64,
+                    "model_fingerprint": "f" * 64,
+                    "envelope_fingerprint": "1" * 64,
+                },
+                "consumer": {
+                    "repository": "Kier73/Intelligent-Emulation",
+                    "operation": "boolean_evidence_to_genome",
+                    "dimension": 12,
+                    "domain_size": 4096,
+                },
+                "verification": {
+                    "heldout_passed": True,
+                    "heldout_count": 16,
+                    "verified_samples": 4,
+                    "independent_genome_execution": True,
+                },
+                "limitations": ["synthetic source fixture", "runner not cryptographically attested"],
+                "interpretation_status": "content_addressed_receipt_verified_runner_unattested",
+            }
+            receipt_index = {
+                "provider": "github-release",
+                "status": "observed",
+                "items": [item],
+                "item_count": 1,
+                "rejected_count": 0,
+            }
+            receipt_path = root / "capability_receipts.json"
+            receipt_path.write_text(json.dumps(receipt_index), encoding="utf-8")
+            summary["capability_receipt_count"] = 1
+            summary["capability_receipt_rejected_count"] = 0
+            summary["capability_receipt_status"] = "observed"
+            summary.pop("summary_digest", None)
+            _sealed(summary, "summary_digest")
+            summary_path.write_text(json.dumps(summary), encoding="utf-8")
+
+            documents, source_receipt = build_documents(
+                observations, summary_path, exchanges_path, receipt_path
+            )
+
+        records = [entry["record"] for entry in documents]
+        receipt_record = next(record for record in records if record["kind"] == "capability_receipt")
+        self.assertEqual(receipt_record["evidence_class"], "verified_capability_receipt")
+        self.assertEqual(receipt_record["interpretation_status"],
+                         "content_addressed_receipt_verified_runner_unattested")
+        self.assertEqual(receipt_record["producer_repository"], "Kier73/temp")
+        self.assertEqual(receipt_record["consumer_operation"], "boolean_evidence_to_genome")
+        self.assertEqual(source_receipt["capability_receipt_count"], 1)
+        self.assertEqual(source_receipt["capability_receipts_status"], "observed")
+        self.assertEqual(source_receipt["verified_capability_receipt_document_count"], 1)
+
+    def test_semantic_memory_can_filter_verified_capability_receipts(self):
+        record = self._record(
+            "receipt-document", "Kier73/Intelligent-Emulation", "capability_receipt",
+            "verified_capability_receipt", "content_addressed_receipt_verified_runner_unattested",
+        )
+        tag = "temp-anf-capability-" + "1" * 24
+        record.update({
+            "capability_receipt_sha256": "a" * 64,
+            "capability_receipt_asset_sha256": "b" * 64,
+            "capability_manifest_asset_sha256": "c" * 64,
+            "capability_receipts_file_sha256": "d" * 64,
+            "producer_commit": "e" * 40,
+            "capability_release_url": f"https://github.com/Kier73/Intelligent-Emulation/releases/tag/{tag}",
+        })
+        source = self._source_receipt()
+        source["capability_receipt_count"] = 1
+        source["capability_receipts_status"] = "observed"
+        manifest = {
+            "schema": "agent-improv.repo-semantic-index.v2",
+            "source": source,
+            "embedding_dimensions": 2,
+            "document_count": 1,
+        }
+        memory = RepoSemanticMemory([record], np.asarray([[1.0, 0.0]], dtype=np.float32), manifest)
+        results = memory.search(
+            [1.0, 0.0], top_k=1,
+            evidence_classes=["verified_capability_receipt"],
+            kinds=["capability_receipt"],
+        )
+        self.assertEqual(len(results), 1)
+        self.assertEqual(results[0]["capability_release_url"], record["capability_release_url"])
 
     def test_repeated_observations_receive_distinct_stable_document_ids(self):
         records = [
