@@ -3,6 +3,7 @@ import unittest
 
 from compression_heuristics import AdaptiveByteModel
 from compression_heuristics.arithmetic import _frequencies, compress, decompress
+from compression_heuristics import Earn, universal_features
 
 
 class AdaptiveByteModelTests(unittest.TestCase):
@@ -69,6 +70,44 @@ class AdaptiveByteModelTests(unittest.TestCase):
         for length in (2, 3, 7, 31, 255, 256, 257, 1024):
             payload = bytes(rng.randrange(256) for _ in range(length))
             self.assertEqual(decompress(compress(payload)), payload)
+
+    def test_universal_features_shape_and_finiteness(self):
+        import numpy as np
+        rng = np.random.default_rng(42)
+        cases = [
+            rng.normal(size=32),
+            rng.normal(size=(12, 12)),
+            rng.normal(size=(10, 14)),
+            rng.normal(size=(5, 6, 7)),
+        ]
+        for value in cases:
+            feature = universal_features(value)
+            self.assertEqual(feature.shape, (64,))
+            self.assertTrue(np.all(np.isfinite(feature)))
+            self.assertTrue(np.allclose(feature, universal_features(value)))
+
+    def test_earn_zero_prior_and_online_updates(self):
+        import numpy as np
+        learner = Earn(feature_dim=3, classes=2)
+        self.assertEqual(learner( [1.0, 0.0, 0.0] ), 0)
+        self.assertTrue(np.all(learner.weights == 0))
+        for i in range(40):
+            x = np.array([1.0 if i % 2 == 0 else -1.0, 0.5, 1.0])
+            learner(x, 0 if i % 2 == 0 else 1)
+        self.assertTrue(np.all(np.isfinite(learner.weights)))
+        self.assertTrue(np.all(np.isfinite(learner.inverse_covariance)))
+        learner.reset()
+        self.assertTrue(np.all(learner.weights == 0))
+
+    def test_structural_input_validation(self):
+        import numpy as np
+        for value in ([], [1.0, float("nan")], [1.0]):
+            with self.assertRaises(ValueError):
+                universal_features(value)
+        with self.assertRaises(ValueError):
+            universal_features([1.0, 2.0], output_dim=0)
+        with self.assertRaises(ValueError):
+            Earn(feature_dim=0, classes=2)
 
     def test_header_validation(self):
         for payload in (b"", b"BAD!" + bytes(8), b"HIC1" + bytes(8) + b"x"):
