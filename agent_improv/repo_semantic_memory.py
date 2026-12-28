@@ -117,6 +117,15 @@ class RepoSemanticMemory:
             ):
                 if record.get(digest_field) is not None and not _is_sha256(record[digest_field]):
                     raise ValueError(f"semantic index record contains invalid {digest_field}")
+            recipient_repository = record.get("recipient_repository")
+            if recipient_repository in external_roles:
+                expected_recipient = external_roles[recipient_repository]
+                if record.get("recipient_role") != expected_recipient.get("repository_role"):
+                    raise ValueError(f"semantic index recipient role mismatch for {recipient_repository}")
+                if record.get("recipient_upstream_repository") != expected_recipient.get("upstream_repository"):
+                    raise ValueError(f"semantic index recipient upstream mismatch for {recipient_repository}")
+                if record.get("recipient_license_spdx_id") != expected_recipient.get("license_spdx_id"):
+                    raise ValueError(f"semantic index recipient license mismatch for {recipient_repository}")
             if record["kind"] == "exchange_candidate" and record["evidence_status"] != "lexical_candidate_only":
                 raise ValueError("exchange candidate was promoted beyond lexical_candidate_only")
             if record["evidence_class"] in {
