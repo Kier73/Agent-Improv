@@ -486,6 +486,7 @@ def build_documents(
                 "repository_role": by_name[name]["repository_role"],
                 "upstream_repository": by_name[name]["upstream_repository"],
                 "license_spdx_id": by_name[name].get("license_spdx_id"),
+                "is_fork": bool(by_name[name].get("is_fork", False)),
             }
             for name in sorted(EXPECTED_EXTERNAL_PEERS)
         },
