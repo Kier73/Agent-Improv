@@ -975,7 +975,7 @@ def main() -> None:
         records.append(record)
 
     manifest = {
-        "schema": "agent-improv.repo-semantic-index.v2",
+        "schema": "agent-improv.repo-semantic-index.v3",
         "model": "google/embeddinggemma-2",
         "model_role": "bidirectional_text_embedding_encoder",
         "embedding_dimensions": 768,
