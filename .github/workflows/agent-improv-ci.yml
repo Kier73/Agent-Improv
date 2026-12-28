@@ -92,13 +92,13 @@ jobs:
       - name: Test portable Gemma model asset configuration
         working-directory: Agent-Improv
         run: python -W error -m unittest tests.test_model_assets -v
-      - name: Test digest-verified 25-peer repository semantic memory
+      - name: Test digest-verified 28-peer repository semantic memory
         working-directory: Agent-Improv
         run: python -W error -m unittest tests.test_repo_semantic_memory -v
       - name: Test digest-verified VLD GTN cross-repository handoff
         working-directory: Agent-Improv
         run: python -W error -m unittest tests.test_vld_gtn_artifact_handoff -v
-      - name: Download content-addressed CPU byte-model release
+      - name: Verify pinned legacy 25-peer CPU byte-model release (pre-28 compatibility baseline)
         env:
           MODEL_RELEASE_TAG: byte-lm-13552f95-06303dbe2fe6f3eb-b55afcd6518ba074
           MODEL_TRAINER_COMMIT: 13552f9501067f721284791429397de2125a17c2
@@ -148,7 +148,7 @@ jobs:
               raise SystemExit("exchange model order mismatch")
           if model.manifest()["training_state"] != "integer_counts_only":
               raise SystemExit("exchange model training-state mismatch")
-          print(f"Verified 25-peer exchange model: sha256={actual} fingerprint={model.fingerprint}")
+          print(f"Verified legacy 25-peer exchange model: sha256={actual} fingerprint={model.fingerprint}")
           PY
       - name: Test TEMP packet bridge and published CPU model adapter
         working-directory: Agent-Improv
