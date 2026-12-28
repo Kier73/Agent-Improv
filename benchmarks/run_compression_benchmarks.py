@@ -1,6 +1,9 @@
 """Reproducible size/runtime comparison for heuristic and standard codecs."""
 from __future__ import annotations
 import argparse, bz2, json, lzma, random, time, zlib
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from compression_heuristics.arithmetic import compress, decompress
 
 
