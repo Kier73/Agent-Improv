@@ -401,6 +401,9 @@ def build_documents(
                 extra={
                     "recipient_repository": target,
                     "recipient_role": by_name[target].get("repository_role") if target in by_name else None,
+                    "recipient_upstream_repository": by_name[target].get("upstream_repository") if target in by_name else None,
+                    "recipient_license_spdx_id": by_name[target].get("license_spdx_id") if target in by_name else None,
+                    "recipient_observation_digest": by_name[target].get("observation_digest") if target in by_name else exchange["recipient_observation_digest"],
                     "exchange_digest": exchange["exchange_digest"],
                     "relation_digest": relation_digest,
                     "relation": relation.get("relation"),
@@ -430,6 +433,9 @@ def build_documents(
                 extra={
                     "recipient_repository": target,
                     "recipient_role": by_name[target].get("repository_role") if target in by_name else None,
+                    "recipient_upstream_repository": by_name[target].get("upstream_repository") if target in by_name else None,
+                    "recipient_license_spdx_id": by_name[target].get("license_spdx_id") if target in by_name else None,
+                    "recipient_observation_digest": by_name[target].get("observation_digest") if target in by_name else exchange["recipient_observation_digest"],
                     "exchange_digest": exchange["exchange_digest"],
                     "relation_digest": relation_digest,
                     "relation": relation.get("relation"),
@@ -455,6 +461,9 @@ def build_documents(
                 extra={
                     "recipient_repository": target,
                     "recipient_role": by_name[target].get("repository_role") if target in by_name else None,
+                    "recipient_upstream_repository": by_name[target].get("upstream_repository") if target in by_name else None,
+                    "recipient_license_spdx_id": by_name[target].get("license_spdx_id") if target in by_name else None,
+                    "recipient_observation_digest": by_name[target].get("observation_digest") if target in by_name else exchange["recipient_observation_digest"],
                     "exchange_digest": exchange["exchange_digest"],
                     "relation_digest": relation_digest,
                 },
