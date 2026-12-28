@@ -100,6 +100,23 @@ class RepoSemanticMemory:
                 raise ValueError("semantic index record contains an invalid source digest")
             if not isinstance(record["evidence_class"], str) or not isinstance(record["evidence_status"], str):
                 raise ValueError("semantic index record omitted its evidence classification")
+            if record["repository"] in external_roles:
+                expected_peer = external_roles[record["repository"]]
+                for field, record_field in (
+                    ("repository_role", "repository_role"),
+                    ("upstream_repository", "upstream_repository"),
+                    ("license_spdx_id", "license_spdx_id"),
+                    ("is_fork", "is_fork"),
+                ):
+                    if record.get(record_field) != expected_peer.get(field):
+                        raise ValueError(f"semantic index record external provenance mismatch for {record['repository']}")
+            for digest_field in (
+                "source_artifact_digest", "source_artifact_content_sha256",
+                "exchange_digest", "relation_digest", "recipient_observation_digest",
+                "source_claim_digest", "target_claim_digest",
+            ):
+                if record.get(digest_field) is not None and not _is_sha256(record[digest_field]):
+                    raise ValueError(f"semantic index record contains invalid {digest_field}")
             if record["kind"] == "exchange_candidate" and record["evidence_status"] != "lexical_candidate_only":
                 raise ValueError("exchange candidate was promoted beyond lexical_candidate_only")
             if record["evidence_class"] in {
@@ -125,6 +142,8 @@ class RepoSemanticMemory:
         receipt_path = root / "build-receipt.json"
         if receipt_path.exists():
             receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
+            if receipt.get("schema") != "agent-improv.repo-semantic-index-build.v2":
+                raise ValueError("unsupported semantic index build receipt schema")
             manifest_digest = hashlib.sha256(manifest_bytes).hexdigest()
             if receipt.get("manifest_sha256") != manifest_digest:
                 raise ValueError("semantic index manifest digest mismatch")
