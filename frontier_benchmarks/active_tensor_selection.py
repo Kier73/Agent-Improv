@@ -1,6 +1,6 @@
 """Learned tensor acquisition for source-pinned GenomicTensor compilation.
 
-The 100-byte genome ranks four typed tensor candidates for a task intention.
+The 100-byte genome ranks typed tensor candidates in four-way groups and composes local winners hierarchically for larger manifests.
 The selected tensor name is then passed to VLD-Genomic-Algebra's remote compiler;
 the interpreter, candidate extraction, host access, and compiler remain external
 to the 100-byte learned artifact.
@@ -183,6 +183,31 @@ def train_tensor_policy_bank(
     return genome
 
 
+def _rank_tensor_group(
+    genome: GenomeTensor,
+    candidates: tuple[TensorCandidate, ...],
+    task: str,
+) -> tuple[TensorCandidate, tuple[str, ...]]:
+    if not 1 <= len(candidates) <= 4:
+        raise ValueError("a GTN1 ranking group must contain one to four tensors")
+    slot = TASK_SLOTS[task]
+    rows = [tensor_features(candidate, task) for candidate in candidates]
+    names: list[str | None] = [candidate.name for candidate in candidates]
+    weights = genome.tensor_values[slot * 8:(slot + 1) * 8]
+    # The padding row is the minimum possible score under the current weights.
+    # It cannot outrank a real candidate whose feature lanes are int8-bounded.
+    sentinel = tuple(-128 if weight > 0 else 127 if weight < 0 else 0
+                     for weight in weights)
+    while len(rows) < 4:
+        rows.append(sentinel)
+        names.append(None)
+    order = rank_candidates(genome, tuple(rows), slot=slot)
+    ranked_names = tuple(names[index] for index in order if names[index] is not None)
+    winner_name = ranked_names[0]
+    winner = next(candidate for candidate in candidates if candidate.name == winner_name)
+    return winner, ranked_names
+
+
 def rank_tensor_candidates(
     genome: GenomeTensor,
     candidates: Iterable[TensorCandidate],
@@ -190,12 +215,48 @@ def rank_tensor_candidates(
 ) -> tuple[str, ...]:
     rows = tuple(candidates)
     if len(rows) != 4:
-        raise ValueError("the GTN1 SCORE_CANDIDATES program ranks exactly four tensors")
+        raise ValueError("rank_tensor_candidates is the single four-tensor GTN1 operation")
     if len({candidate.name for candidate in rows}) != len(rows):
         raise ValueError("tensor candidate names must be unique")
-    features = tuple(tensor_features(candidate, task) for candidate in rows)
-    order = rank_candidates(genome, features, slot=TASK_SLOTS[task])
-    return tuple(rows[index].name for index in order)
+    _, order = _rank_tensor_group(genome, rows, task)
+    return order
+
+
+def rank_tensor_candidates_hierarchical(
+    genome: GenomeTensor,
+    candidates: Iterable[TensorCandidate],
+    task: str,
+) -> tuple[str, tuple[dict[str, Any], ...]]:
+    """Select the global best from an arbitrary manifest via four-way GTN tournaments."""
+    rows = tuple(candidates)
+    if not rows:
+        raise ValueError("at least one tensor candidate is required")
+    if len({candidate.name for candidate in rows}) != len(rows):
+        raise ValueError("tensor candidate names must be unique")
+    if task not in TASK_SPECS:
+        raise ValueError(f"unknown tensor-selection task: {task}")
+    current = rows
+    trace: list[dict[str, Any]] = []
+    level = 0
+    while len(current) > 1:
+        winners = []
+        for group_index, start in enumerate(range(0, len(current), 4)):
+            group = current[start:start + 4]
+            if len(group) == 1:
+                winner, ranked_names = group[0], (group[0].name,)
+            else:
+                winner, ranked_names = _rank_tensor_group(genome, group, task)
+            winners.append(winner)
+            trace.append({
+                "level": level,
+                "group": group_index,
+                "candidates": [candidate.name for candidate in group],
+                "ranked_order": list(ranked_names),
+                "winner": winner.name,
+            })
+        current = tuple(winners)
+        level += 1
+    return current[0].name, tuple(trace)
 
 
 def evaluate_tensor_policy(
@@ -233,8 +294,11 @@ def compile_selected_tensor(
     **compiler_options: Any,
 ) -> dict[str, Any]:
     """Select one tensor with GTN1, then compile only that tensor through VLD."""
-    ordered_names = rank_tensor_candidates(genome, candidates, task)
-    selected_name = ordered_names[0]
+    candidate_rows = tuple(candidates)
+    selected_name, selection_trace = rank_tensor_candidates_hierarchical(
+        genome, candidate_rows, task
+    )
+    ordered_names = tuple(candidate.name for candidate in candidate_rows)
     from vld_genomic_algebra.remote_safetensors import compile_remote_safetensors_to_gtn
 
     receipt = compile_remote_safetensors_to_gtn(
@@ -251,7 +315,9 @@ def compile_selected_tensor(
         "task": task,
         "policy_slot": TASK_SLOTS[task],
         "genome_sha256": hashlib.sha256(genome.to_bytes()).hexdigest(),
+        "candidate_count": len(candidate_rows),
         "candidate_order": list(ordered_names),
+        "selection_trace": list(selection_trace),
         "selected_tensor": selected_name,
     }
     if receipt_path is not None:

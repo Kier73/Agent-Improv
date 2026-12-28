@@ -4,7 +4,7 @@
   "title": "Learned GTN tensor selection and remote compilation",
   "type": "object",
   "operationId": "compile_selected_tensor",
-  "description": "A 100-byte GTN1 policy ranks four typed tensor candidates for a task intention, then invokes VLD-Genomic-Algebra remote compilation with an exact tensor-name allowlist.",
+  "description": "A 100-byte GTN1 policy ranks typed tensor candidates in groups of four and composes the local winners hierarchically, then invokes VLD-Genomic-Algebra remote compilation with an exact tensor-name allowlist.",
   "properties": {
     "genome_sha256": {
       "type": "string",
@@ -26,8 +26,8 @@
     },
     "candidates": {
       "type": "array",
-      "minItems": 4,
-      "maxItems": 4,
+      "minItems": 1,
+      "maxItems": 4096,
       "items": {
         "type": "object",
         "properties": {
@@ -91,8 +91,8 @@
       "items": {
         "type": "string"
       },
-      "minItems": 4,
-      "maxItems": 4
+      "minItems": 1,
+      "description": "Original manifest order of all candidate tensor names."
     },
     "selected_tensor": {
       "type": "string"
@@ -137,6 +137,54 @@
     "output_gtn_sha256": {
       "type": "string",
       "pattern": "^[0-9a-f]{64}$"
+    },
+    "candidate_count": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 4096
+    },
+    "selection_trace": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "level": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "group": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "candidates": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "maxItems": 4
+          },
+          "ranked_order": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "maxItems": 4
+          },
+          "winner": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "level",
+          "group",
+          "candidates",
+          "ranked_order",
+          "winner"
+        ],
+        "additionalProperties": false
+      }
     }
   },
   "required": [
@@ -144,20 +192,23 @@
     "task",
     "policy_slot",
     "candidates",
-    "candidate_order",
     "selected_tensor",
     "selected_tensor_names",
     "source",
-    "output_path"
+    "output_path",
+    "candidate_count",
+    "candidate_order",
+    "selection_trace"
   ],
   "additionalProperties": false,
   "x-invariants": [
     "The learned GTN1 artifact is exactly 100 bytes.",
-    "The policy ranks exactly four candidates and selects a name present in the candidate set.",
+    "The policy ranks at most four candidates per SCORE_CANDIDATES invocation and composes local winners until one global winner remains.",
+    "The selected tensor name is present in the original candidate manifest.",
     "The selected tensor allowlist contains exactly the selected tensor.",
     "The VLD compiler fetches no payload ranges for unselected tensor names.",
     "The FileVisor source revision and all HTTP 206 ranges are validated independently of the policy.",
-    "The conversion receipt binds the policy genome digest, selected tensor, source evidence, and output digest."
+    "The conversion receipt binds the policy genome digest, hierarchical selection trace, selected tensor, source evidence, and output digest."
   ],
   "x-limitations": [
     "Candidate roles and metadata are supplied as typed observations; the policy does not infer arbitrary tensor semantics from raw names.",
