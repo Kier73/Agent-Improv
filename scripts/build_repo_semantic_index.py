@@ -4,6 +4,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 import sys
 import time
@@ -207,6 +208,84 @@ def _validate_exchange_epoch(
     return profiles_root, by_name, exchanges, summary
 
 
+def _validate_capability_receipts(
+    path: Path | None,
+    summary: dict[str, Any],
+    by_name: dict[str, dict[str, Any]],
+) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """Validate the exchange's content-addressed capability receipts.
+
+    This is a second structural check, not an attestation of the producing runner.
+    """
+    if path is None:
+        if summary.get("capability_receipt_count", 0) != 0:
+            raise ValueError("exchange summary reports receipts but no receipt bundle was supplied")
+        return [], {"status": "not_supplied", "item_count": 0, "rejected_count": 0, "sha256": None}
+
+    bundle = json.loads(path.read_text(encoding="utf-8"))
+    if bundle.get("provider") != "github-release":
+        raise ValueError("unsupported capability receipt provider")
+    if bundle.get("repository") != "Kier73/Intelligent-Emulation":
+        raise ValueError("capability receipt repository mismatch")
+    items = as_list(bundle.get("items"))
+    rejected = as_list(bundle.get("rejected"))
+    if bundle.get("item_count", 0) != len(items):
+        raise ValueError("capability receipt item_count mismatch")
+    if bundle.get("rejected_count", 0) != len(rejected):
+        raise ValueError("capability receipt rejected_count mismatch")
+    if summary.get("capability_receipt_count", 0) != len(items):
+        raise ValueError("exchange summary capability_receipt_count mismatch")
+    if summary.get("capability_receipt_rejected_count", 0) != len(rejected):
+        raise ValueError("exchange summary capability_receipt_rejected_count mismatch")
+    if items and bundle.get("status") != "observed":
+        raise ValueError("capability receipt bundle with items is not marked observed")
+
+    for item in items:
+        producer = item.get("producer")
+        consumer = item.get("consumer")
+        verification = item.get("verification")
+        if not all(isinstance(value, dict) for value in (producer, consumer, verification)):
+            raise ValueError("capability receipt omitted producer, consumer, or verification")
+        if producer.get("repository") != "Kier73/temp" or producer["repository"] not in by_name:
+            raise ValueError("capability receipt producer is not a participating peer")
+        if consumer.get("repository") != "Kier73/Intelligent-Emulation" or consumer["repository"] not in by_name:
+            raise ValueError("capability receipt consumer is not a participating peer")
+        if item.get("interpretation_status") != "content_addressed_receipt_verified_runner_unattested":
+            raise ValueError("capability receipt trust boundary is missing or was changed")
+        tag = item.get("tag")
+        if not isinstance(tag, str) or re.fullmatch(r"temp-anf-capability-[0-9a-f]{24}", tag) is None:
+            raise ValueError("capability receipt release tag is invalid")
+        if item.get("release_url") != f"https://github.com/Kier73/Intelligent-Emulation/releases/tag/{tag}":
+            raise ValueError("capability receipt release URL is not the allow-listed producer release")
+        for field in ("receipt_sha256", "receipt_asset_sha256", "manifest_asset_sha256"):
+            value = item.get(field)
+            if not isinstance(value, str) or re.fullmatch(r"[0-9a-f]{64}", value) is None:
+                raise ValueError(f"capability receipt {field} is not a SHA-256 digest")
+        if not isinstance(producer.get("commit"), str) or re.fullmatch(r"[0-9a-f]{40}", producer["commit"]) is None:
+            raise ValueError("capability receipt producer commit is invalid")
+        for field in ("source_revision", "address_fingerprint", "model_fingerprint", "envelope_fingerprint"):
+            value = producer.get(field)
+            if not isinstance(value, str) or re.fullmatch(r"[0-9a-f]{64}", value) is None:
+                raise ValueError(f"capability receipt producer {field} is invalid")
+        dimension = consumer.get("dimension")
+        if type(dimension) is not int or not 1 <= dimension <= 80 or consumer.get("domain_size") != 1 << dimension:
+            raise ValueError("capability receipt consumer domain is invalid")
+        if verification.get("heldout_passed") is not True or verification.get("independent_genome_execution") is not True:
+            raise ValueError("capability receipt verification claims are incomplete")
+        for field in ("heldout_count", "verified_samples"):
+            if type(verification.get(field)) is not int or verification[field] < 1:
+                raise ValueError(f"capability receipt {field} is invalid")
+        if not isinstance(item.get("limitations"), list) or not all(isinstance(value, str) for value in item["limitations"]):
+            raise ValueError("capability receipt limitations are malformed")
+
+    return items, {
+        "status": bundle.get("status"),
+        "item_count": len(items),
+        "rejected_count": len(rejected),
+        "sha256": sha256_bytes(path.read_bytes()),
+    }
+
+
 def _assign_unique_document_ids(records: list[dict[str, Any]]) -> int:
     """Preserve repeated observations while assigning deterministic unique IDs.
 
@@ -238,10 +317,16 @@ def _assign_unique_document_ids(records: list[dict[str, Any]]) -> int:
 
 
 def build_documents(
-    observations_path: Path, summary_path: Path, exchanges_path: Path
+    observations_path: Path,
+    summary_path: Path,
+    exchanges_path: Path,
+    capability_receipts_path: Path | None = None,
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     profiles, by_name, exchanges, summary = _validate_exchange_epoch(
         observations_path, summary_path, exchanges_path
+    )
+    capability_receipts, capability_receipt_source = _validate_capability_receipts(
+        capability_receipts_path, summary, by_name
     )
     records: list[dict[str, Any]] = []
     texts: list[str] = []
@@ -499,6 +584,55 @@ def build_documents(
                 },
             )
 
+    # Published capability receipts are distinct from candidates and static source claims.
+    # Their release assets/checks were verified by the exchange; runner attestation is absent.
+    for item in capability_receipts:
+        producer = item["producer"]
+        consumer = item["consumer"]
+        verification = item["verification"]
+        profile = by_name[producer["repository"]]
+        text = (
+            f"Content-addressed capability receipt: {item['capability_id']}. "
+            f"Producer: {producer['repository']} at commit {producer['commit']}. "
+            f"Consumer: {consumer['repository']} operation {consumer['operation']}. "
+            f"Domain dimension: {consumer['dimension']}; domain size: {consumer['domain_size']}. "
+            f"Held-out checks passed: {verification['heldout_count']}. "
+            f"Committed independent Genome executions: {verification['verified_samples']}. "
+            f"Release: {item['release_url']}. "
+            "Receipt digests and declared checks were verified by the exchange; runner attestation is absent."
+        )
+        add(
+            profile,
+            f"capability-receipts/{item['tag']}/capability-receipt.json",
+            "capability_receipt",
+            "content_addressed_capability_receipt",
+            item["interpretation_status"],
+            text,
+            interpretation_status=item["interpretation_status"],
+            extra={
+                "capability_id": item["capability_id"],
+                "release_tag": item["tag"],
+                "release_url": item["release_url"],
+                "capability_receipt_sha256": item["receipt_sha256"],
+                "capability_receipt_asset_sha256": item["receipt_asset_sha256"],
+                "capability_manifest_asset_sha256": item["manifest_asset_sha256"],
+                "producer_commit": producer["commit"],
+                "producer_schema": producer["schema"],
+                "producer_source_revision": producer["source_revision"],
+                "producer_address_fingerprint": producer["address_fingerprint"],
+                "producer_model_fingerprint": producer["model_fingerprint"],
+                "producer_envelope_fingerprint": producer["envelope_fingerprint"],
+                "consumer_repository": consumer["repository"],
+                "consumer_operation": consumer["operation"],
+                "consumer_dimension": consumer["dimension"],
+                "consumer_domain_size": consumer["domain_size"],
+                "consumer_genome_system_id": consumer["genome_system_id"],
+                "heldout_count": verification["heldout_count"],
+                "verified_samples": verification["verified_samples"],
+                "limitations": list(item["limitations"]),
+            },
+        )
+
     document_id_collision_count = _assign_unique_document_ids(records)
 
     repositories = set(by_name)
@@ -521,6 +655,10 @@ def build_documents(
         "summary_sha256": sha256_bytes(summary_path.read_bytes()),
         "observations_sha256": sha256_bytes(observations_path.read_bytes()),
         "exchanges_sha256": sha256_bytes(exchanges_path.read_bytes()),
+        "capability_receipts_sha256": capability_receipt_source["sha256"],
+        "capability_receipt_count": capability_receipt_source["item_count"],
+        "capability_receipt_rejected_count": capability_receipt_source["rejected_count"],
+        "capability_receipt_status": capability_receipt_source["status"],
         "external_peer_count": len(EXPECTED_EXTERNAL_PEERS),
         "external_peer_roles": {
             name: {
@@ -572,6 +710,7 @@ def main() -> None:
     observations_path = Path(os.environ["IFS_OBSERVATIONS_PATH"])
     summary_path = Path(os.environ["IFS_SUMMARY_PATH"])
     exchanges_path = Path(os.environ["IFS_EXCHANGES_PATH"])
+    capability_receipts_path = Path(os.environ["IFS_CAPABILITY_RECEIPTS_PATH"])
     tokenizer_path = Path(os.environ["AGENT_IMPROV_TOKENIZER_PATH"])
     output_dir = Path(os.environ.get("REPO_SEMANTIC_INDEX_DIR", "repo-semantic-index"))
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -581,7 +720,9 @@ def main() -> None:
     if tokenizer_sha256 != expected_tokenizer_sha256:
         raise RuntimeError("tokenizer digest does not match pinned EmbeddingGemma 2 revision")
 
-    documents, source_receipt = build_documents(observations_path, summary_path, exchanges_path)
+    documents, source_receipt = build_documents(
+        observations_path, summary_path, exchanges_path, capability_receipts_path
+    )
     source_receipt["ledger_epoch_path"] = os.environ.get("IFS_EPOCH_PATH")
     source_receipt["ledger_commit"] = os.environ.get("IFS_LEDGER_COMMIT")
     source_receipt["ledger_head_commit"] = os.environ.get("IFS_LEDGER_HEAD_COMMIT")
