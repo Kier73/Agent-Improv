@@ -126,7 +126,7 @@ class MemoryRedirectTransport:
 class ActiveTensorSelectionTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.genome = train_tensor_policy_bank(count=768, epochs=12)
+        cls.genome = train_tensor_policy_bank(count=1536, epochs=16)
         cls.candidates = model_candidates()
 
     def test_one_hundred_byte_policy_bank_learns_four_tensor_tasks(self):
