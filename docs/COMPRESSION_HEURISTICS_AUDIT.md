@@ -12,7 +12,7 @@ The source `Mix` snippet is an online probability estimator. Its `-log2(p)` outp
 The source updates each context's counts while still calculating deeper-context predictions. Later components in the same prediction step can therefore see the current symbol. This derived implementation calculates every component from the pre-observation state, updates the fixed-share mixture, and only then updates counts.
 
 ## Implemented
-- Hierarchical Witten-Bell-style byte predictor with fixed-share context-depth mixture.
+- Hierarchical Witten-Bell-style byte predictor with fixed-share context-depth mixture; the byte model, arithmetic codec, and navigator remain usable without NumPy.
 - Complete, read-only predictive distribution.
 - Deterministic 32-bit arithmetic encoder/decoder with a 16-bit integer frequency table and CRC32 payload integrity check.
 - Self-framed stream format: `HIC2` magic, 64-bit uncompressed length, CRC32 checksum, arithmetic payload.
