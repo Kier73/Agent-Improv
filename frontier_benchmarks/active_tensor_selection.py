@@ -1,6 +1,6 @@
 """Learned tensor acquisition for source-pinned GenomicTensor compilation.
 
-The 100-byte genome ranks four typed tensor candidates for a task intention.
+The 100-byte genome ranks typed tensor candidates in four-way groups and composes local winners hierarchically for larger manifests.
 The selected tensor name is then passed to VLD-Genomic-Algebra's remote compiler;
 the interpreter, candidate extraction, host access, and compiler remain external
 to the 100-byte learned artifact.
