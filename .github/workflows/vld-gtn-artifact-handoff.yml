@@ -1,0 +1,41 @@
+name: VLD GTN cross-repository artifact handoff
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/requests/vld-gtn-handoff.once"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vld-gtn-artifact-handoff
+  cancel-in-progress: false
+
+jobs:
+  fetch-and-verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout Agent Improv
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Test handoff verifier
+        run: python -W error -m unittest tests.test_vld_gtn_artifact_handoff -v
+      - name: Fetch public VLD Actions artifact and verify source-bound GTN
+        run: |
+          python -W error scripts/fetch_vld_gtn_artifact.py \
+            --output-dir "$RUNNER_TEMP/vld-gtn-handoff"
+      - name: Preserve fetched GTN and cross-repository handoff receipt
+        uses: actions/upload-artifact@v4
+        with:
+          name: agent-improv-vld-gtn-handoff-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/vld-gtn-handoff/gtn_handoff_receipt.json
+          if-no-files-found: error
+          retention-days: 30
