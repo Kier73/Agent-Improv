@@ -114,6 +114,10 @@ class RepoSemanticMemory:
                 "source_artifact_digest", "source_artifact_content_sha256",
                 "exchange_digest", "relation_digest", "recipient_observation_digest",
                 "source_claim_digest", "target_claim_digest",
+                "capability_receipt_sha256", "capability_receipt_asset_sha256",
+                "capability_manifest_asset_sha256", "producer_source_revision",
+                "producer_address_fingerprint", "producer_model_fingerprint",
+                "producer_envelope_fingerprint",
             ):
                 if record.get(digest_field) is not None and not _is_sha256(record[digest_field]):
                     raise ValueError(f"semantic index record contains invalid {digest_field}")
@@ -128,6 +132,25 @@ class RepoSemanticMemory:
                     raise ValueError(f"semantic index recipient license mismatch for {recipient_repository}")
             if record["kind"] == "exchange_candidate" and record["evidence_status"] != "lexical_candidate_only":
                 raise ValueError("exchange candidate was promoted beyond lexical_candidate_only")
+            if record["kind"] == "capability_receipt":
+                if record["evidence_class"] != "content_addressed_capability_receipt":
+                    raise ValueError("capability receipt has an invalid evidence class")
+                if record["evidence_status"] != "content_addressed_receipt_verified_runner_unattested":
+                    raise ValueError("capability receipt omitted its runner-attestation boundary")
+                for field in (
+                    "capability_receipt_sha256", "capability_receipt_asset_sha256",
+                    "capability_manifest_asset_sha256", "producer_source_revision",
+                    "producer_address_fingerprint", "producer_model_fingerprint",
+                    "producer_envelope_fingerprint",
+                ):
+                    if not _is_sha256(record.get(field)):
+                        raise ValueError(f"capability receipt record has invalid {field}")
+                if not isinstance(record.get("release_tag"), str) or not record["release_tag"].startswith("temp-anf-capability-"):
+                    raise ValueError("capability receipt record omitted its release tag")
+                if type(record.get("heldout_count")) is not int or record["heldout_count"] < 1:
+                    raise ValueError("capability receipt record omitted held-out checks")
+                if type(record.get("verified_samples")) is not int or record["verified_samples"] < 1:
+                    raise ValueError("capability receipt record omitted verified executions")
             if record["evidence_class"] in {
                 "lexical_candidate", "structural_candidate", "contract_candidate",
                 "capability_handoff_candidate",
