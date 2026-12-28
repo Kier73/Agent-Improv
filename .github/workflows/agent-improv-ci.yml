@@ -95,7 +95,7 @@ jobs:
       - name: Download content-addressed CPU byte-model release
         env:
           MODEL_RELEASE_TAG: byte-lm-13552f95-06303dbe2fe6f3eb-b745bc73ed5ca0ef
-          MODEL_TRAINER_COMMIT: 03fe1e78ee8fae56014969e7d053e3d510d4e6b5
+          MODEL_TRAINER_COMMIT: 13552f9501067f721284791429397de2125a17c2
           MODEL_SOURCE_EXCHANGE_RUN: "52213849011"
           MODEL_INPUT_ARTIFACT_DIGEST: ca0eda7946277961351df58be7ac9da52cbbe56677fb1f1dd93b529c0532f551
         run: |
