@@ -1,4 +1,4 @@
-"""Build a CPU Gemma semantic index from the latest 25-peer source observations."""
+"""Build a CPU Gemma semantic index from the validated 28-peer exchange and typed source evidence."""
 from __future__ import annotations
 
 import hashlib
@@ -31,7 +31,7 @@ def sha256_bytes(raw: bytes) -> str:
 
 def canonical_json(value: Any) -> bytes:
     return json.dumps(
-        value, sort_keys=True, ensure_ascii=False, separators=(",", ":")
+        value, sort_keys=True, ensure_ascii=False, separators=(",", ":"), allow_nan=False
     ).encode("utf-8")
 
 
@@ -39,61 +39,293 @@ def as_list(value: Any) -> list:
     return value if isinstance(value, list) else []
 
 
-def build_documents(observations_path: Path) -> tuple[list[dict[str, Any]], dict[str, Any]]:
-    root = json.loads(observations_path.read_text(encoding="utf-8"))
-    if isinstance(root, list):
-        profiles = root
-    elif isinstance(root, dict):
-        profiles = [
-            value for value in root.values()
-            if isinstance(value, dict) and isinstance(value.get("repository"), str)
-        ]
-    else:
-        raise ValueError("observations.json must contain repository profiles")
 
-    records = []
-    texts = []
+EXPECTED_PEER_COUNT = 28
+EXPECTED_EXCHANGE_COUNT = EXPECTED_PEER_COUNT * (EXPECTED_PEER_COUNT - 1)
+EXCHANGE_SCHEMA = "kier73.repository-exchange/0.3"
+EXPECTED_EXTERNAL_PEERS = {
+    "Kier73/math": {
+        "repository_role": "mathematical_research_corpus",
+        "upstream_repository": "openai/math",
+        "license_spdx_id": "Apache-2.0",
+    },
+    "Kier73/formal-math": {
+        "repository_role": "formalized_mathematics",
+        "upstream_repository": "anthropics/formal-math",
+        "license_spdx_id": "Apache-2.0",
+    },
+    "Kier73/formal-papers": {
+        "repository_role": "formalized_papers_and_shared_library",
+        "upstream_repository": "google-deepmind/formal-papers",
+        "license_spdx_id": "Apache-2.0",
+    },
+    "Kier73/rea": {
+        "repository_role": "software_reverse_engineering_capability",
+        "upstream_repository": "morluto/rea",
+        "license_spdx_id": "MIT",
+    },
+}
+
+
+def _verify_digest(value: dict[str, Any], field: str, label: str) -> str:
+    expected = value.get(field)
+    if not isinstance(expected, str) or len(expected) != 64:
+        raise ValueError(f"{label} omitted a valid {field}")
+    payload = dict(value)
+    payload.pop(field, None)
+    actual = sha256_bytes(canonical_json(payload))
+    if actual != expected:
+        raise ValueError(f"{label} digest mismatch")
+    return expected
+
+
+def _verify_nested_source_evidence(profile: dict[str, Any]) -> None:
+    bundle = profile.get("source_artifacts")
+    if not isinstance(bundle, dict):
+        raise ValueError(f"{profile.get('repository')} omitted source_artifacts")
+    _verify_digest(bundle, "profile_digest", f"{profile['repository']} source-artifact profile")
+    for artifact in as_list(bundle.get("files")):
+        _verify_digest(artifact, "artifact_digest", f"{profile['repository']}:{artifact.get('path', 'unknown')}")
+    structural = profile.get("structural_profile")
+    if isinstance(structural, dict):
+        _verify_digest(structural, "profile_digest", f"{profile['repository']} structural profile")
+        for claim_group in (structural.get("claims") or {}).values():
+            for claim in as_list(claim_group):
+                _verify_digest(claim, "claim_digest", f"{profile['repository']} structural claim")
+
+
+def _validate_exchange_epoch(
+    observations_path: Path, summary_path: Path, exchanges_path: Path
+) -> tuple[list[dict[str, Any]], dict[str, dict[str, Any]], list[dict[str, Any]], dict[str, Any]]:
+    summary = json.loads(summary_path.read_text(encoding="utf-8"))
+    profiles_root = json.loads(observations_path.read_text(encoding="utf-8"))
+    exchanges = json.loads(exchanges_path.read_text(encoding="utf-8"))
+    if not isinstance(profiles_root, list) or not isinstance(exchanges, list):
+        raise ValueError("observations.json and exchanges.json must contain JSON arrays")
+    if summary.get("schema") != EXCHANGE_SCHEMA:
+        raise ValueError(f"unsupported exchange schema: {summary.get('schema')!r}")
+    _verify_digest(summary, "summary_digest", "exchange summary")
+    if summary.get("peer_count") != EXPECTED_PEER_COUNT:
+        raise ValueError(f"expected exactly {EXPECTED_PEER_COUNT} peers, received {summary.get('peer_count')}")
+    if summary.get("directed_exchange_count") != EXPECTED_EXCHANGE_COUNT:
+        raise ValueError(f"expected {EXPECTED_EXCHANGE_COUNT} directed messages, received {summary.get('directed_exchange_count')}")
+    if summary.get("observed_public_peers") != EXPECTED_PEER_COUNT:
+        raise ValueError("all 28 peers must be publicly observed")
+    if summary.get("unavailable_peers") != 0 or summary.get("withheld_private_or_unknown_peers") != 0:
+        raise ValueError("the selected 28-peer epoch contains unavailable or withheld peers")
+    if len(profiles_root) != EXPECTED_PEER_COUNT:
+        raise ValueError(f"expected {EXPECTED_PEER_COUNT} observation profiles, received {len(profiles_root)}")
+    if len(exchanges) != EXPECTED_EXCHANGE_COUNT:
+        raise ValueError(f"expected {EXPECTED_EXCHANGE_COUNT} directed exchange records, received {len(exchanges)}")
+
+    by_name: dict[str, dict[str, Any]] = {}
+    for profile in profiles_root:
+        repository = profile.get("repository")
+        if not isinstance(repository, str) or not repository or repository in by_name:
+            raise ValueError("observation profiles contain a missing or duplicate repository")
+        if profile.get("status") != "observed" or profile.get("visibility") != "public":
+            raise ValueError(f"{repository} is not an observed public peer")
+        if not isinstance(profile.get("repository_role"), str) or not profile["repository_role"]:
+            raise ValueError(f"{repository} omitted repository_role")
+        if not isinstance(profile.get("upstream_repository"), str) or not profile["upstream_repository"]:
+            raise ValueError(f"{repository} omitted upstream_repository")
+        _verify_digest(profile, "observation_digest", f"{repository} observation")
+        _verify_nested_source_evidence(profile)
+        by_name[repository] = profile
+
+    if len(by_name) != EXPECTED_PEER_COUNT:
+        raise ValueError("observation repository cardinality mismatch")
+    for repository, expected in EXPECTED_EXTERNAL_PEERS.items():
+        profile = by_name.get(repository)
+        if profile is None:
+            raise ValueError(f"missing external research/capability peer: {repository}")
+        for field, value in expected.items():
+            if profile.get(field) != value:
+                raise ValueError(f"{repository} has unexpected {field}: {profile.get(field)!r}")
+        if profile.get("is_fork") is not True:
+            raise ValueError(f"{repository} must preserve its fork provenance")
+
+    expected_pairs = {
+        (source, recipient)
+        for source in by_name
+        for recipient in by_name
+        if source != recipient
+    }
+    seen_pairs: set[tuple[str, str]] = set()
+    for exchange in exchanges:
+        if exchange.get("schema") != EXCHANGE_SCHEMA or exchange.get("kind") != "directed_peer_exchange":
+            raise ValueError("exchange record has an unsupported schema or kind")
+        if exchange.get("interpretation_status") != "lexical_candidate_only":
+            raise ValueError("exchange messages must preserve lexical_candidate_only status")
+        source, recipient = exchange.get("source"), exchange.get("recipient")
+        pair = (source, recipient)
+        if pair not in expected_pairs or pair in seen_pairs:
+            raise ValueError("exchange records contain an invalid or duplicate directed pair")
+        seen_pairs.add(pair)
+        source_profile, recipient_profile = by_name[source], by_name[recipient]
+        if exchange.get("source_role") != source_profile.get("repository_role"):
+            raise ValueError(f"{source}->{recipient} source role does not match its observation")
+        if exchange.get("recipient_role") != recipient_profile.get("repository_role"):
+            raise ValueError(f"{source}->{recipient} recipient role does not match its observation")
+        if exchange.get("source_observation_digest") != source_profile.get("observation_digest"):
+            raise ValueError(f"{source}->{recipient} source observation digest mismatch")
+        if exchange.get("recipient_observation_digest") != recipient_profile.get("observation_digest"):
+            raise ValueError(f"{source}->{recipient} recipient observation digest mismatch")
+        _verify_digest(exchange, "exchange_digest", f"{source}->{recipient} exchange")
+
+    if seen_pairs != expected_pairs:
+        raise ValueError("exchange epoch is missing one or more directed peer pairs")
+
+    count_checks = {
+        "lexical_candidate_count": sum(item.get("signal") == "shared_vocabulary_candidate" for item in exchanges),
+        "structural_candidate_count": sum(len(as_list(item.get("structural_relations"))) for item in exchanges),
+        "contract_candidate_count": sum(len(as_list(item.get("contract_relations"))) for item in exchanges),
+        "capability_handoff_candidate_count": sum(len(as_list(item.get("capability_handoffs"))) for item in exchanges),
+        "source_artifact_count": sum(int((item.get("source_artifacts") or {}).get("file_count", 0)) for item in profiles_root),
+        "source_operation_count": sum(int((item.get("source_artifacts") or {}).get("operation_count", 0)) for item in profiles_root),
+        "source_interface_count": sum(int((item.get("source_artifacts") or {}).get("interface_count", 0)) for item in profiles_root),
+        "source_test_evidence_count": sum(int((item.get("source_artifacts") or {}).get("test_evidence_count", 0)) for item in profiles_root),
+        "source_invariant_count": sum(int((item.get("source_artifacts") or {}).get("invariant_count", 0)) for item in profiles_root),
+        "source_schema_contract_count": sum(int((item.get("source_artifacts") or {}).get("schema_contract_count", 0)) for item in profiles_root),
+        "source_workflow_pin_count": sum(int((item.get("source_artifacts") or {}).get("workflow_pin_count", 0)) for item in profiles_root),
+        "typed_claim_count": sum(
+            sum(int(count) for count in ((item.get("structural_profile") or {}).get("claim_counts") or {}).values())
+            for item in profiles_root
+        ),
+    }
+    for field, expected in count_checks.items():
+        if summary.get(field) != expected:
+            raise ValueError(f"exchange summary {field} mismatch: expected {expected}, received {summary.get(field)}")
+    schema_reference_count = sum(
+        relation.get("relation") == "schema_reference_candidate"
+        for exchange in exchanges
+        for relation in as_list(exchange.get("contract_relations"))
+    )
+    if summary.get("schema_reference_candidate_count") != schema_reference_count:
+        raise ValueError("exchange summary schema_reference_candidate_count mismatch")
+
+    return profiles_root, by_name, exchanges, summary
+
+
+def _assign_unique_document_ids(records: list[dict[str, Any]]) -> int:
+    """Preserve repeated observations while assigning deterministic unique IDs.
+
+    Identical source observations can legitimately recur in separate extracted
+    positions. Keep every record and mark later occurrences instead of allowing
+    the semantic index loader to fail on duplicate identifiers.
+    """
+    seen: set[str] = set()
+    occurrences: dict[str, int] = {}
+    collisions = 0
+    for record in records:
+        base_id = record["document_id"]
+        occurrence = occurrences.get(base_id, 0)
+        candidate = base_id if occurrence == 0 else ""
+        while not candidate or candidate in seen:
+            if occurrence:
+                candidate = sha256_bytes(canonical_json({
+                    "base_document_id": base_id,
+                    "collision_index": occurrence,
+                }))[:24]
+            occurrence += 1
+        occurrences[base_id] = occurrence
+        if occurrence > 1:
+            record["document_id_collision_index"] = occurrence - 1
+            collisions += 1
+        record["document_id"] = candidate
+        seen.add(candidate)
+    return collisions
+
+
+def build_documents(
+    observations_path: Path, summary_path: Path, exchanges_path: Path
+) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    profiles, by_name, exchanges, summary = _validate_exchange_epoch(
+        observations_path, summary_path, exchanges_path
+    )
+    records: list[dict[str, Any]] = []
+    texts: list[str] = []
     artifact_count = 0
+    claim_boundary = summary.get("claim_boundary") or (
+        "Exchange messages and structural relations are candidates only, not semantic equivalence or independent verification."
+    )
 
-    def add(repository: str, source_path: str, kind: str, status: str | None, text: str) -> None:
+    def add(
+        profile: dict[str, Any],
+        source_path: str,
+        kind: str,
+        evidence_class: str,
+        evidence_status: str,
+        text: str,
+        *,
+        artifact: dict[str, Any] | None = None,
+        interpretation_status: str | None = None,
+        extra: dict[str, Any] | None = None,
+    ) -> None:
         text = text.strip()
         if not text:
             return
-        content_bytes = text.encode("utf-8")
-        doc_id = hashlib.sha256(
-            f"{repository}\0{source_path}\0{kind}\0{len(records)}".encode("utf-8")
-        ).hexdigest()[:24]
-        records.append({
-            "document_id": doc_id,
+        repository = profile["repository"]
+        content_digest = sha256_bytes(text.encode("utf-8"))
+        record: dict[str, Any] = {
             "repository": repository,
+            "repository_role": profile.get("repository_role", "virtual_layer_project"),
+            "upstream_repository": profile.get("upstream_repository", repository),
+            "is_fork": bool(profile.get("is_fork", False)),
+            "license_spdx_id": profile.get("license_spdx_id"),
+            "observation_digest": profile["observation_digest"],
+            "source_tree_sha": (profile.get("source_artifacts") or {}).get("tree_sha"),
+            "readme_sha256": profile.get("readme_sha256"),
             "source_path": source_path,
             "kind": kind,
-            "source_status": status,
-            "content_sha256": sha256_bytes(content_bytes),
-        })
+            "evidence_class": evidence_class,
+            "evidence_status": evidence_status,
+            "interpretation_status": interpretation_status or evidence_status,
+            "content_sha256": content_digest,
+        }
+        if artifact is not None:
+            record.update({
+                "source_artifact_digest": artifact.get("artifact_digest"),
+                "source_artifact_content_sha256": artifact.get("content_sha256"),
+                "source_artifact_byte_size": artifact.get("byte_size"),
+                "source_artifact_parser": artifact.get("parser"),
+                "source_artifact_kind": artifact.get("artifact_kind"),
+            })
+        if extra:
+            record.update(extra)
+        identity = {
+            key: record.get(key)
+            for key in (
+                "repository", "source_path", "kind", "evidence_class",
+                "observation_digest", "source_artifact_digest", "exchange_digest",
+                "relation_digest", "content_sha256",
+            )
+        }
+        record["document_id"] = sha256_bytes(canonical_json(identity))[:24]
+        records.append(record)
         texts.append(text)
 
     for profile in sorted(profiles, key=lambda item: item["repository"]):
         repository = profile["repository"]
         source_bundle = profile.get("source_artifacts") or {}
-        files = sorted(
-            as_list(source_bundle.get("files")),
-            key=lambda item: item.get("path") or "",
-        )
+        files = sorted(as_list(source_bundle.get("files")), key=lambda item: item.get("path") or "")
         for artifact in files:
             artifact_count += 1
             source_path = artifact.get("path") or "unknown"
             artifact_kind = artifact.get("artifact_kind") or "unknown"
             counts = artifact.get("counts") or {}
             base = (
-                f"Artifact kind: {artifact_kind}. "
+                f"Static source artifact kind: {artifact_kind}. "
                 f"Operations: {counts.get('operations', 0)}. "
                 f"Invariants: {counts.get('invariants', 0)}. "
                 f"Interfaces: {counts.get('interfaces', 0)}. "
-                f"Test evidence: {counts.get('test_evidence', 0)}."
+                f"Test evidence: {counts.get('test_evidence', 0)}. "
+                f"Repository role: {profile.get('repository_role')}. "
+                f"Upstream: {profile.get('upstream_repository')}."
             )
-            add(repository, source_path, "artifact_summary", artifact.get("parser"), base)
-
+            add(profile, source_path, "artifact_summary", "source_observation",
+                artifact.get("parser") or "static_source_artifact_observed", base,
+                artifact=artifact)
             for item in as_list(artifact.get("operations")):
                 text = (
                     f"Source operation: {item.get('name', '')}. "
@@ -102,15 +334,14 @@ def build_documents(observations_path: Path) -> tuple[list[dict[str, Any]], dict
                     f"Description: {item.get('docstring_excerpt') or 'No docstring excerpt.'}. "
                     f"Assertions: {item.get('assertion_count', 0)}."
                 )
-                add(repository, source_path, "operation", item.get("source_status"), text)
-
+                add(profile, source_path, "operation", "source_observation",
+                    item.get("source_status") or "static_callable_signature_observed",
+                    text, artifact=artifact)
             for item in as_list(artifact.get("invariants")):
-                text = (
-                    f"Source invariant: {item.get('expression', '')}. "
-                    f"Kind: {item.get('kind', 'unspecified')}."
-                )
-                add(repository, source_path, "invariant", item.get("source_status"), text)
-
+                text = f"Source invariant: {item.get('expression', '')}. Kind: {item.get('kind', 'unspecified')}."
+                add(profile, source_path, "invariant", "source_observation",
+                    item.get("source_status") or "static_assertion_observed",
+                    text, artifact=artifact)
             for item in as_list(artifact.get("interfaces")):
                 fields = item.get("field_types") or []
                 text = (
@@ -121,78 +352,216 @@ def build_documents(observations_path: Path) -> tuple[list[dict[str, Any]], dict
                     f"Fields: {json.dumps(fields, sort_keys=True, ensure_ascii=False)}. "
                     f"Required: {', '.join(str(value) for value in (item.get('required') or []))}."
                 )
-                add(repository, source_path, "interface", item.get("source_status"), text)
-
+                add(profile, source_path, "interface", "source_observation",
+                    item.get("source_status") or "static_interface_structure_observed",
+                    text, artifact=artifact)
             for item in as_list(artifact.get("test_evidence")):
-                text = (
-                    f"Test evidence: {item.get('test_name', '')}. "
-                    f"Assertion count: {item.get('assertion_count', 0)}."
-                )
-                add(repository, source_path, "test_evidence", item.get("source_status"), text)
-
+                text = f"Test evidence: {item.get('test_name', '')}. Assertion count: {item.get('assertion_count', 0)}."
+                add(profile, source_path, "test_evidence", "source_observation",
+                    item.get("source_status") or "test_function_and_assertions_observed",
+                    text, artifact=artifact)
             for item in as_list(artifact.get("workflow_pins")):
                 text = (
                     f"Workflow dependency evidence in {item.get('workflow_path', '')}. "
+                    f"Target repository: {item.get('target_repository', '')}. "
                     f"Pinned reference present: {bool(item.get('pinned_ref'))}."
                 )
-                add(repository, source_path, "workflow_dependency", item.get("source_status"), text)
-
+                add(profile, source_path, "workflow_dependency", "source_observation",
+                    item.get("source_status") or "static_workflow_reference_observed",
+                    text, artifact=artifact)
             for schema_id in sorted(as_list(artifact.get("schema_ids"))):
-                add(
-                    repository,
-                    source_path,
-                    "schema",
-                    "static_schema_id_observed",
-                    f"Schema identifier: {schema_id}.",
-                )
+                add(profile, source_path, "schema", "source_observation",
+                    "static_schema_id_observed", f"Schema identifier: {schema_id}.",
+                    artifact=artifact)
 
-        # A peer may be present in the exchange before its source sampler has
-        # produced typed artifacts. Preserve its bounded README observation as
-        # a lower-confidence fallback instead of silently dropping that peer.
         if not any(record["repository"] == repository for record in records):
-            readme_excerpt = profile.get("readme_excerpt")
-            if isinstance(readme_excerpt, str) and readme_excerpt.strip():
-                add(
-                    repository,
-                    "README.md#observed-excerpt",
-                    "readme_excerpt",
+            excerpt = profile.get("readme_excerpt")
+            if isinstance(excerpt, str) and excerpt.strip():
+                add(profile, "README.md#observed-excerpt", "readme_excerpt", "readme_claim",
                     "readme_excerpt_only",
-                    f"Repository README excerpt (not runtime-verified): {readme_excerpt}",
-                )
-                readme_sha256 = profile.get("readme_sha256")
-                if (
-                    isinstance(readme_sha256, str)
-                    and len(readme_sha256) == 64
-                    and all(character in "0123456789abcdef" for character in readme_sha256)
-                ):
-                    records[-1]["source_sha256"] = readme_sha256
+                    f"Repository README excerpt (textual and not runtime-verified): {excerpt}",
+                    interpretation_status="textual_claim_unverified",
+                    extra={"source_sha256": profile.get("readme_sha256")})
 
-    repositories = {profile["repository"] for profile in profiles}
+    for exchange in exchanges:
+        source, recipient = exchange["source"], exchange["recipient"]
+        source_profile, target_profile = by_name[source], by_name[recipient]
+        shared = ", ".join(exchange.get("shared_terms", [])) or "none"
+        text = (
+            f"Directed repository exchange candidate from {source} ({exchange['source_role']}) "
+            f"to {recipient} ({exchange['recipient_role']}). Signal: {exchange.get('signal')}. "
+            f"Shared vocabulary: {shared}. Jaccard similarity: {exchange.get('jaccard_similarity')}. "
+            f"Interpretation: lexical_candidate_only. {claim_boundary}"
+        )
+        add(
+            source_profile, f"exchange-ledger/exchanges.json#{exchange['exchange_digest']}",
+            "exchange_candidate", "lexical_candidate", "lexical_candidate_only", text,
+            interpretation_status="lexical_candidate_only",
+            extra={
+                "recipient_repository": recipient,
+                "recipient_role": target_profile.get("repository_role"),
+                "recipient_upstream_repository": target_profile.get("upstream_repository"),
+                "recipient_license_spdx_id": target_profile.get("license_spdx_id"),
+                "recipient_observation_digest": exchange["recipient_observation_digest"],
+                "exchange_digest": exchange["exchange_digest"],
+                "signal": exchange.get("signal"),
+                "shared_terms": exchange.get("shared_terms", []),
+                "jaccard_similarity": exchange.get("jaccard_similarity"),
+                "limitations": exchange.get("limitations", []),
+            },
+        )
+        handoff_digests = {sha256_bytes(canonical_json(item)) for item in as_list(exchange.get("capability_handoffs"))}
+        for relation in as_list(exchange.get("structural_relations")):
+            relation_digest = sha256_bytes(canonical_json(relation))
+            target = relation.get("target") or recipient
+            text = (
+                f"Structural relation candidate {relation.get('relation')} from {source} to {target}. "
+                f"Shared terms: {', '.join(relation.get('shared_terms', []))}. "
+                f"Overlap count: {relation.get('overlap_count')}. "
+                f"Jaccard similarity: {relation.get('jaccard_similarity')}. "
+                f"Interpretation: structural_lexical_candidate_only. {claim_boundary}"
+            )
+            add(
+                source_profile,
+                f"exchange-ledger/exchanges.json#{exchange['exchange_digest']}/structural/{relation_digest}",
+                "structural_relation_candidate", "structural_candidate",
+                relation.get("interpretation_status") or "structural_lexical_candidate_only",
+                text,
+                interpretation_status=relation.get("interpretation_status") or "structural_lexical_candidate_only",
+                extra={
+                    "recipient_repository": target,
+                    "recipient_role": by_name[target].get("repository_role") if target in by_name else None,
+                    "recipient_upstream_repository": by_name[target].get("upstream_repository") if target in by_name else None,
+                    "recipient_license_spdx_id": by_name[target].get("license_spdx_id") if target in by_name else None,
+                    "recipient_observation_digest": by_name[target].get("observation_digest") if target in by_name else exchange["recipient_observation_digest"],
+                    "exchange_digest": exchange["exchange_digest"],
+                    "relation_digest": relation_digest,
+                    "relation": relation.get("relation"),
+                    "source_claim_digest": relation.get("source_claim_digest"),
+                    "target_claim_digest": relation.get("target_claim_digest"),
+                    "shared_terms": relation.get("shared_terms", []),
+                    "jaccard_similarity": relation.get("jaccard_similarity"),
+                },
+            )
+        for relation in as_list(exchange.get("contract_relations")):
+            relation_digest = sha256_bytes(canonical_json(relation))
+            if relation_digest in handoff_digests:
+                continue
+            target = relation.get("target") or recipient
+            text = (
+                f"Contract relation candidate {relation.get('relation') or relation.get('kind')} "
+                f"from {source} to {target}. Evidence: {json.dumps(relation, sort_keys=True, ensure_ascii=False)}. "
+                f"Interpretation is unverified. {claim_boundary}"
+            )
+            add(
+                source_profile,
+                f"exchange-ledger/exchanges.json#{exchange['exchange_digest']}/contracts/{relation_digest}",
+                "contract_relation_candidate", "contract_candidate",
+                relation.get("interpretation_status") or "static_contract_candidate_unverified",
+                text,
+                interpretation_status=relation.get("interpretation_status") or "static_contract_candidate_unverified",
+                extra={
+                    "recipient_repository": target,
+                    "recipient_role": by_name[target].get("repository_role") if target in by_name else None,
+                    "recipient_upstream_repository": by_name[target].get("upstream_repository") if target in by_name else None,
+                    "recipient_license_spdx_id": by_name[target].get("license_spdx_id") if target in by_name else None,
+                    "recipient_observation_digest": by_name[target].get("observation_digest") if target in by_name else exchange["recipient_observation_digest"],
+                    "exchange_digest": exchange["exchange_digest"],
+                    "relation_digest": relation_digest,
+                    "relation": relation.get("relation"),
+                    "schema_id": relation.get("schema_id"),
+                    "shared_terms": relation.get("shared_terms", []),
+                },
+            )
+        for relation in as_list(exchange.get("capability_handoffs")):
+            relation_digest = sha256_bytes(canonical_json(relation))
+            target = relation.get("target") or recipient
+            text = (
+                f"Capability handoff candidate from {source} to {target}. "
+                f"Candidate relation: {json.dumps(relation, sort_keys=True, ensure_ascii=False)}. "
+                f"No execution authority or verified compatibility is implied. {claim_boundary}"
+            )
+            add(
+                source_profile,
+                f"exchange-ledger/exchanges.json#{exchange['exchange_digest']}/handoffs/{relation_digest}",
+                "capability_handoff_candidate", "capability_handoff_candidate",
+                relation.get("interpretation_status") or "capability_handoff_candidate_unverified",
+                text,
+                interpretation_status=relation.get("interpretation_status") or "capability_handoff_candidate_unverified",
+                extra={
+                    "recipient_repository": target,
+                    "recipient_role": by_name[target].get("repository_role") if target in by_name else None,
+                    "recipient_upstream_repository": by_name[target].get("upstream_repository") if target in by_name else None,
+                    "recipient_license_spdx_id": by_name[target].get("license_spdx_id") if target in by_name else None,
+                    "recipient_observation_digest": by_name[target].get("observation_digest") if target in by_name else exchange["recipient_observation_digest"],
+                    "exchange_digest": exchange["exchange_digest"],
+                    "relation_digest": relation_digest,
+                },
+            )
+
+    document_id_collision_count = _assign_unique_document_ids(records)
+
+    repositories = set(by_name)
     indexed_repositories = {record["repository"] for record in records}
-    if len(repositories) < 25:
-        raise ValueError(f"expected at least 25 unique peer profiles, received {len(repositories)}")
     if indexed_repositories != repositories:
         raise ValueError("every peer must contribute at least one semantic document")
     if not records:
         raise ValueError("source observations produced no semantic documents")
 
+    source_artifact_count = sum(int((profile.get("source_artifacts") or {}).get("file_count", 0)) for profile in profiles)
+    candidate_count = sum(record["evidence_class"] not in {"source_observation", "readme_claim"} for record in records)
     receipt = {
+        "exchange_schema": summary["schema"],
+        "peer_count": EXPECTED_PEER_COUNT,
+        "directed_exchange_count": EXPECTED_EXCHANGE_COUNT,
+        "observed_public_peers": summary["observed_public_peers"],
+        "unavailable_peers": summary["unavailable_peers"],
+        "withheld_private_or_unknown_peers": summary["withheld_private_or_unknown_peers"],
+        "summary_digest": summary["summary_digest"],
+        "summary_sha256": sha256_bytes(summary_path.read_bytes()),
+        "observations_sha256": sha256_bytes(observations_path.read_bytes()),
+        "exchanges_sha256": sha256_bytes(exchanges_path.read_bytes()),
+        "external_peer_count": len(EXPECTED_EXTERNAL_PEERS),
+        "external_peer_roles": {
+            name: {
+                "repository_role": by_name[name]["repository_role"],
+                "upstream_repository": by_name[name]["upstream_repository"],
+                "license_spdx_id": by_name[name].get("license_spdx_id"),
+                "is_fork": bool(by_name[name].get("is_fork", False)),
+            }
+            for name in sorted(EXPECTED_EXTERNAL_PEERS)
+        },
+        "claim_boundary": claim_boundary,
+        "source_counts": {
+            key: summary.get(key)
+            for key in (
+                "source_artifact_count", "source_operation_count", "source_interface_count",
+                "source_test_evidence_count", "source_invariant_count",
+                "source_schema_contract_count", "source_workflow_pin_count",
+                "typed_claim_count", "lexical_candidate_count", "structural_candidate_count",
+                "contract_candidate_count", "capability_handoff_candidate_count",
+            )
+        },
         "profile_count": len(profiles),
-        "artifact_count": artifact_count,
+        "artifact_count": source_artifact_count,
         "document_count": len(records),
+        "document_id_collision_count": document_id_collision_count,
+        "candidate_document_count": candidate_count,
         "documents_by_repository": {
             repository: sum(1 for record in records if record["repository"] == repository)
             for repository in sorted(repositories)
         },
-        "observations_sha256": sha256_bytes(observations_path.read_bytes()),
         "document_kind_counts": {
             kind: sum(1 for record in records if record["kind"] == kind)
             for kind in sorted({record["kind"] for record in records})
         },
-        "content_policy": "source-derived descriptions; repository and path are metadata, not embedded text",
+        "evidence_class_counts": {
+            evidence_class: sum(1 for record in records if record["evidence_class"] == evidence_class)
+            for evidence_class in sorted({record["evidence_class"] for record in records})
+        },
+        "content_policy": "Static source observations and exchange candidates are separately typed; lexical/structural/contract/handoff candidates are not verification or semantic equivalence.",
     }
     return [{"record": record, "text": text} for record, text in zip(records, texts)], receipt
-
 
 def main() -> None:
     torch.set_num_threads(2)
@@ -201,6 +570,8 @@ def main() -> None:
         raise RuntimeError("semantic index build must run on CPU")
 
     observations_path = Path(os.environ["IFS_OBSERVATIONS_PATH"])
+    summary_path = Path(os.environ["IFS_SUMMARY_PATH"])
+    exchanges_path = Path(os.environ["IFS_EXCHANGES_PATH"])
     tokenizer_path = Path(os.environ["AGENT_IMPROV_TOKENIZER_PATH"])
     output_dir = Path(os.environ.get("REPO_SEMANTIC_INDEX_DIR", "repo-semantic-index"))
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -210,9 +581,12 @@ def main() -> None:
     if tokenizer_sha256 != expected_tokenizer_sha256:
         raise RuntimeError("tokenizer digest does not match pinned EmbeddingGemma 2 revision")
 
-    documents, source_receipt = build_documents(observations_path)
+    documents, source_receipt = build_documents(observations_path, summary_path, exchanges_path)
     source_receipt["ledger_epoch_path"] = os.environ.get("IFS_EPOCH_PATH")
     source_receipt["ledger_commit"] = os.environ.get("IFS_LEDGER_COMMIT")
+    source_receipt["ledger_head_commit"] = os.environ.get("IFS_LEDGER_HEAD_COMMIT")
+    source_receipt["exchange_run_id"] = os.environ.get("IFS_EXCHANGE_RUN_ID")
+    source_receipt["exchange_run_url"] = os.environ.get("IFS_EXCHANGE_RUN_URL")
     source_receipt["agent_improv_commit"] = os.environ.get("AGENT_IMPROV_COMMIT")
     tokenizer = load_tokenizer()
 
@@ -268,7 +642,7 @@ def main() -> None:
         records.append(record)
 
     manifest = {
-        "schema": "agent-improv.repo-semantic-index.v1",
+        "schema": "agent-improv.repo-semantic-index.v2",
         "model": "google/embeddinggemma-2",
         "model_role": "bidirectional_text_embedding_encoder",
         "embedding_dimensions": 768,
@@ -294,7 +668,7 @@ def main() -> None:
         raise RuntimeError("semantic index self-retrieval did not return the source document")
 
     receipt = {
-        "schema": "agent-improv.repo-semantic-index-build.v1",
+        "schema": "agent-improv.repo-semantic-index-build.v2",
         "execution_device": "cpu",
         "document_count": len(records),
         "embedding_dimensions": 768,
