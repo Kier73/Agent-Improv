@@ -89,7 +89,7 @@ def main() -> None:
         "kind_filter": args.kind,
         "results": results,
     }
-    rendered = json.dumps(payload, sort_keys=True, indent=2, ensure_ascii=False, allow_nan=False) + "\\n"
+    rendered = json.dumps(payload, sort_keys=True, indent=2, ensure_ascii=False, allow_nan=False) + "\n"
     if args.output is not None:
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(rendered, encoding="utf-8")
