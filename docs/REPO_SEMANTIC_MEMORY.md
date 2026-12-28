@@ -102,3 +102,7 @@ Python callers can load the index with `RepoSemanticMemory.load(path)` and call 
 - The index does not yet include full paper content, raw Lean proof terms, REA runtime traces, or complete model weights.
 - The separately pinned CPU byte-language model in Agent Improv CI is still a **legacy 25-peer release**. It remains a compatibility baseline until TEMP produces and promotes a validated 28-peer model from the updated exchange. The semantic-memory index itself already consumes the 28-peer epoch.
 - Next: benchmark retrieval with repository-disjoint queries, connect verified VL-MATH proof receipts and REA observations as new typed evidence classes, and let bounded Agent-Improv episodes propose cross-repository experiments while retaining evidence boundaries.
+
+### Repeated source observations
+
+The builder preserves repeated source observations rather than silently collapsing them. When two records produce the same base identity, later occurrences receive deterministic collision-indexed document IDs, and the build receipt records `document_id_collision_count`. This distinguishes repeated extraction positions while retaining the original source path, artifact digest, content digest, and evidence status.
