@@ -9,6 +9,7 @@ on:
       - "frontier_benchmarks/byte100_prototype.py"
       - "frontier_benchmarks/genomic_tensor100.py"
       - "frontier_benchmarks/active_observation.py"
+      - "frontier_benchmarks/active_tensor_selection.py"
       - "frontier_benchmarks/filevisor_bridge.py"
       - "frontier_benchmarks/model_information.py"
       - "tests/test_byte100_multimodal.py"
@@ -17,6 +18,7 @@ on:
       - "tests/test_byte100_prototype.py"
       - "tests/test_genomic_tensor100.py"
       - "tests/test_active_observation.py"
+      - "tests/test_active_tensor_selection.py"
       - "tests/test_filevisor_bridge.py"
       - "tests/test_ecosystem_adapters.py"
       - "tests/test_model_information.py"
@@ -29,15 +31,19 @@ on:
       - "frontier_benchmarks/byte100_prototype.py"
       - "frontier_benchmarks/genomic_tensor100.py"
       - "frontier_benchmarks/active_observation.py"
+      - "frontier_benchmarks/active_tensor_selection.py"
       - "frontier_benchmarks/filevisor_bridge.py"
+      - "frontier_benchmarks/model_information.py"
       - "tests/test_byte100_multimodal.py"
       - "tests/test_byte100_shared.py"
       - "tests/test_byte100_visual_bridge.py"
       - "tests/test_byte100_prototype.py"
       - "tests/test_genomic_tensor100.py"
       - "tests/test_active_observation.py"
+      - "tests/test_active_tensor_selection.py"
       - "tests/test_filevisor_bridge.py"
       - "tests/test_ecosystem_adapters.py"
+      - "tests/test_model_information.py"
       - ".github/workflows/byte100-multimodal.yml"
   workflow_dispatch:
 permissions:
@@ -75,6 +81,8 @@ jobs:
         run: python -m pip install --upgrade numpy
       - name: Install Structural-Vision evidence dependency
         run: python -m pip install -r FileVisor/requirements-structural-evidence.txt
+      - name: Install VLD Genomic-Algebra compiler
+        run: python -m pip install -e VLD-Genomic-Algebra
       - name: Verify exact model sizes and compile
         run: |
           python -m compileall -q frontier_benchmarks/byte100_multimodal.py frontier_benchmarks/byte100_shared.py frontier_benchmarks/byte100_visual_bridge.py frontier_benchmarks/byte100_prototype.py frontier_benchmarks/genomic_tensor100.py frontier_benchmarks/active_observation.py frontier_benchmarks/active_tensor_selection.py frontier_benchmarks/filevisor_bridge.py frontier_benchmarks/model_information.py tests/test_model_information.py tests/test_byte100_multimodal.py tests/test_byte100_shared.py tests/test_byte100_visual_bridge.py tests/test_byte100_prototype.py tests/test_genomic_tensor100.py tests/test_active_observation.py tests/test_active_tensor_selection.py
@@ -94,4 +102,5 @@ jobs:
           python -m frontier_benchmarks.byte100_shared
           python -m frontier_benchmarks.byte100_visual_bridge
           python -m frontier_benchmarks.byte100_prototype
-          python -m frontier_benchmarks.active_observation\n          python -m frontier_benchmarks.active_tensor_selection
+          python -m frontier_benchmarks.active_observation
+          python -m frontier_benchmarks.active_tensor_selection
