@@ -10,6 +10,7 @@ on:
       - "frontier_benchmarks/genomic_tensor100.py"
       - "frontier_benchmarks/active_observation.py"
       - "frontier_benchmarks/filevisor_bridge.py"
+      - "frontier_benchmarks/model_information.py"
       - "tests/test_byte100_multimodal.py"
       - "tests/test_byte100_shared.py"
       - "tests/test_byte100_visual_bridge.py"
@@ -18,6 +19,7 @@ on:
       - "tests/test_active_observation.py"
       - "tests/test_filevisor_bridge.py"
       - "tests/test_ecosystem_adapters.py"
+      - "tests/test_model_information.py"
       - ".github/workflows/byte100-multimodal.yml"
   pull_request:
     paths:
@@ -70,7 +72,7 @@ jobs:
         run: python -m pip install -r FileVisor/requirements-structural-evidence.txt
       - name: Verify exact model sizes and compile
         run: |
-          python -m compileall -q frontier_benchmarks/byte100_multimodal.py frontier_benchmarks/byte100_shared.py frontier_benchmarks/byte100_visual_bridge.py frontier_benchmarks/byte100_prototype.py frontier_benchmarks/genomic_tensor100.py frontier_benchmarks/active_observation.py frontier_benchmarks/filevisor_bridge.py tests/test_byte100_multimodal.py tests/test_byte100_shared.py tests/test_byte100_visual_bridge.py tests/test_byte100_prototype.py tests/test_genomic_tensor100.py tests/test_active_observation.py
+          python -m compileall -q frontier_benchmarks/byte100_multimodal.py frontier_benchmarks/byte100_shared.py frontier_benchmarks/byte100_visual_bridge.py frontier_benchmarks/byte100_prototype.py frontier_benchmarks/genomic_tensor100.py frontier_benchmarks/active_observation.py frontier_benchmarks/filevisor_bridge.py frontier_benchmarks/model_information.py tests/test_model_information.py tests/test_byte100_multimodal.py tests/test_byte100_shared.py tests/test_byte100_visual_bridge.py tests/test_byte100_prototype.py tests/test_genomic_tensor100.py tests/test_active_observation.py
           python -c "from frontier_benchmarks.byte100_multimodal import TinyModel; assert len(TinyModel.train().to_bytes()) == 100"
           python -c "from frontier_benchmarks.byte100_shared import SharedByteModel; assert len(SharedByteModel.train().to_bytes()) == 100"
           python -c "from frontier_benchmarks.byte100_visual_bridge import VisualBridgeModel; assert len(VisualBridgeModel.train().to_bytes()) == 100"
@@ -80,7 +82,7 @@ jobs:
         env:
           FILEVISOR_SRC: ${{ github.workspace }}/FileVisor/src
           PYTHONPATH: ${{ github.workspace }}/FileVisor/src:${{ github.workspace }}/Structural-Vision/src:${{ github.workspace }}/VL-64/src:${{ github.workspace }}/VL-64
-        run: python -W error -m unittest tests.test_byte100_multimodal tests.test_byte100_shared tests.test_byte100_visual_bridge tests.test_byte100_prototype tests.test_genomic_tensor100 tests.test_active_observation tests.test_filevisor_bridge tests.test_ecosystem_adapters -v
+        run: python -W error -m unittest tests.test_byte100_multimodal tests.test_byte100_shared tests.test_byte100_visual_bridge tests.test_byte100_prototype tests.test_genomic_tensor100 tests.test_active_observation tests.test_filevisor_bridge tests.test_ecosystem_adapters tests.test_model_information -v
       - name: Emit synthetic reports
         run: |
           python -m frontier_benchmarks.byte100_multimodal
