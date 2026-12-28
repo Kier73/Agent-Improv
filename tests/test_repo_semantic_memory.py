@@ -259,6 +259,8 @@ class RepoSemanticMemoryTests(unittest.TestCase):
             "capability_receipt_count": 0,
             "capability_receipts_status": "not_configured",
             "capability_receipts_sha256": "e" * 64,
+            "capability_receipt_relation_count": 0,
+            "capability_receipt_relations_sha256": _digest([]),
             "external_peer_roles": {
                 "Kier73/math": {"repository_role": "mathematical_research_corpus", "upstream_repository": "openai/math", "license_spdx_id": "Apache-2.0", "is_fork": True},
                 "Kier73/formal-math": {"repository_role": "formalized_mathematics", "upstream_repository": "anthropics/formal-math", "license_spdx_id": "Apache-2.0", "is_fork": True},
@@ -431,12 +433,65 @@ class RepoSemanticMemoryTests(unittest.TestCase):
             summary["capability_receipt_count"] = 1
             summary["capability_receipt_rejected_count"] = 0
             summary["capability_receipt_status"] = "observed"
+
+            # Join the verified historical receipt to the matching schema/repository
+            # candidate, while preserving the differing producer pin and consumer op.
+            handoff = {
+                "relation": "capability_handoff_candidate",
+                "source": "Kier73/temp",
+                "target": "Kier73/Intelligent-Emulation",
+                "schema_id": "tempsynth.boolean-anf-source-ground.v2",
+                "pinned_ref": "9" * 40,
+                "target_operation": "_source_ref_fingerprints",
+            }
+            handoff["candidate_digest"] = _digest(handoff)
+            exchange = next(
+                item for item in exchange_records
+                if item["source"] == "Kier73/temp"
+                and item["recipient"] == "Kier73/Intelligent-Emulation"
+            )
+            exchange["capability_handoffs"].append(handoff)
+            relation = {
+                "relation": "capability_receipt_context_candidate",
+                "source": "Kier73/temp",
+                "target": "Kier73/Intelligent-Emulation",
+                "schema_id": "tempsynth.boolean-anf-source-ground.v2",
+                "handoff_candidate_digest": handoff["candidate_digest"],
+                "receipt_tag": tag,
+                "receipt_release_url": item["release_url"],
+                "receipt_sha256": item["receipt_sha256"],
+                "receipt_interpretation_status": item["interpretation_status"],
+                "producer_commit": item["producer"]["commit"],
+                "candidate_pinned_ref": handoff["pinned_ref"],
+                "producer_commit_matches_candidate_pin": False,
+                "receipt_consumer_operation": item["consumer"]["operation"],
+                "candidate_target_operation": handoff["target_operation"],
+                "consumer_operation_matches_candidate": False,
+                "receipt_heldout_passed": True,
+                "receipt_independent_execution": True,
+                "interpretation_status": "historical_receipt_context_candidate_not_revision_or_operation_equivalent",
+                "limitations": [
+                    "Repository-pair and schema agreement establish context, not exact code equivalence.",
+                    "A historical producer receipt does not verify a different producer commit.",
+                    "A different consumer operation is not covered by the receipt execution evidence.",
+                ],
+            }
+            relation["relation_digest"] = _digest(relation)
+            exchange["capability_receipt_relations"] = [relation]
+            exchange.pop("exchange_digest", None)
+            _sealed(exchange, "exchange_digest")
+            exchanges_path.write_text(json.dumps(exchange_records), encoding="utf-8")
+            relation_path = root / "capability_receipt_relations.json"
+            relation_path.write_text(json.dumps([relation]), encoding="utf-8")
+            summary["capability_receipt_relation_count"] = 1
+            summary["capability_receipt_relation_exact_match_count"] = 0
+            summary["capability_receipt_relation_historical_count"] = 1
             summary.pop("summary_digest", None)
             _sealed(summary, "summary_digest")
             summary_path.write_text(json.dumps(summary), encoding="utf-8")
 
             documents, source_receipt = build_documents(
-                observations, summary_path, exchanges_path, receipt_path
+                observations, summary_path, exchanges_path, receipt_path, relation_path
             )
 
         records = [entry["record"] for entry in documents]
@@ -449,6 +504,16 @@ class RepoSemanticMemoryTests(unittest.TestCase):
         self.assertEqual(source_receipt["capability_receipt_count"], 1)
         self.assertEqual(source_receipt["capability_receipts_status"], "observed")
         self.assertEqual(source_receipt["verified_capability_receipt_document_count"], 1)
+        relation_record = next(record for record in records if record["kind"] == "capability_receipt_relation")
+        self.assertEqual(relation_record["evidence_class"], "capability_receipt_relation")
+        self.assertEqual(
+            relation_record["interpretation_status"],
+            "historical_receipt_context_candidate_not_revision_or_operation_equivalent",
+        )
+        self.assertFalse(relation_record["producer_commit_matches_candidate_pin"])
+        self.assertFalse(relation_record["consumer_operation_matches_candidate"])
+        self.assertEqual(source_receipt["capability_receipt_relation_count"], 1)
+        self.assertEqual(source_receipt["capability_receipt_relation_document_count"], 1)
 
     def test_semantic_memory_can_filter_verified_capability_receipts(self):
         record = self._record(
@@ -481,6 +546,48 @@ class RepoSemanticMemoryTests(unittest.TestCase):
         )
         self.assertEqual(len(results), 1)
         self.assertEqual(results[0]["capability_release_url"], record["capability_release_url"])
+
+    def test_semantic_memory_can_filter_historical_capability_receipt_relations(self):
+        record = self._record(
+            "relation-document", "Kier73/temp", "capability_receipt_relation",
+            "capability_receipt_relation",
+            "historical_receipt_context_candidate_not_revision_or_operation_equivalent",
+        )
+        tag = "temp-anf-capability-" + "1" * 24
+        record.update({
+            "relation_digest": "a" * 64,
+            "handoff_candidate_digest": "b" * 64,
+            "exchange_digest": "c" * 64,
+            "capability_receipt_sha256": "d" * 64,
+            "capability_receipt_relations_file_sha256": "e" * 64,
+            "producer_commit": "1" * 40,
+            "candidate_pinned_ref": "2" * 40,
+            "producer_commit_matches_candidate_pin": False,
+            "receipt_consumer_operation": "boolean_evidence_to_genome",
+            "candidate_target_operation": "_source_ref_fingerprints",
+            "consumer_operation_matches_candidate": False,
+            "capability_release_tag": tag,
+            "capability_release_url": f"https://github.com/Kier73/Intelligent-Emulation/releases/tag/{tag}",
+            "receipt_heldout_passed": True,
+            "receipt_independent_execution": True,
+        })
+        source = self._source_receipt()
+        source["capability_receipt_relation_count"] = 1
+        manifest = {
+            "schema": "agent-improv.repo-semantic-index.v2",
+            "source": source,
+            "embedding_dimensions": 2,
+            "document_count": 1,
+        }
+        memory = RepoSemanticMemory([record], np.asarray([[1.0, 0.0]], dtype=np.float32), manifest)
+        results = memory.search(
+            [1.0, 0.0], top_k=1,
+            evidence_classes=["capability_receipt_relation"],
+            kinds=["capability_receipt_relation"],
+        )
+        self.assertEqual(len(results), 1)
+        self.assertFalse(results[0]["producer_commit_matches_candidate_pin"])
+        self.assertFalse(results[0]["consumer_operation_matches_candidate"])
 
     def test_repeated_observations_receive_distinct_stable_document_ids(self):
         records = [
