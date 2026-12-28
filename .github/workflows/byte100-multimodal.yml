@@ -51,7 +51,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: Kier73/FileVisor
-          ref: c5e5e9450c062f1b1fc88e3f2dbfc47b8395d916
+          ref: 4ba584f0a504047da5060d78b2908c874b0b08c4
           path: FileVisor
       - uses: actions/checkout@v4
         with:
@@ -63,6 +63,11 @@ jobs:
           repository: Kier73/VL-64
           ref: 10e5d91952c1fdfd0f55804511555e8dd1f847d3
           path: VL-64
+      - uses: actions/checkout@v4
+        with:
+          repository: Kier73/VLD-Genomic-Algebra
+          ref: 4d6456cf693f0ea05e5a25b3c8a3b9bc6ad2a929
+          path: VLD-Genomic-Algebra
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -72,7 +77,7 @@ jobs:
         run: python -m pip install -r FileVisor/requirements-structural-evidence.txt
       - name: Verify exact model sizes and compile
         run: |
-          python -m compileall -q frontier_benchmarks/byte100_multimodal.py frontier_benchmarks/byte100_shared.py frontier_benchmarks/byte100_visual_bridge.py frontier_benchmarks/byte100_prototype.py frontier_benchmarks/genomic_tensor100.py frontier_benchmarks/active_observation.py frontier_benchmarks/filevisor_bridge.py frontier_benchmarks/model_information.py tests/test_model_information.py tests/test_byte100_multimodal.py tests/test_byte100_shared.py tests/test_byte100_visual_bridge.py tests/test_byte100_prototype.py tests/test_genomic_tensor100.py tests/test_active_observation.py
+          python -m compileall -q frontier_benchmarks/byte100_multimodal.py frontier_benchmarks/byte100_shared.py frontier_benchmarks/byte100_visual_bridge.py frontier_benchmarks/byte100_prototype.py frontier_benchmarks/genomic_tensor100.py frontier_benchmarks/active_observation.py frontier_benchmarks/active_tensor_selection.py frontier_benchmarks/filevisor_bridge.py frontier_benchmarks/model_information.py tests/test_model_information.py tests/test_byte100_multimodal.py tests/test_byte100_shared.py tests/test_byte100_visual_bridge.py tests/test_byte100_prototype.py tests/test_genomic_tensor100.py tests/test_active_observation.py tests/test_active_tensor_selection.py
           python -c "from frontier_benchmarks.byte100_multimodal import TinyModel; assert len(TinyModel.train().to_bytes()) == 100"
           python -c "from frontier_benchmarks.byte100_shared import SharedByteModel; assert len(SharedByteModel.train().to_bytes()) == 100"
           python -c "from frontier_benchmarks.byte100_visual_bridge import VisualBridgeModel; assert len(VisualBridgeModel.train().to_bytes()) == 100"
@@ -81,12 +86,12 @@ jobs:
       - name: Run tests
         env:
           FILEVISOR_SRC: ${{ github.workspace }}/FileVisor/src
-          PYTHONPATH: ${{ github.workspace }}/FileVisor/src:${{ github.workspace }}/Structural-Vision/src:${{ github.workspace }}/VL-64/src:${{ github.workspace }}/VL-64
-        run: python -W error -m unittest tests.test_byte100_multimodal tests.test_byte100_shared tests.test_byte100_visual_bridge tests.test_byte100_prototype tests.test_genomic_tensor100 tests.test_active_observation tests.test_filevisor_bridge tests.test_ecosystem_adapters tests.test_model_information -v
+          PYTHONPATH: ${{ github.workspace }}/FileVisor/src:${{ github.workspace }}/Structural-Vision/src:${{ github.workspace }}/VL-64/src:${{ github.workspace }}/VL-64:${{ github.workspace }}/VLD-Genomic-Algebra/src
+        run: python -W error -m unittest tests.test_byte100_multimodal tests.test_byte100_shared tests.test_byte100_visual_bridge tests.test_byte100_prototype tests.test_genomic_tensor100 tests.test_active_observation tests.test_filevisor_bridge tests.test_ecosystem_adapters tests.test_model_information tests.test_active_tensor_selection -v
       - name: Emit synthetic reports
         run: |
           python -m frontier_benchmarks.byte100_multimodal
           python -m frontier_benchmarks.byte100_shared
           python -m frontier_benchmarks.byte100_visual_bridge
           python -m frontier_benchmarks.byte100_prototype
-          python -m frontier_benchmarks.active_observation
+          python -m frontier_benchmarks.active_observation\n          python -m frontier_benchmarks.active_tensor_selection
