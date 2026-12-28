@@ -4,11 +4,12 @@
 
 Agent Improv builds a CPU semantic index over the versioned In-Formation-Space exchange epoch. It is an evidence-retrieval layer for the connected repository system, not a trained language generator and not a claim that repository descriptions or lexical overlaps are ground truth.
 
-The index now consumes both:
-- typed, source-linked repository observations; and
-- directed cross-repository exchange messages and their structural, contract and capability-handoff candidates.
+The index consumes three distinct evidence families:
+- typed, source-linked repository observations;
+- directed cross-repository exchange messages and their structural, contract and capability-handoff candidates; and
+- content-addressed capability receipts whose asset digests and declared checks were verified by the exchange.
 
-The two evidence families remain explicitly distinguished in every indexed record.
+The three evidence families remain explicitly distinguished in every indexed record. Capability receipts preserve producer/consumer identities, source/model fingerprints, held-out checks, execution counts and limitations. They are not runner attestations or proof of arbitrary external-source truth.
 
 ## Exchange contract and integrity
 
@@ -54,7 +55,7 @@ The GitHub Actions workflow is:
 It selects the latest complete exchange epoch, checks the schema and top-level counts, then the builder performs full digest and relation validation. The CPU EmbeddingGemma 2 text tower embeds the resulting documents. The workflow is scheduled hourly after the In-Formation-Space exchange pulse.
 
 The artifact contains:
-- `manifest.json`: schema `agent-improv.repo-semantic-index.v2`, typed records, source roles, upstream/license/fork provenance, exchange summary digest, summary/observation/exchange file hashes, source and candidate counts, model/tokenizer provenance and vector digest;
+- `manifest.json`: schema `agent-improv.repo-semantic-index.v2`, typed records, source roles, upstream/license/fork provenance, exchange summary digest, summary/observation/exchange/capability-receipt file hashes, source/candidate/receipt counts, model/tokenizer provenance and vector digest;
 - `vectors.f32le`: L2-normalized 768-dimensional embeddings;
 - `build-receipt.json`: schema `agent-improv.repo-semantic-index-build.v2`, execution details and a copy of the exact source receipt.
 
@@ -92,6 +93,8 @@ python scripts/query_repo_semantic_index.py \
 ```
 
 The query path verifies vector and manifest digests, source-receipt agreement, dimensions, normalization, tokenizer digest and model-shard receipt before ranking results. Every result includes its evidence class, status, source observation digest and relevant repository roles. Similarity is a retrieval score, not a truth score.
+
+Search executed capability receipts separately with `--evidence-class content_addressed_capability_receipt`. These records represent exchange-verified release assets and declared execution checks. Their status explicitly retains the `runner_unattested` boundary; they are not merged with candidate handoffs or static source observations.
 
 Python callers can load the index with `RepoSemanticMemory.load(path)` and call `search(query_embedding, top_k=5, evidence_classes=[...], kinds=[...])` after encoding the query with the same EmbeddingGemma 2 text tower.
 
