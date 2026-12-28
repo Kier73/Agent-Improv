@@ -1,4 +1,4 @@
-"""Query the content-addressed 25-peer semantic memory using EmbeddingGemma 2."""
+"""Query the content-addressed 28-peer semantic memory using EmbeddingGemma 2."""
 from __future__ import annotations
 
 import argparse
@@ -28,6 +28,18 @@ def main() -> None:
     parser.add_argument("--query", required=True)
     parser.add_argument("--index-dir", default=os.environ.get("REPO_SEMANTIC_INDEX_DIR", "repo-semantic-index"))
     parser.add_argument("--top-k", type=int, default=5)
+    parser.add_argument(
+        "--evidence-class",
+        action="append",
+        default=None,
+        help="Optional evidence class filter; repeat to include multiple classes.",
+    )
+    parser.add_argument(
+        "--kind",
+        action="append",
+        default=None,
+        help="Optional document kind filter; repeat to include multiple kinds.",
+    )
     args = parser.parse_args()
 
     torch.set_num_threads(2)
@@ -58,10 +70,22 @@ def main() -> None:
         embeddings, _ = forward_embeddinggemma2_text(
             weights, input_ids, attention_mask, capture_activations=False
         )
-    results = memory.search(embeddings[0].detach().cpu().numpy(), top_k=args.top_k)
+    results = memory.search(
+        embeddings[0].detach().cpu().numpy(),
+        top_k=args.top_k,
+        evidence_classes=args.evidence_class,
+        kinds=args.kind,
+    )
+    source = memory.manifest["source"]
     print(json.dumps({
         "query": args.query,
+        "index_schema": memory.manifest["schema"],
         "index_document_count": memory.manifest["document_count"],
+        "exchange_schema": source["exchange_schema"],
+        "peer_count": source["peer_count"],
+        "directed_exchange_count": source["directed_exchange_count"],
+        "evidence_class_filter": args.evidence_class,
+        "kind_filter": args.kind,
         "results": results,
     }, sort_keys=True, indent=2, ensure_ascii=False, allow_nan=False))
 
