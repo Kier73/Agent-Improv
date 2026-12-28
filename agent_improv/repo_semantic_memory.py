@@ -151,6 +151,13 @@ class RepoSemanticMemory:
                     raise ValueError("capability receipt record omitted held-out checks")
                 if type(record.get("verified_samples")) is not int or record["verified_samples"] < 1:
                     raise ValueError("capability receipt record omitted verified executions")
+                producer_commit = record.get("producer_commit")
+                if not isinstance(producer_commit, str) or len(producer_commit) != 40 or any(
+                    character not in "0123456789abcdef" for character in producer_commit
+                ):
+                    raise ValueError("capability receipt record has invalid producer commit")
+                if not isinstance(record.get("consumer_repository"), str) or not isinstance(record.get("consumer_operation"), str):
+                    raise ValueError("capability receipt record omitted its consumer identity")
             if record["evidence_class"] in {
                 "lexical_candidate", "structural_candidate", "contract_candidate",
                 "capability_handoff_candidate",
