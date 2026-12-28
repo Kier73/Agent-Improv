@@ -32,3 +32,29 @@ decision; the current workflow does not create a public release.
 
 - [EmbeddingGemma 2 model card](https://huggingface.co/google/embeddinggemma-2)
 - [Google launch announcement](https://blog.google/innovation-and-ai/technology/developers-tools/embeddinggemma-2/)
+
+
+## Current verified VLD build
+
+The pinned build currently consumed by the handoff is:
+
+- Workflow run: [52221319248](https://github.com/Kier73/VLD-Genomic-Algebra/actions/runs/52221319248)
+- Actions artifact: `18020153751` (`github-model-pointer-gtn-52221319248-1`)
+- Artifact ZIP SHA-256: `a6b49743d115ae60dd0fde95a9f6346f3da0f20c860f8966a407605ac68744f7`
+- GTN SHA-256: `2182847d08b525ca19e75796a07199bd3e72b4f49d51148a40ad81f2d77bbbaa`
+- GTN size: 149,827,840 bytes
+- Verified loci: 413; parameters: 271,002,648
+- Source model revision: `75c274c824f336ceab700681334ea7f15c71edb5`
+- Source file size: 1,488,915,288 bytes; selected raw tensor scope: 542,005,296 bytes
+- Range reads: 761; transferred bytes: 542,176,600
+- Payload compression ratio: approximately 3.62:1
+
+The VLD receipt reports `MASTER_SEAL_VERIFIED`: 64-byte alignment, all 413
+per-locus seals, the master IStar8 seal, the master Val5 guard and the
+container SHA-256 all passed. The Agent-Improv handoff rechecks these values
+against the compiler receipt before writing its own receipt. The full source
+model SHA-256 remains explicitly unverified because only selected tensor
+ranges were ingested; do not describe this as a full-file integrity check.
+
+The Actions artifact expires on 2027-01-27. Its receipt contains a
+commit-pinned, query-free source locator and no temporary signed CDN URL.
