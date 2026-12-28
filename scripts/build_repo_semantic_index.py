@@ -327,7 +327,7 @@ def _load_capability_receipts(
     return data, sha256_bytes(raw)
 
 
-def _load_capability_receipt_relations(path, summary, by_name, exchanges):
+def _load_capability_receipt_relations(path, summary, by_name, exchanges, receipts):
     """Validate receipt-to-handoff joins without erasing revision or operation gaps."""
     if path is None:
         candidate_path = Path(summary.get("_epoch_directory", "")) / "capability_receipt_relations.json"
@@ -344,10 +344,14 @@ def _load_capability_receipt_relations(path, summary, by_name, exchanges):
         raise ValueError("capability receipt relation index must be a JSON array")
     if summary.get("capability_receipt_relation_count", 0) != len(relations):
         raise ValueError("exchange summary capability receipt relation count mismatch")
+    receipts_by_tag = {item.get("tag"): item for item in receipts if isinstance(item, dict)}
     handoffs, attached = {}, []
     for exchange in exchanges:
         for handoff in as_list(exchange.get("capability_handoffs")):
             if isinstance(handoff.get("candidate_digest"), str):
+                candidate_body = {key: value for key, value in handoff.items() if key != "candidate_digest"}
+                if sha256_bytes(canonical_json(candidate_body)) != handoff["candidate_digest"]:
+                    raise ValueError("capability handoff candidate digest mismatch")
                 handoffs[handoff["candidate_digest"]] = (handoff, exchange)
         attached.extend(as_list(exchange.get("capability_receipt_relations")))
     if canonical_json(attached) != canonical_json(relations):
@@ -407,6 +411,21 @@ def _load_capability_receipt_relations(path, summary, by_name, exchanges):
             raise ValueError("capability receipt relation release URL does not match its tag")
         if not isinstance(relation.get("receipt_sha256"), str) or re.fullmatch(r"[0-9a-f]{64}", relation["receipt_sha256"]) is None:
             raise ValueError("capability receipt relation receipt digest is invalid")
+        receipt = receipts_by_tag.get(tag)
+        if receipt is None:
+            raise ValueError("capability receipt relation references a receipt absent from the verified receipt index")
+        if receipt.get("receipt_sha256") != relation.get("receipt_sha256"):
+            raise ValueError("capability receipt relation digest disagrees with the verified receipt")
+        producer = receipt.get("producer") or {}
+        consumer = receipt.get("consumer") or {}
+        if (
+            producer.get("repository") != source
+            or consumer.get("repository") != target
+            or producer.get("schema") != relation.get("schema_id")
+            or producer.get("commit") != producer_commit
+            or consumer.get("operation") != consumer_operation
+        ):
+            raise ValueError("capability receipt relation identity disagrees with the verified receipt")
         if relation.get("receipt_heldout_passed") is not True or relation.get("receipt_independent_execution") is not True:
             raise ValueError("capability receipt relation omitted successful declared checks")
     return relations, sha256_bytes(raw)
@@ -432,7 +451,7 @@ def build_documents(
         if candidate_path.exists():
             capability_receipt_relations_path = candidate_path
     capability_receipt_relations, capability_receipt_relations_sha256 = _load_capability_receipt_relations(
-        capability_receipt_relations_path, summary, by_name, exchanges
+        capability_receipt_relations_path, summary, by_name, exchanges, capability_receipts.get("items", [])
     )
     handoff_exchange_digests = {
         handoff.get("candidate_digest"): exchange["exchange_digest"]
