@@ -5,6 +5,7 @@ import struct
 import tempfile
 import unittest
 from pathlib import Path
+from dataclasses import replace
 
 from filevisor.contracts import ResourceBudget
 from filevisor.http_range import HTTPResponse, RemoteHTTPSource, resolve_public_https_redirects
@@ -17,6 +18,7 @@ from frontier_benchmarks.active_tensor_selection import (
     compile_selected_tensor,
     evaluate_tensor_policy,
     rank_tensor_candidates,
+    rank_tensor_candidates_hierarchical,
     train_tensor_policy_bank,
 )
 
@@ -43,6 +45,22 @@ def model_candidates():
         TensorCandidate(
             "classifier.weight", "classifier", "text",
             (4, 8), "F32", 128, -1, True,
+        ),
+        TensorCandidate(
+            "language_model.layers.1.self_attn.q_proj.weight", "attention", "text",
+            (8, 8), "F32", 256, 1, True,
+        ),
+        TensorCandidate(
+            "language_model.layers.0.mlp.down_proj.weight", "other", "text",
+            (8, 8), "F32", 256, 0, True,
+        ),
+        TensorCandidate(
+            "audio_model.proj.weight", "other", "audio",
+            (8, 8), "F32", 256, 0, True,
+        ),
+        TensorCandidate(
+            "language_model.embed_positions.weight", "embedding", "text",
+            (8, 8), "F32", 256, 0, True,
         ),
     )
 
@@ -137,8 +155,23 @@ class ActiveTensorSelectionTests(unittest.TestCase):
             self.assertGreater(report["top1_accuracy"], 0.90, (task, report))
             self.assertEqual(report["policy_slot"], slot)
         for task in TASKS:
-            ranked = rank_tensor_candidates(self.genome, self.candidates, task)
-            self.assertEqual(ranked[0], next(c.name for c in self.candidates if c.role == task))
+            ranked = rank_tensor_candidates(self.genome, self.candidates[:4], task)
+            self.assertEqual(ranked[0], next(c.name for c in self.candidates[:4] if c.role == task))
+
+    def test_hierarchical_policy_scales_to_sixteen_tensor_candidates(self):
+        expanded = tuple(
+            replace(candidate, name=f"{candidate.name}.replica{replica}",
+                    layer=candidate.layer + replica)
+            for replica in range(2)
+            for candidate in self.candidates
+        )
+        winner, trace = rank_tensor_candidates_hierarchical(
+            self.genome, expanded, "attention"
+        )
+        self.assertEqual(len(expanded), 16)
+        self.assertEqual(winner, "language_model.layers.0.self_attn.q_proj.weight.replica0")
+        self.assertEqual(len(trace), 5)
+        self.assertEqual(trace[-1]["winner"], winner)
 
     def test_learned_policy_drives_redirected_remote_tensor_compilation(self):
         payload, header_bytes, absolute_ranges = make_safetensors(self.candidates)
@@ -171,7 +204,9 @@ class ActiveTensorSelectionTests(unittest.TestCase):
             resolver=PUBLIC_DNS,
         )
 
-        selected = rank_tensor_candidates(self.genome, self.candidates, "attention")[0]
+        selected, selection_trace = rank_tensor_candidates_hierarchical(
+            self.genome, self.candidates, "attention"
+        )
         self.assertEqual(selected, "language_model.layers.0.self_attn.q_proj.weight")
 
         with tempfile.TemporaryDirectory() as directory:
@@ -191,6 +226,8 @@ class ActiveTensorSelectionTests(unittest.TestCase):
 
             self.assertEqual(receipt["gtn_policy"]["selected_tensor"], selected)
             self.assertEqual(receipt["gtn_policy"]["task"], "attention")
+            self.assertEqual(receipt["gtn_policy"]["candidate_count"], 8)
+            self.assertEqual(receipt["gtn_policy"]["selection_trace"], list(selection_trace))
             self.assertEqual(receipt["selected_tensor_names"], [selected])
             self.assertEqual(receipt["selected_tensor_count"], 1)
             self.assertEqual(len(receipt["information_envelopes"]), 1)
