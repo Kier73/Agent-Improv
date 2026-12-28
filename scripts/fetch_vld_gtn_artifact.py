@@ -12,14 +12,15 @@ import sys
 import zipfile
 from pathlib import Path
 from urllib.error import HTTPError, URLError
+from urllib.parse import parse_qs, urlsplit
 from urllib.request import Request, urlopen
 
 SOURCE_REPOSITORY = "Kier73/VLD-Genomic-Algebra"
-SOURCE_RUN_ID = 52217325523
-SOURCE_ARTIFACT_ID = 18017859439
-SOURCE_ARTIFACT_NAME = "github-model-pointer-gtn-52217325523-1"
-EXPECTED_ZIP_SHA256 = "189ca28e86af27a8689b691de4b317008348ec42a0f467c2b746eb1da4436d84"
-EXPECTED_GTN_SHA256 = "6186ff9c4c1aa7d1500fee2b9550f81a45755a69548c5dc7bfc50c6c56d6a2f6"
+SOURCE_RUN_ID = 52221319248
+SOURCE_ARTIFACT_ID = 18020153751
+SOURCE_ARTIFACT_NAME = "github-model-pointer-gtn-52221319248-1"
+EXPECTED_ZIP_SHA256 = "a6b49743d115ae60dd0fde95a9f6346f3da0f20c860f8966a407605ac68744f7"
+EXPECTED_GTN_SHA256 = "2182847d08b525ca19e75796a07199bd3e72b4f49d51148a40ad81f2d77bbbaa"
 EXPECTED_POINTER_BLOB_SHA = "3f80935296e4de90d3998a03b06b3675cab67da8"
 EXPECTED_MODEL_REVISION = "75c274c824f336ceab700681334ea7f15c71edb5"
 EXPECTED_SOURCE_BYTES = 1_488_915_288
@@ -71,6 +72,116 @@ def audit_zero_float_receipt(text: str) -> dict:
     return receipt
 
 
+def audit_source_locator_privacy(receipt: dict) -> None:
+    pointer = receipt.get("github_model_pointer")
+    if not isinstance(pointer, dict):
+        raise ValueError("source receipt omitted GitHub model pointer")
+    if "resolved_url" in pointer or "final_url" in pointer:
+        raise ValueError("receipt must not persist temporary signed download URLs")
+
+    def require_query_free(value: object, path: str) -> None:
+        if not isinstance(value, str) or not value:
+            raise ValueError(f"{path} must be a non-empty URL string")
+        if "?" in value or "#" in value:
+            raise ValueError(f"{path} must not contain a query or fragment")
+
+    require_query_free(pointer.get("resolved_locator"), "$.github_model_pointer.resolved_locator")
+    source_pointer = pointer.get("source", {})
+    if isinstance(source_pointer, dict) and source_pointer.get("url"):
+        require_query_free(source_pointer["url"], "$.github_model_pointer.source.url")
+
+    api_url = pointer.get("api_url")
+    if isinstance(api_url, str):
+        parsed = urlsplit(api_url)
+        query = parse_qs(parsed.query, keep_blank_values=True)
+        if set(query) - {"ref"} or any(
+            marker in api_url.lower()
+            for marker in ("xet-auth", "x-amz-signature", "signature=", "token=")
+        ):
+            raise ValueError("GitHub pointer API URL contains unexpected query data")
+
+    resolution = receipt.get("source_resolution", {})
+    if isinstance(resolution, dict):
+        for field in ("requested_locator", "final_locator"):
+            if resolution.get(field):
+                require_query_free(resolution[field], f"$.source_resolution.{field}")
+        for index, hop in enumerate(resolution.get("redirect_chain", [])):
+            if isinstance(hop, list):
+                for url_index, value in enumerate(hop[1:3], start=1):
+                    require_query_free(
+                        value,
+                        f"$.source_resolution.redirect_chain[{index}][{url_index}]",
+                    )
+
+    source = receipt.get("source", {})
+    if isinstance(source, dict) and source.get("locator"):
+        require_query_free(source["locator"], "$.source.locator")
+    for index, envelope in enumerate(receipt.get("information_envelopes", [])):
+        if isinstance(envelope, dict):
+            envelope_source = envelope.get("source", {})
+            if isinstance(envelope_source, dict) and envelope_source.get("uri"):
+                require_query_free(
+                    envelope_source["uri"],
+                    f"$.information_envelopes[{index}].source.uri",
+                )
+
+    def reject_signed_query_values(value: object, path: str = "$") -> None:
+        if isinstance(value, dict):
+            for key, child in value.items():
+                reject_signed_query_values(child, f"{path}.{key}")
+        elif isinstance(value, list):
+            for index, child in enumerate(value):
+                reject_signed_query_values(child, f"{path}[{index}]")
+        elif isinstance(value, str):
+            lowered = value.lower()
+            if any(
+                marker in lowered
+                for marker in ("xet-auth", "x-amz-signature", "signature=", "token=")
+            ):
+                raise ValueError(f"signed URL material found at {path}")
+
+    reject_signed_query_values(receipt)
+
+
+def audit_compiler_container(
+    receipt: dict,
+    *,
+    gtn_sha256: str,
+    gtn_bytes: int,
+) -> dict:
+    verification = receipt.get("container_verification")
+    compiler = receipt.get("compiler_receipt")
+    if not isinstance(verification, dict) or not isinstance(compiler, dict):
+        raise ValueError("compiler-specific GTN container verification is missing")
+    required_true = (
+        "verified",
+        "aligned_64b",
+        "locus_seals_verified",
+        "master_istar8_verified",
+        "master_val5_verified",
+    )
+    if verification.get("status") != "MASTER_SEAL_VERIFIED":
+        raise ValueError("GTN container did not reach MASTER_SEAL_VERIFIED")
+    for field in required_true:
+        if verification.get(field) is not True:
+            raise ValueError(f"GTN container verification flag {field} is not true")
+    if verification.get("container_sha256") != gtn_sha256:
+        raise ValueError("container verifier SHA-256 differs from downloaded GTN")
+    if verification.get("total_bytes") != gtn_bytes:
+        raise ValueError("container verifier byte count differs from downloaded GTN")
+    if verification.get("locus_count") != receipt.get("selected_tensor_count"):
+        raise ValueError("verified locus count differs from selected tensor count")
+    if verification.get("locus_count") != compiler.get("total_tensors"):
+        raise ValueError("verified locus count differs from compiler tensor count")
+    if verification.get("master_istar8_u32") != compiler.get("master_istar8_u32"):
+        raise ValueError("verified master IStar8 seal differs from compiler receipt")
+    if verification.get("master_val5") != compiler.get("master_val5"):
+        raise ValueError("verified master Val5 seal differs from compiler receipt")
+    if verification.get("pre_seal_sha256") != compiler.get("master_sha256_prefix"):
+        raise ValueError("verified pre-seal SHA-256 differs from compiler receipt")
+    return verification
+
+
 def verify_artifact_zip(
     archive_path: Path,
     output_dir: Path,
@@ -109,6 +220,7 @@ def verify_artifact_zip(
     receipt_path = output_dir / receipt_name
     receipt_text = receipt_path.read_text(encoding="utf-8")
     source_receipt = audit_zero_float_receipt(receipt_text)
+    audit_source_locator_privacy(source_receipt)
     actual_gtn_sha = sha256_file(gtn_path)
     if actual_gtn_sha != expected_gtn_sha256:
         raise ValueError(f"GTN digest mismatch: {actual_gtn_sha}")
@@ -118,6 +230,11 @@ def verify_artifact_zip(
         raise ValueError("GTN digest does not match the compiler receipt")
     if source_receipt.get("output_gtn_bytes") != gtn_path.stat().st_size:
         raise ValueError("GTN size does not match the compiler receipt")
+    container_verification = audit_compiler_container(
+        source_receipt,
+        gtn_sha256=actual_gtn_sha,
+        gtn_bytes=gtn_path.stat().st_size,
+    )
 
     pointer = source_receipt["github_model_pointer"]
     compiler = source_receipt["compiler_receipt"]
@@ -165,12 +282,26 @@ def verify_artifact_zip(
             "bytes": gtn_path.stat().st_size,
             "sha256": actual_gtn_sha,
             "contains_float": False,
+            "container_seal_status": container_verification["status"],
+            "verified_loci": container_verification["locus_count"],
+        },
+        "container_verification": {
+            "status": container_verification["status"],
+            "locus_count": container_verification["locus_count"],
+            "master_istar8_u32": container_verification["master_istar8_u32"],
+            "master_val5": container_verification["master_val5"],
+            "pre_seal_sha256": container_verification["pre_seal_sha256"],
         },
         "verification": {
             "artifact_zip_digest_matches": True,
             "gtn_digest_matches_receipt": True,
             "gtn_size_matches_receipt": True,
             "receipt_zero_float_audit": True,
+            "compiler_container_verified": True,
+            "master_istar8_verified": True,
+            "master_val5_verified": True,
+            "locus_seals_verified": True,
+            "query_free_source_locators": True,
             "pointer_blob_matches_main": current_main_blob_sha == pointer.get("git_blob_sha"),
             "whole_source_sha256": "not_verified_partial_ingestion",
         },
@@ -237,7 +368,7 @@ def download_artifact(destination: Path) -> None:
             "a durable release asset or cross-repository Actions credential may be required"
         ) from exc
     except URLError as exc:
-        raise RuntimeError(f"could not reach public VLD Actions artifact: {exc}") from exc
+        raise RuntimeError(f"could not reach VLD Actions artifact: {exc}") from exc
 
 
 def main() -> int:
