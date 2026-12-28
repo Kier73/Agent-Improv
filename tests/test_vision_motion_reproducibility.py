@@ -32,6 +32,23 @@ class VisionMotionReproducibilityTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             AdaptiveSE2Controller(winding=float("nan"))
 
+    def test_controller_outputs_obey_equation_derived_bounds(self):
+        rng = np.random.default_rng(20261227)
+        controller = AdaptiveSE2Controller()
+        for index in range(128):
+            image = rng.normal(size=(28, 28))
+            bumped = index % 7 == 0
+            omega, speed = controller.step(image, bumped=bumped, reward=1.0)
+            if bumped:
+                self.assertIn(omega, (-0.35, 0.35))
+                self.assertEqual(speed, 0.0)
+            else:
+                self.assertGreaterEqual(omega, -0.24 - 1e-12)
+                self.assertLessEqual(omega, 0.432 + 1e-12)
+                self.assertGreaterEqual(speed, 0.145 - 1e-12)
+                self.assertLessEqual(speed, 1.45 + 1e-12)
+            self.assertLessEqual(abs(controller.winding), 2.0 * np.pi)
+
     def test_benchmark_is_reproducible_and_scope_marked(self):
         first, second = run(), run()
         self.assertEqual(first["seed"], second["seed"])
