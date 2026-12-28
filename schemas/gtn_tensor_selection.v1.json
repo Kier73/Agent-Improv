@@ -1,0 +1,168 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "agent-improv.gtn-tensor-selection.v1",
+  "title": "Learned GTN tensor selection and remote compilation",
+  "type": "object",
+  "operationId": "compile_selected_tensor",
+  "description": "A 100-byte GTN1 policy ranks four typed tensor candidates for a task intention, then invokes VLD-Genomic-Algebra remote compilation with an exact tensor-name allowlist.",
+  "properties": {
+    "genome_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "task": {
+      "type": "string",
+      "enum": [
+        "embedding",
+        "attention",
+        "vision",
+        "classifier"
+      ]
+    },
+    "policy_slot": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 7
+    },
+    "candidates": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "modality": {
+            "type": "string",
+            "enum": [
+              "text",
+              "vision",
+              "audio",
+              "other"
+            ]
+          },
+          "shape": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "dtype": {
+            "type": "string",
+            "enum": [
+              "F32",
+              "F16",
+              "BF16",
+              "I8"
+            ]
+          },
+          "byte_length": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "layer": {
+            "type": "integer"
+          },
+          "revision_verified": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "role",
+          "modality",
+          "shape",
+          "dtype",
+          "byte_length",
+          "layer",
+          "revision_verified"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "candidate_order": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 4,
+      "maxItems": 4
+    },
+    "selected_tensor": {
+      "type": "string"
+    },
+    "selected_tensor_names": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "maxItems": 1
+    },
+    "source": {
+      "type": "object",
+      "description": "FileVisor-compatible revision-pinned RemoteHTTPSource."
+    },
+    "source_resolution": {
+      "type": "object",
+      "description": "Optional FileVisor ResolvedRemoteURL containing safe redirect-chain evidence."
+    },
+    "output_path": {
+      "type": "string"
+    },
+    "profile": {
+      "type": "string",
+      "enum": [
+        "hybrid_v1",
+        "q4_all",
+        "q8_high"
+      ]
+    },
+    "scope": {
+      "type": "string",
+      "enum": [
+        "all",
+        "text"
+      ]
+    },
+    "compiler_receipt": {
+      "type": "object"
+    },
+    "output_gtn_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "required": [
+    "genome_sha256",
+    "task",
+    "policy_slot",
+    "candidates",
+    "candidate_order",
+    "selected_tensor",
+    "selected_tensor_names",
+    "source",
+    "output_path"
+  ],
+  "additionalProperties": false,
+  "x-invariants": [
+    "The learned GTN1 artifact is exactly 100 bytes.",
+    "The policy ranks exactly four candidates and selects a name present in the candidate set.",
+    "The selected tensor allowlist contains exactly the selected tensor.",
+    "The VLD compiler fetches no payload ranges for unselected tensor names.",
+    "The FileVisor source revision and all HTTP 206 ranges are validated independently of the policy.",
+    "The conversion receipt binds the policy genome digest, selected tensor, source evidence, and output digest."
+  ],
+  "x-limitations": [
+    "Candidate roles and metadata are supplied as typed observations; the policy does not infer arbitrary tensor semantics from raw names.",
+    "The training/evaluation benchmark is synthetic.",
+    "The current GTN1 ranking instruction supports exactly four candidates.",
+    "This does not place full pretrained model weights inside the 100-byte genome."
+  ]
+}
