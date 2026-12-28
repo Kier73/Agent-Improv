@@ -1,4 +1,4 @@
-"""Build a CPU Gemma semantic index from the latest 25-peer source observations."""
+"""Build a CPU Gemma semantic index from the validated 28-peer exchange and typed source evidence."""
 from __future__ import annotations
 
 import hashlib
@@ -31,7 +31,7 @@ def sha256_bytes(raw: bytes) -> str:
 
 def canonical_json(value: Any) -> bytes:
     return json.dumps(
-        value, sort_keys=True, ensure_ascii=False, separators=(",", ":")
+        value, sort_keys=True, ensure_ascii=False, separators=(",", ":"), allow_nan=False
     ).encode("utf-8")
 
 
