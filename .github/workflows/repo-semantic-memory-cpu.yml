@@ -2,6 +2,8 @@ name: 25-peer CPU semantic memory
 
 on:
   workflow_dispatch:
+  schedule:
+    - cron: "23 * * * *"
   pull_request:
     paths:
       - "agent_improv/repo_semantic_memory.py"
