@@ -67,7 +67,7 @@ jobs:
           selected=""
           while IFS= read -r summary; do
             epoch_dir="$(dirname "$summary")"
-            if [ -s "$epoch_dir/observations.json" ] && [ -s "$epoch_dir/exchanges.json" ]; then
+            if [ -s "$epoch_dir/observations.json" ] && [ -s "$epoch_dir/exchanges.json" ] && [ -s "$epoch_dir/capability_receipts.json" ]; then
               selected="$epoch_dir"
               break
             fi
@@ -92,6 +92,7 @@ jobs:
           echo "IFS_SUMMARY_PATH=$selected/summary.json" >> "$GITHUB_ENV"
           echo "IFS_OBSERVATIONS_PATH=$selected/observations.json" >> "$GITHUB_ENV"
           echo "IFS_EXCHANGES_PATH=$selected/exchanges.json" >> "$GITHUB_ENV"
+          echo "IFS_CAPABILITY_RECEIPTS_PATH=$selected/capability_receipts.json" >> "$GITHUB_ENV"
           echo "IFS_EPOCH_PATH=${selected#"$IFS_ROOT"/}" >> "$GITHUB_ENV"
           echo "IFS_LEDGER_COMMIT=$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["execution"]["source_commit"])' "$selected/summary.json")" >> "$GITHUB_ENV"
           echo "IFS_LEDGER_HEAD_COMMIT=$(git -C "$IFS_ROOT" rev-parse HEAD)" >> "$GITHUB_ENV"
@@ -99,7 +100,7 @@ jobs:
           echo "IFS_EXCHANGE_RUN_URL=$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["execution"].get("run_url", ""))' "$selected/summary.json")" >> "$GITHUB_ENV"
           echo "AGENT_IMPROV_COMMIT=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
           echo "Selected complete epoch: $selected"
-      - name: Build sealed CPU semantic index from 28-peer source evidence and exchange candidates
+      - name: Build sealed CPU semantic index from 28-peer source evidence, candidates and capability receipts
         env:
           AGENT_IMPROV_TOKENIZER_PATH: ${{ runner.temp }}/embeddinggemma2/tokenizer.json
           REPO_SEMANTIC_INDEX_DIR: ${{ runner.temp }}/repo-semantic-index
@@ -118,6 +119,10 @@ jobs:
             --index-dir "$REPO_SEMANTIC_INDEX_DIR" --top-k 5 \
             --evidence-class lexical_candidate --evidence-class structural_candidate \
             --evidence-class contract_candidate --evidence-class capability_handoff_candidate
+          python -W error scripts/query_repo_semantic_index.py \
+            --query "Find published cross-repository capability receipts, producer and consumer operations, held-out checks, and independently committed execution results." \
+            --index-dir "$REPO_SEMANTIC_INDEX_DIR" --top-k 5 \
+            --evidence-class content_addressed_capability_receipt
       - name: Preserve semantic index, manifest and build receipt
         uses: actions/upload-artifact@v4
         with:
