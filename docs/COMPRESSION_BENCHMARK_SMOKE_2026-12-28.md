@@ -4,6 +4,7 @@
 - Commit recorded by run: `60438be7eb655e4c8b9a8a346b8ec850048cbbb3`
 - Seed: `20261228`
 - Mode: smoke corpus; synthetic, deliberately small.
+- This is the pre-optimization baseline; a subsequent change replaced per-byte sorting in frequency quantization with a linear cumulative quantizer.
 - All encoded byte counts include the HIC2 framing and CRC32.
 
 | Corpus | Input bytes | Heuristic codec | zlib -9 | bz2 -9 | lzma -6 |
