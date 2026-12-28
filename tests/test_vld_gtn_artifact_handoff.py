@@ -109,6 +109,38 @@ class VLDGTNHandoffTests(unittest.TestCase):
             self.assertTrue(result["verification"]["pointer_blob_matches_main"])
             self.assertTrue((root / "out" / "gtn_handoff_receipt.json").is_file())
 
+    def test_rejects_master_seal_receipt_divergence(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            archive, _zip_sha, gtn_sha = self._fixture_archive(root)
+            with zipfile.ZipFile(archive) as source:
+                gtn = source.read("embeddinggemma2-text.gtn")
+                receipt = json.loads(source.read("embeddinggemma2-text.receipt.json"))
+            receipt["container_verification"]["master_istar8_u32"][0] = 99
+            tampered = root / "tampered.zip"
+            with zipfile.ZipFile(tampered, "w", compression=zipfile.ZIP_DEFLATED) as output:
+                output.writestr("embeddinggemma2-text.gtn", gtn)
+                output.writestr(
+                    "embeddinggemma2-text.receipt.json",
+                    json.dumps(receipt, separators=(",", ":")),
+                )
+            tampered_zip_sha = hashlib.sha256(tampered.read_bytes()).hexdigest()
+            with self.assertRaisesRegex(ValueError, "master IStar8 seal"):
+                verify_artifact_zip(
+                    tampered,
+                    root / "out",
+                    expected_zip_sha256=tampered_zip_sha,
+                    expected_gtn_sha256=gtn_sha,
+                    expected_pointer_blob_sha="fixture-blob",
+                    expected_model_revision="fixture-revision",
+                    expected_gtn_bytes=len(gtn),
+                    expected_source_bytes=100,
+                    expected_selected_bytes=50,
+                    expected_total_tensors=2,
+                    expected_total_params=16,
+                    current_main_pointer_blob_sha="fixture-blob",
+                )
+
     def test_rejects_current_main_pointer_drift(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
