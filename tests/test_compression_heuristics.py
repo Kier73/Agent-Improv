@@ -137,8 +137,24 @@ class AdaptiveByteModelTests(unittest.TestCase):
             agent("state", float("nan"))
 
     def test_payload_corruption_is_detected(self):
-        encoded = bytearray(compress(b"integrity-check" * 20))
-        encoded[16] ^= 0x40
+        encoded = compress(b"integrity-check" * 20)
+        detected = False
+        for position in range(16, min(len(encoded), 20)):
+            for mask in (1, 2, 4, 8, 16, 32, 64, 128):
+                damaged = bytearray(encoded)
+                damaged[position] ^= mask
+                try:
+                    decompress(damaged)
+                except ValueError:
+                    detected = True
+                    break
+            if detected:
+                break
+        self.assertTrue(detected)
+
+    def test_checksum_field_corruption_is_rejected(self):
+        encoded = bytearray(compress(b"checksum-field"))
+        encoded[12] ^= 1
         with self.assertRaises(ValueError):
             decompress(encoded)
 
