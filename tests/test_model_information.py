@@ -65,6 +65,59 @@ class ModelInformationEnvelopeTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             envelope(schema_version="gtn.model-information/99")
 
+    def test_vld_hosted_tensor_envelope_round_trips(self):
+        value = {
+            "schema_version": SCHEMA_VERSION,
+            "source": {
+                "provider": "https",
+                "source_id": "source-identity",
+                "uri": "https://cdn.models.example/model.safetensors",
+                "revision": "c" * 64,
+            },
+            "artifact": {
+                "kind": "tensor_range",
+                "logical_name": "language_model.layers.0.self_attn.q_proj.weight",
+                "encoding": "F32",
+            },
+            "scope": "verified_range",
+            "locator": {
+                "shard": "https://cdn.models.example/model.safetensors",
+                "tensor": "language_model.layers.0.self_attn.q_proj.weight",
+                "start": 512,
+                "end": 767,
+                "tensor_offset_start": 0,
+                "tensor_offset_end": 256,
+            },
+            "content": {"byte_length": 256, "sha256": "d" * 64},
+            "interpretation": {
+                "layout": "safetensors", "shape": [8, 8], "dtype": "F32", "itemsize": 4,
+            },
+            "evidence": {
+                "http_status": 206,
+                "range": "bytes 512-767/2048",
+                "revision_verified": True,
+                "ranges": ["bytes 512-767/2048"],
+                "revision_id": "c" * 64,
+                "range_digests": ["d" * 64],
+                "etag": '"model-v1"',
+            },
+            "cost": {
+                "payload_bytes": 256,
+                "range_requests": 1,
+                "source_request_count": 3,
+                "source_bytes_transferred": 400,
+            },
+        }
+        parsed = ModelInformationEnvelope.from_dict(value)
+        self.assertEqual(parsed.to_dict(), value)
+        self.assertEqual(parsed.envelope_sha256(), ModelInformationEnvelope.from_dict(value).envelope_sha256())
+
+    def test_from_dict_rejects_missing_required_fields(self):
+        with self.assertRaises(ValueError):
+            ModelInformationEnvelope.from_dict({"schema_version": SCHEMA_VERSION})
+
+
+
 
 if __name__ == "__main__":
     unittest.main()
