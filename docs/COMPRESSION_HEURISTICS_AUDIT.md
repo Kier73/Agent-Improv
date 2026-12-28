@@ -14,14 +14,14 @@ The source updates each context's counts while still calculating deeper-context 
 ## Implemented
 - Hierarchical Witten-Bell-style byte predictor with fixed-share context-depth mixture.
 - Complete, read-only predictive distribution.
-- Deterministic 32-bit arithmetic encoder/decoder with a 16-bit integer frequency table.
-- Self-framed stream format: `HIC1` magic, 64-bit uncompressed length, arithmetic payload.
+- Deterministic 32-bit arithmetic encoder/decoder with a 16-bit integer frequency table and CRC32 payload integrity check.
+- Self-framed stream format: `HIC2` magic, 64-bit uncompressed length, CRC32 checksum, arithmetic payload.
 - Round-trip tests for empty, singleton, repetitive, full-alphabet, patterned, and mixed byte streams.
 
 ## Interpretation boundary
-The codec is lossless when encoder and decoder use the same model implementation and defaults. It is not yet shown to outperform zlib, LZMA, bz2, or other codecs. The fixed 12-byte framing overhead is included in output size; future benchmark reports must compare total bytes, not just model cross-entropy.
+The codec is lossless when encoder and decoder use the same model implementation and defaults; CRC32 detects accidental payload corruption. It is not yet shown to outperform zlib, LZMA, bz2, or other codecs. The fixed 16-byte framing overhead is included in output size; benchmark reports compare total bytes, not just model cross-entropy.
 
-## Not yet promoted
+## Structural and online engines\n\n`universal_features` is a shape-general, finite 64-dimensional repair of the source `U(X)` sketch. It retains derivative/spectral and relational/eigenspectrum feature motifs while making input shape and degenerate cases explicit. `Earn` is a zero-initialized RLS learner with a CUSUM-like reset mechanism. Neither source benchmark accuracy nor the claimed full invariance has yet been reproduced.\n\n## Not yet promoted
 - No reproduction of the five-stream 1.942 bpb average.
 - No reproduction of the combined 2,521-byte suite or modality accuracies.
 - `U(X)`, `Earn`, and `Nav` remain source material pending separate extraction and adversarial tests.
