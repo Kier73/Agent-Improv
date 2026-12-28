@@ -23,7 +23,9 @@ jobs:
           python-version: "3.12"
       - name: Test handoff verifier
         run: python -W error -m unittest tests.test_vld_gtn_artifact_handoff -v
-      - name: Fetch public VLD Actions artifact and verify source-bound GTN
+      - name: Fetch VLD Actions artifact with cross-repository read token
+        env:
+          VLD_READ_TOKEN: ${{ secrets.VLD_READ_TOKEN }}
         run: |
           python -W error scripts/fetch_vld_gtn_artifact.py \
             --output-dir "$RUNNER_TEMP/vld-gtn-handoff"
