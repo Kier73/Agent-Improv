@@ -63,6 +63,13 @@ class AdaptiveByteModelTests(unittest.TestCase):
                 encoded = compress(payload)
                 self.assertEqual(decompress(encoded), payload)
 
+    def test_randomized_round_trips(self):
+        import random
+        rng = random.Random(731)
+        for length in (2, 3, 7, 31, 255, 256, 257, 1024):
+            payload = bytes(rng.randrange(256) for _ in range(length))
+            self.assertEqual(decompress(compress(payload)), payload)
+
     def test_header_validation(self):
         for payload in (b"", b"BAD!" + bytes(8), b"HIC1" + bytes(8) + b"x"):
             with self.assertRaises(ValueError):
