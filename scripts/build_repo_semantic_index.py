@@ -207,6 +207,36 @@ def _validate_exchange_epoch(
     return profiles_root, by_name, exchanges, summary
 
 
+def _assign_unique_document_ids(records: list[dict[str, Any]]) -> int:
+    """Preserve repeated observations while assigning deterministic unique IDs.
+
+    Identical source observations can legitimately recur in separate extracted
+    positions. Keep every record and mark later occurrences instead of allowing
+    the semantic index loader to fail on duplicate identifiers.
+    """
+    seen: set[str] = set()
+    occurrences: dict[str, int] = {}
+    collisions = 0
+    for record in records:
+        base_id = record["document_id"]
+        occurrence = occurrences.get(base_id, 0)
+        candidate = base_id if occurrence == 0 else ""
+        while not candidate or candidate in seen:
+            if occurrence:
+                candidate = sha256_bytes(canonical_json({
+                    "base_document_id": base_id,
+                    "collision_index": occurrence,
+                }))[:24]
+            occurrence += 1
+        occurrences[base_id] = occurrence
+        if occurrence > 1:
+            record["document_id_collision_index"] = occurrence - 1
+            collisions += 1
+        record["document_id"] = candidate
+        seen.add(candidate)
+    return collisions
+
+
 def build_documents(
     observations_path: Path, summary_path: Path, exchanges_path: Path
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
@@ -469,6 +499,8 @@ def build_documents(
                 },
             )
 
+    document_id_collision_count = _assign_unique_document_ids(records)
+
     repositories = set(by_name)
     indexed_repositories = {record["repository"] for record in records}
     if indexed_repositories != repositories:
@@ -513,6 +545,7 @@ def build_documents(
         "profile_count": len(profiles),
         "artifact_count": source_artifact_count,
         "document_count": len(records),
+        "document_id_collision_count": document_id_collision_count,
         "candidate_document_count": candidate_count,
         "documents_by_repository": {
             repository: sum(1 for record in records if record["repository"] == repository)
