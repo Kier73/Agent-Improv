@@ -1,0 +1,51 @@
+name: Heuristic compression verification
+
+on:
+  pull_request:
+    paths:
+      - "compression_heuristics/**"
+      - "tests/test_compression_heuristics.py"
+      - "benchmarks/run_compression_benchmarks.py"
+      - "docs/COMPRESSION_HEURISTICS_AUDIT.md"
+      - "docs/COMPRESSION_BENCHMARK_SMOKE_2026-12-28.md"
+      - ".github/workflows/compression-heuristics.yml"
+  push:
+    branches: [main]
+    paths:
+      - "compression_heuristics/**"
+      - "tests/test_compression_heuristics.py"
+      - "benchmarks/run_compression_benchmarks.py"
+      - "docs/COMPRESSION_HEURISTICS_AUDIT.md"
+      - "docs/COMPRESSION_BENCHMARK_SMOKE_2026-12-28.md"
+      - ".github/workflows/compression-heuristics.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: heuristic-compression-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  codec:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install NumPy for structural feature engine
+        run: python -m pip install --disable-pip-version-check numpy
+      - name: Run model and lossless codec tests
+        run: python -W error -m unittest tests.test_compression_heuristics -v
+      - name: Run deterministic compression benchmark smoke test
+        run: python benchmarks/run_compression_benchmarks.py --smoke --json > "$RUNNER_TEMP/compression-benchmark.json"
+      - name: Preserve benchmark evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: heuristic-compression-benchmark-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/compression-benchmark.json
+          if-no-files-found: error
+          retention-days: 30
