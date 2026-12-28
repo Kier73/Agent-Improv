@@ -37,4 +37,11 @@ jobs:
       - name: Run model and lossless codec tests
         run: python -W error -m unittest tests.test_compression_heuristics -v
       - name: Run deterministic compression benchmark smoke test
-        run: python benchmarks/run_compression_benchmarks.py --smoke --json
+        run: python benchmarks/run_compression_benchmarks.py --smoke --json > "$RUNNER_TEMP/compression-benchmark.json"
+      - name: Preserve benchmark evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: heuristic-compression-benchmark-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/compression-benchmark.json
+          if-no-files-found: error
+          retention-days: 30
