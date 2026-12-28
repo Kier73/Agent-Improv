@@ -80,8 +80,8 @@ jobs:
           cp "The Virtual Layer/target/release/libvl_core.so" "The Virtual Layer/target/linux/release/libvl_core.so"
       - name: Build import-free WebAssembly verifier
         run: cargo build --release --manifest-path "The Virtual Layer/Cargo.toml" -p vl-wasm --target wasm32-unknown-unknown
-      - name: Install CPU-only model-integrity dependency
-        run: python -m pip install --disable-pip-version-check numpy
+      - name: Install CPU-only model-integrity and semantic-memory dependencies
+        run: python -m pip install --disable-pip-version-check numpy safetensors
       - name: Install CPU PyTorch for sealed low-rank delta composition tests
         run: python -m pip install --disable-pip-version-check torch --index-url https://download.pytorch.org/whl/cpu
       - name: Verify Python syntax across all research modules
