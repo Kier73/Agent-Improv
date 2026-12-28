@@ -92,6 +92,9 @@ jobs:
       - name: Test digest-verified 25-peer repository semantic memory
         working-directory: Agent-Improv
         run: python -W error -m unittest tests.test_repo_semantic_memory -v
+      - name: Test digest-verified VLD GTN cross-repository handoff
+        working-directory: Agent-Improv
+        run: python -W error -m unittest tests.test_vld_gtn_artifact_handoff -v
       - name: Download content-addressed CPU byte-model release
         env:
           MODEL_RELEASE_TAG: byte-lm-13552f95-06303dbe2fe6f3eb-b55afcd6518ba074
