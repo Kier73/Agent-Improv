@@ -453,6 +453,9 @@ class RepoSemanticMemoryTests(unittest.TestCase):
                 and item["recipient"] == "Kier73/Intelligent-Emulation"
             )
             exchange["capability_handoffs"].append(handoff)
+            summary["capability_handoff_candidate_count"] = sum(
+                len(item.get("capability_handoffs", [])) for item in exchange_records
+            )
             relation = {
                 "relation": "capability_receipt_context_candidate",
                 "source": "Kier73/temp",
