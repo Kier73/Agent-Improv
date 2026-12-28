@@ -61,7 +61,7 @@ A digest identifies bytes within the declared scope; it does not prove source au
 
 ## 5. What belongs inside GTN
 
-The 100-byte GTN1 prototype is a useful compact policy artifact, not a general container for pretrained model weights.
+The 100-byte GTN1 prototype is a useful compact policy artifact, not a general container for pretrained model weights. It must also remain explicitly distinct from the other genomic formats already present in the ecosystem: VLD-Genomic-Algebra documents a GenomicTensor v1.0 format and a real EmbeddingGemma-2 translation pipeline; Virtual Layer Observer emits GTN v2.2 hybrid capsules (.gtns plus manifests); vDNA-Lang defines its own Genome IR and ribosome profiles. These are related genomic representations, not interchangeable byte layouts. Before any cross-format translation, define a versioned adapter and prove the required round-trip, numerical, and evidence invariants.
 
 Keep separate:
 - immutable genome/program bytes;
@@ -71,7 +71,7 @@ Keep separate:
 - input/state and observation buffers;
 - evidence and realization receipts.
 
-The 8-slot policy bank can first learn which model-information regions or operators to inspect for a given intention. A later profile can encode compact transformations or model-specific execution fragments. Large weight matrices remain remote or in a separately budgeted paged store unless an experiment explicitly tests compression into the genome.
+The 8-slot policy bank can first learn which model-information regions or operators to inspect for a given intention. A later profile can encode compact transformations or model-specific execution fragments. Large weight matrices remain remote or in a separately budgeted paged store unless an experiment explicitly tests compression into the genome. The richer VLD-Genomic-Algebra path is the candidate for actual tensor conversion/compression; the VLO GTN v2.2 capsule is a candidate for source-bound range selection and execution receipts. GTN1 can learn when and where to invoke those capabilities without pretending to replace them.
 
 This gives us a meaningful experiment: can the same GTN controller select different tensor ranges, decoders, and execution profiles from a query and a source manifest, without retraining for every checkpoint?
 
