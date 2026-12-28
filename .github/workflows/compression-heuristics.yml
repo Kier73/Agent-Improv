@@ -6,6 +6,8 @@ on:
       - "compression_heuristics/**"
       - "tests/test_compression_heuristics.py"
       - "benchmarks/run_compression_benchmarks.py"
+      - "docs/COMPRESSION_HEURISTICS_AUDIT.md"
+      - "docs/COMPRESSION_BENCHMARK_SMOKE_2026-12-28.md"
       - ".github/workflows/compression-heuristics.yml"
   push:
     branches: [main]
