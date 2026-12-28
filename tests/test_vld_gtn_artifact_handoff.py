@@ -12,6 +12,7 @@ from pathlib import Path
 
 from scripts.fetch_vld_gtn_artifact import (
     SOURCE_REPOSITORY,
+    audit_source_locator_privacy,
     audit_zero_float_receipt,
     download_artifact,
     verify_artifact_zip,
@@ -27,13 +28,43 @@ class VLDGTNHandoffTests(unittest.TestCase):
             "output_gtn": "embeddinggemma2-text.gtn",
             "output_gtn_bytes": len(gtn),
             "output_gtn_sha256": gtn_sha,
+            "selected_tensor_count": 2,
             "github_model_pointer": {
                 "repository": SOURCE_REPOSITORY,
+                "api_url": "https://api.github.com/repos/Kier73/VLD-Genomic-Algebra/contents/model_sources/pointer.json?ref=fixture-commit",
+                "resolved_locator": "https://cdn.example.test/xet/object-id",
                 "commit_sha": "fixture-commit",
                 "git_blob_sha": "fixture-blob",
                 "declared_model_sha256_status": "not_verified_partial_ingestion",
                 "model": {"name": "google/embeddinggemma-2", "scope": "text"},
-                "source": {"revision": "fixture-revision"},
+                "source": {
+                    "revision": "fixture-revision",
+                    "url": "https://huggingface.co/google/embeddinggemma-2/resolve/fixture-revision/model.safetensors",
+                },
+            },
+            "source": {"locator": "https://cdn.example.test/xet/object-id"},
+            "source_resolution": {
+                "requested_locator": "https://huggingface.co/google/embeddinggemma-2/resolve/fixture-revision/model.safetensors",
+                "final_locator": "https://cdn.example.test/xet/object-id",
+                "redirect_chain": [[302, "https://huggingface.co/google/embeddinggemma-2/resolve/fixture-revision/model.safetensors", "https://cdn.example.test/xet/object-id"]],
+            },
+            "information_envelopes": [
+                {"source": {"uri": "https://cdn.example.test/xet/object-id"}}
+            ],
+            "container_verification": {
+                "status": "MASTER_SEAL_VERIFIED",
+                "verified": True,
+                "aligned_64b": True,
+                "locus_seals_verified": True,
+                "master_istar8_verified": True,
+                "master_val5_verified": True,
+                "container_sha256": gtn_sha,
+                "total_bytes": len(gtn),
+                "locus_count": 2,
+                "master_istar8_u32": [1, 2, 3, 4, 5, 6, 7, 8],
+                "master_val5": {"sum_mod_5_12": 42, "v5_guard": 0},
+                "pre_seal_sha256": "ab" * 32,
+                "val5_guard": 0,
             },
             "compiler_receipt": {
                 "contains_float": False,
@@ -41,6 +72,9 @@ class VLDGTNHandoffTests(unittest.TestCase):
                 "source_scope_raw_bytes": 50,
                 "total_tensors": 2,
                 "total_params": 16,
+                "master_istar8_u32": [1, 2, 3, 4, 5, 6, 7, 8],
+                "master_val5": {"sum_mod_5_12": 42, "v5_guard": 0},
+                "master_sha256_prefix": "ab" * 32,
             },
         }
         archive = root / "fixture.zip"
@@ -74,6 +108,38 @@ class VLDGTNHandoffTests(unittest.TestCase):
             self.assertEqual(result["status"], "verified")
             self.assertTrue(result["verification"]["pointer_blob_matches_main"])
             self.assertTrue((root / "out" / "gtn_handoff_receipt.json").is_file())
+
+    def test_rejects_master_seal_receipt_divergence(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            archive, _zip_sha, gtn_sha = self._fixture_archive(root)
+            with zipfile.ZipFile(archive) as source:
+                gtn = source.read("embeddinggemma2-text.gtn")
+                receipt = json.loads(source.read("embeddinggemma2-text.receipt.json"))
+            receipt["container_verification"]["master_istar8_u32"][0] = 99
+            tampered = root / "tampered.zip"
+            with zipfile.ZipFile(tampered, "w", compression=zipfile.ZIP_DEFLATED) as output:
+                output.writestr("embeddinggemma2-text.gtn", gtn)
+                output.writestr(
+                    "embeddinggemma2-text.receipt.json",
+                    json.dumps(receipt, separators=(",", ":")),
+                )
+            tampered_zip_sha = hashlib.sha256(tampered.read_bytes()).hexdigest()
+            with self.assertRaisesRegex(ValueError, "master IStar8 seal"):
+                verify_artifact_zip(
+                    tampered,
+                    root / "out",
+                    expected_zip_sha256=tampered_zip_sha,
+                    expected_gtn_sha256=gtn_sha,
+                    expected_pointer_blob_sha="fixture-blob",
+                    expected_model_revision="fixture-revision",
+                    expected_gtn_bytes=len(gtn),
+                    expected_source_bytes=100,
+                    expected_selected_bytes=50,
+                    expected_total_tensors=2,
+                    expected_total_params=16,
+                    current_main_pointer_blob_sha="fixture-blob",
+                )
 
     def test_rejects_current_main_pointer_drift(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -123,6 +189,34 @@ class VLDGTNHandoffTests(unittest.TestCase):
                 "Bearer fine-grained-test-token",
             )
             self.assertEqual(destination.read_bytes(), b"zip-bytes")
+
+    def test_rejects_query_bearing_resolved_locator(self) -> None:
+        receipt = {
+            "github_model_pointer": {
+                "resolved_url": "https://cdn.example.test/object?token=secret",
+                "resolved_locator": "https://cdn.example.test/object?token=secret",
+            }
+        }
+        with self.assertRaisesRegex(ValueError, "signed download URLs"):
+            audit_source_locator_privacy(receipt)
+
+    def test_allows_commit_ref_but_rejects_signed_redirect_query(self) -> None:
+        receipt = {
+            "github_model_pointer": {
+                "api_url": "https://api.github.com/repos/Kier73/VLD-Genomic-Algebra/contents/pointer.json?ref=main",
+                "resolved_locator": "https://cdn.example.test/object",
+                "source": {"url": "https://huggingface.co/model/resolve/revision/file"},
+            },
+            "source_resolution": {
+                "requested_locator": "https://huggingface.co/model/resolve/revision/file",
+                "final_locator": "https://cdn.example.test/object",
+                "redirect_chain": [
+                    [302, "https://huggingface.co/model/resolve/revision/file", "https://cdn.example.test/object?X-Amz-Signature=secret"]
+                ],
+            },
+        }
+        with self.assertRaisesRegex(ValueError, "query or fragment"):
+            audit_source_locator_privacy(receipt)
 
     def test_zero_float_audit_rejects_json_float_tokens(self) -> None:
         with self.assertRaisesRegex(ValueError, "floating-point JSON token"):
