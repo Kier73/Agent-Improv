@@ -194,4 +194,7 @@ def decompress(encoded, model_factory=AdaptiveByteModel):
         symbol = decoder.decode(cumulative)
         output.append(symbol)
         model.observe(symbol)
-    result = bytes(output)\n    if zlib.crc32(result) != expected_crc:\n        raise ValueError("decoded payload checksum mismatch")\n    return result
+    result = bytes(output)
+    if zlib.crc32(result) != expected_crc:
+        raise ValueError("decoded payload checksum mismatch")
+    return result
