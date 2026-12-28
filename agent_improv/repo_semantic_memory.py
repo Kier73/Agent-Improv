@@ -9,7 +9,7 @@ from typing import Any
 
 import numpy as np
 
-EXPECTED_SCHEMA = "agent-improv.repo-semantic-index.v2"
+EXPECTED_SCHEMA = "agent-improv.repo-semantic-index.v3"
 EXPECTED_EXCHANGE_SCHEMA = "kier73.repository-exchange/0.3"
 EXPECTED_PEER_COUNT = 28
 EXPECTED_DIRECTED_EXCHANGES = 756
