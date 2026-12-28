@@ -20,11 +20,12 @@ Do not create a competing remote-model fetcher inside Agent-Improv.
 - **Virtual Layer Dynamics** supplies a broader address-space and execution model: HFR, M1 paged bytes, observer intentions, bounded operators, durable journals, and model agents.
 - **FileVisor** supplies source revision pinning, range reads, resumable observation, and source-linked evidence.
 - **Structural Vision** supplies typed observations, relationships, feature layers, uncertainty, and source linkage.
-- **Virtual Layer Observer** supplies an observe/read/translate/explore pipeline and GTN emission paths.
-- **vDNA-Lang** supplies a richer immutable genome IR and multiple host ribosome profiles. GTN1 should not silently claim equivalence with the full vDNA-Lang ISA.
+- **Virtual Layer Observer** supplies an observe/read/translate/explore pipeline and a concrete GTN v2.2 hybrid capsule emitter: it derives range entries from structural hypotheses, emits a binary seed plus manifest, and verifies selected live HTTP 206 slices.
+- **VLD-Genomic-Algebra** supplies the actual tensor-to-genome translation candidate: its repository documents a GenomicTensor v1.0 conversion of the real EmbeddingGemma-2 checkpoint, multiple codec profiles, and reference-fidelity measurements. This is a distinct, much larger model-conversion format.
+- **vDNA-Lang** supplies an immutable Genome IR and multiple host ribosome profiles. GTN1, VLO GTN v2.2, VLD GenomicTensor v1.0, and vDNA-Lang are related but distinct wire/execution contracts; no format equivalence should be assumed.
 - **In-Formation-Space** supplies a place for independent agents/repositories to contribute experiments, counterexamples, and alternative structures without forcing premature consensus.
 
-Agent-Improv should act as a proving ground for a minimal, testable cross-repository contract, then upstream reusable interfaces to their owning repositories.
+Agent-Improv should act as a proving ground for a minimal, testable cross-repository contract, then upstream reusable interfaces to their owning repositories. The communication layer should reuse Structural Vision's existing shared-structural-state exchange and optional signed/sequenced peer trust lifecycle, with Virtual Layer Dynamics' reliable channel and authenticated fabric as transport/runtime options. Do not invent a second peer protocol before testing these existing contracts.
 
 ## 3. Proposed ModelInformationEnvelope
 
@@ -71,7 +72,7 @@ Keep separate:
 - input/state and observation buffers;
 - evidence and realization receipts.
 
-The 8-slot policy bank can first learn which model-information regions or operators to inspect for a given intention. A later profile can encode compact transformations or model-specific execution fragments. Large weight matrices remain remote or in a separately budgeted paged store unless an experiment explicitly tests compression into the genome. The richer VLD-Genomic-Algebra path is the candidate for actual tensor conversion/compression; the VLO GTN v2.2 capsule is a candidate for source-bound range selection and execution receipts. GTN1 can learn when and where to invoke those capabilities without pretending to replace them.
+The 8-slot policy bank can first learn which model-information regions or operators to inspect for a given intention. A later profile can encode compact transformations or model-specific execution fragments. Large weight matrices remain remote or in a separately budgeted paged store unless an experiment explicitly tests compression into the genome. The VLD-Genomic-Algebra GenomicTensor v1.0 path is the candidate for actual tensor conversion/compression; the VLO GTN v2.2 capsule is a candidate for source-bound range selection and execution receipts. GTN1 can learn when and where to invoke those capabilities without pretending to replace them. VLO already has a concrete emitter that maps observed ranges into a .gtns binary plus manifest and checks selected slices against live HTTP 206 responses. The immediate work is to make its output a typed input to the Genomic-Algebra translator, preserving exact source pins and evidence across the conversion.
 
 This gives us a meaningful experiment: can the same GTN controller select different tensor ranges, decoders, and execution profiles from a query and a source manifest, without retraining for every checkpoint?
 
@@ -110,8 +111,9 @@ Communication is computation only when a message changes the state of a receivin
 |---|---|
 | VL-64 | Hosted-model discovery, tensor address resolution, bounded range acquisition, supported numerical operators |
 | FileVisor | Revision-pinned address spaces, resumable reads, source evidence and recovery |
-| Structural Vision | Typed observations, relation graph, uncertainty and evidence linkage |
-| Virtual Layer Observer | Active inspection and translation orchestration |
+| Structural Vision | Typed observations, relation graph, uncertainty, shared-state exchange, signed/sequenced peer admission |
+| Virtual Layer Observer | Active inspection, GTN v2.2 capsule emission, live range verification and translation orchestration |
+| VLD-Genomic-Algebra | Actual tensor-to-GenomicTensor conversion, codecs, integer ribosomes and fidelity receipts |
 | vDNA-Lang | Portable instruction semantics and ribosome conformance |
 | Virtual Layer Dynamics / E-CPU | Grounds, journals, execution continuity, resource accounting and communication fabric |
 | In-Formation-Space | Independent synthesis, experiments, counterexamples and durable cross-project context |
@@ -131,7 +133,7 @@ Train separate GTN slots for tasks such as embedding lookup, one attention proje
 Translate one narrow operation end-to-end (initially an embedding lookup or one supported linear projection). Compare exact decoded tensor values and output vectors against a reference. Extend to a layer only after the primitive passes.
 
 ### D. Cross-repository contribution cycle
-Have VL-64 publish a model-address observation, Structural Vision turn it into a typed observation, GTN learn or select an inspection policy, and Virtual Layer Dynamics record the execution and evidence receipt. A second independent consumer must replay and validate the receipt.
+Have VL-64 publish a model-address observation, Structural Vision turn it into a typed observation and contribution envelope, VLO emit a source-bound GTN v2.2 capsule, Genomic-Algebra translate the selected tensor structures, and Virtual Layer Dynamics record execution and evidence receipts. Use Structural Vision's existing shared-state compare/merge contract; where peer identity matters, admit signed/sequenced contributions through PeerTrustStore before merging. A second independent consumer must replay and validate the receipt.
 
 ### E. Formation beyond retrieval
 Once ingestion is reliable, test whether repository communication can generate a new adapter, operator, or compact genome profile from a documented gap. Require a counterexample-driven test and independent consumer validation before calling it a learned capability.
@@ -154,4 +156,4 @@ Once ingestion is reliable, test whether repository communication can generate a
 3. Add a GTN policy that maps an observer intention plus model manifest to a ranked set of tensor/range requests.
 4. Validate one exact tensor primitive against a reference implementation.
 5. Emit a portable realization receipt and replay it in an independent consumer.
-6. Publish the stable envelope/receipt contract for review by the owning repositories before broad adoption.
+6. Publish the stable envelope/receipt contract for review by the owning repositories before broad adoption. Reuse Structural Vision's shared-state and peer-trust schemas, and test VLO GTN v2.2 to VLD-Genomic-Algebra conversion before proposing a new cross-repository wire format.
