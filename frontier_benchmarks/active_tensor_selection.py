@@ -32,10 +32,10 @@ TASK_SPECS = {
 # Hidden relevance functions used to create deterministic training/evaluation
 # episodes. The genome receives only the eight candidate feature lanes.
 TASK_WEIGHTS = {
-    "embedding": (6, 2, 1, 1, 2, 1, 1, 5),
-    "attention": (6, 1, 3, 1, 2, 2, 1, 5),
-    "vision": (6, 3, 1, 1, 2, 1, 1, 5),
-    "classifier": (6, 1, 1, 2, 2, 1, 1, 5),
+    "embedding": (8, 0, 0, 0, 1, 1, 1, 1),
+    "attention": (0, 8, 0, 0, 1, 1, 1, 1),
+    "vision": (0, 0, 8, 0, 1, 1, 1, 1),
+    "classifier": (0, 0, 0, 8, 1, 1, 1, 1),
 }
 _DTYPE_BYTES = {"F32": 4, "F16": 2, "BF16": 2, "I8": 1}
 _SUPPORTED_DTYPES = frozenset({"F32", "F16", "BF16"})
@@ -79,20 +79,21 @@ def tensor_features(candidate: TensorCandidate, task: str) -> tuple[int, ...]:
     if task not in TASK_SPECS:
         raise ValueError(f"unknown tensor-selection task: {task}")
     modality, target_layer, expected_rank = TASK_SPECS[task]
-    # Keep feature magnitudes modest: the 100-byte perceptron has bounded
-    # int8 weights, so unscaled metadata magnitudes would saturate its updates.
-    role_match = 8 if candidate.role == task else -4
-    modality_match = 6 if candidate.modality == modality else -2
-    layer_affinity = max(-8, 8 - abs(candidate.layer - target_layer) * 2)
-    rank_match = 6 if len(candidate.shape) == expected_rank else -4
-    dtype_support = 6 if candidate.dtype in _SUPPORTED_DTYPES else -8
-    width_alignment = 6 if candidate.shape[-1] % 8 == 0 else -4
-    budget_fit = max(-8, min(8, 8 - candidate.byte_length // 256))
-    revision_signal = 8 if candidate.revision_verified else -8
-    return (
-        role_match, modality_match, layer_affinity, rank_match,
-        dtype_support, width_alignment, budget_fit, revision_signal,
+    # Four one-hot role lanes let separate genome slots specialize in
+    # different operator families. Remaining lanes carry modality, layer,
+    # numerical-layout, and resource/provenance evidence.
+    role_lanes = tuple(4 if candidate.role == role else -2 for role in TASKS)
+    modality_match = 4 if candidate.modality == modality else -2
+    layer_affinity = max(-4, 4 - abs(candidate.layer - target_layer))
+    format_support = (
+        4 if candidate.dtype in _SUPPORTED_DTYPES
+        and len(candidate.shape) == expected_rank
+        and candidate.shape[-1] % 8 == 0 else -4
     )
+    resource_evidence = (
+        4 if candidate.byte_length <= 4096 and candidate.revision_verified else -4
+    )
+    return (*role_lanes, modality_match, layer_affinity, format_support, resource_evidence)
 
 
 def _utility(features: tuple[int, ...], task: str) -> int:
@@ -105,11 +106,13 @@ def make_training_episode(seed: int, task: str):
         raise ValueError(f"unknown tensor-selection task: {task}")
     rng = random.Random(seed)
     candidates = []
-    roles = (*TASKS, "other")
+    decoy_roles = [role for role in (*TASKS, "other") if role != task]
+    roles = [task] + rng.sample(decoy_roles, 3)
+    rng.shuffle(roles)
     modalities = ("text", "vision", "audio", "other")
     dtypes = tuple(_DTYPE_BYTES)
     for index in range(4):
-        role = rng.choice(roles)
+        role = roles[index]
         modality = rng.choice(modalities)
         layer = rng.randint(-1, 5)
         if rng.random() < 0.7:
