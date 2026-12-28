@@ -1,4 +1,4 @@
-name: 25-peer CPU semantic memory
+name: 28-peer CPU semantic memory
 
 on:
   workflow_dispatch:
@@ -10,6 +10,7 @@ on:
       - "scripts/build_repo_semantic_index.py"
       - "scripts/query_repo_semantic_index.py"
       - "docs/REPO_SEMANTIC_MEMORY.md"
+      - "tests/test_repo_semantic_memory.py"
       - ".github/workflows/repo-semantic-memory-cpu.yml"
       - ".github/workflows/agent-improv-ci.yml"
   push:
@@ -30,11 +31,11 @@ concurrency:
 jobs:
   build-semantic-memory:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 120
     steps:
       - name: Checkout Agent Improv and sealed Gemma text weights
         uses: actions/checkout@v4
-      - name: Checkout In-Formation-Space 25-peer evidence ledger
+      - name: Checkout In-Formation-Space 28-peer evidence ledger
         uses: actions/checkout@v4
         with:
           repository: Kier73/In-Formation-Space
@@ -58,7 +59,7 @@ jobs:
             "https://huggingface.co/google/embeddinggemma-2/resolve/75c274c824f336ceab700681334ea7f15c71edb5/tokenizer.json" \
             -o "$TOKENIZER_PATH"
           echo "4d777ef5bdc1aa36227abdfb77c3e49e7b9c892d16e1b6bda41c393504828be4  $TOKENIZER_PATH" | sha256sum --check
-      - name: Select latest complete 25-peer observation epoch
+      - name: Select latest complete 28-peer schema 0.3 exchange epoch
         env:
           IFS_ROOT: ${{ github.workspace }}/In-Formation-Space
         run: |
@@ -72,12 +73,33 @@ jobs:
             fi
           done < <(find "$IFS_ROOT/exchange-ledger" -type f -name summary.json | sort -r)
           test -n "$selected"
+          python - "$selected/summary.json" <<'PY'
+          import json
+          import sys
+          from pathlib import Path
+          summary = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+          if summary.get("schema") != "kier73.repository-exchange/0.3":
+              raise SystemExit("selected exchange epoch is not schema 0.3")
+          if summary.get("peer_count") != 28 or summary.get("directed_exchange_count") != 756:
+              raise SystemExit("selected exchange epoch is not the complete 28-peer/756-message epoch")
+          if summary.get("observed_public_peers") != 28 or summary.get("unavailable_peers") != 0:
+              raise SystemExit("selected exchange epoch has unavailable or withheld peers")
+          execution = summary.get("execution") or {}
+          if not execution.get("source_commit") or not execution.get("run_id"):
+              raise SystemExit("selected exchange epoch omitted execution provenance")
+          print(f"Validated exchange epoch: {summary['peer_count']} peers, {summary['directed_exchange_count']} directed messages")
+          PY
+          echo "IFS_SUMMARY_PATH=$selected/summary.json" >> "$GITHUB_ENV"
           echo "IFS_OBSERVATIONS_PATH=$selected/observations.json" >> "$GITHUB_ENV"
+          echo "IFS_EXCHANGES_PATH=$selected/exchanges.json" >> "$GITHUB_ENV"
           echo "IFS_EPOCH_PATH=${selected#"$IFS_ROOT"/}" >> "$GITHUB_ENV"
-          echo "IFS_LEDGER_COMMIT=$(git -C "$IFS_ROOT" rev-parse HEAD)" >> "$GITHUB_ENV"
+          echo "IFS_LEDGER_COMMIT=$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["execution"]["source_commit"])' "$selected/summary.json")" >> "$GITHUB_ENV"
+          echo "IFS_LEDGER_HEAD_COMMIT=$(git -C "$IFS_ROOT" rev-parse HEAD)" >> "$GITHUB_ENV"
+          echo "IFS_EXCHANGE_RUN_ID=$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["execution"]["run_id"])' "$selected/summary.json")" >> "$GITHUB_ENV"
+          echo "IFS_EXCHANGE_RUN_URL=$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["execution"].get("run_url", ""))' "$selected/summary.json")" >> "$GITHUB_ENV"
           echo "AGENT_IMPROV_COMMIT=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
           echo "Selected complete epoch: $selected"
-      - name: Build sealed CPU semantic index from 25-peer source evidence
+      - name: Build sealed CPU semantic index from 28-peer source evidence and exchange candidates
         env:
           AGENT_IMPROV_TOKENIZER_PATH: ${{ runner.temp }}/embeddinggemma2/tokenizer.json
           REPO_SEMANTIC_INDEX_DIR: ${{ runner.temp }}/repo-semantic-index
@@ -89,11 +111,17 @@ jobs:
         run: |
           python -W error scripts/query_repo_semantic_index.py \
             --query "Find source operations that enforce invariants and verify reversible state transitions." \
-            --index-dir "$REPO_SEMANTIC_INDEX_DIR" --top-k 5
+            --index-dir "$REPO_SEMANTIC_INDEX_DIR" --top-k 5 \
+            --evidence-class source_observation --evidence-class readme_claim
+          python -W error scripts/query_repo_semantic_index.py \
+            --query "Find candidate cross-repository structural, contract and capability relationships." \
+            --index-dir "$REPO_SEMANTIC_INDEX_DIR" --top-k 5 \
+            --evidence-class lexical_candidate --evidence-class structural_candidate \
+            --evidence-class contract_candidate --evidence-class capability_handoff_candidate
       - name: Preserve semantic index, manifest and build receipt
         uses: actions/upload-artifact@v4
         with:
-          name: agent-improv-25-peer-semantic-memory-${{ github.run_id }}-${{ github.run_attempt }}
+          name: agent-improv-28-peer-semantic-memory-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/repo-semantic-index/
           if-no-files-found: error
           retention-days: 90
