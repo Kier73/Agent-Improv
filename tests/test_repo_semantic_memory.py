@@ -294,7 +294,7 @@ class RepoSemanticMemoryTests(unittest.TestCase):
             self._record("b", "owner/b", "invariant"),
         ]
         manifest = {
-            "schema": "agent-improv.repo-semantic-index.v2",
+            "schema": "agent-improv.repo-semantic-index.v3",
             "embedding_dimensions": 2,
             "vectors_file": "vectors.f32le",
             "vectors_sha256": hashlib.sha256(vector_bytes).hexdigest(),
@@ -533,7 +533,7 @@ class RepoSemanticMemoryTests(unittest.TestCase):
         source["capability_receipt_count"] = 1
         source["capability_receipts_status"] = "observed"
         manifest = {
-            "schema": "agent-improv.repo-semantic-index.v2",
+            "schema": "agent-improv.repo-semantic-index.v3",
             "source": source,
             "embedding_dimensions": 2,
             "document_count": 1,
@@ -574,7 +574,7 @@ class RepoSemanticMemoryTests(unittest.TestCase):
         source = self._source_receipt()
         source["capability_receipt_relation_count"] = 1
         manifest = {
-            "schema": "agent-improv.repo-semantic-index.v2",
+            "schema": "agent-improv.repo-semantic-index.v3",
             "source": source,
             "embedding_dimensions": 2,
             "document_count": 1,
