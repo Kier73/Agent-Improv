@@ -109,8 +109,14 @@ class AdaptiveByteModelTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             Earn(feature_dim=0, classes=2)
 
+    def test_payload_corruption_is_detected(self):
+        encoded = bytearray(compress(b"integrity-check" * 20))
+        encoded[-1] ^= 0x40
+        with self.assertRaises(ValueError):
+            decompress(encoded)
+
     def test_header_validation(self):
-        for payload in (b"", b"BAD!" + bytes(8), b"HIC1" + bytes(8) + b"x"):
+        for payload in (b"", b"BAD!" + bytes(8), b"HIC2" + bytes(12) + b"x"):
             with self.assertRaises(ValueError):
                 decompress(payload)
 
