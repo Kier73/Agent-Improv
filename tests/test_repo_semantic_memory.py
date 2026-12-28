@@ -283,13 +283,34 @@ class RepoSemanticMemoryTests(unittest.TestCase):
         }
 
     def _write_index(self, directory: Path) -> None:
-        vectors = np.asarray([[1.0, 0.0], [0.0, 1.0]], dtype="<f4")
+        vectors = np.asarray([[1.0, 0.0], [0.0, 1.0], [0.70710677, 0.70710677]], dtype="<f4")
         vector_bytes = vectors.tobytes(order="C")
         (directory / "vectors.f32le").write_bytes(vector_bytes)
         source = self._source_receipt()
+        receipt_record = self._record(
+            "c", "Kier73/temp", "capability_receipt",
+            "content_addressed_capability_receipt",
+            "content_addressed_receipt_verified_runner_unattested",
+        )
+        receipt_record.update({
+            "release_tag": "temp-anf-capability-" + "a" * 24,
+            "capability_receipt_sha256": "1" * 64,
+            "capability_receipt_asset_sha256": "2" * 64,
+            "capability_manifest_asset_sha256": "3" * 64,
+            "producer_commit": "4" * 40,
+            "producer_source_revision": "5" * 64,
+            "producer_address_fingerprint": "6" * 64,
+            "producer_model_fingerprint": "7" * 64,
+            "producer_envelope_fingerprint": "8" * 64,
+            "consumer_repository": "Kier73/Intelligent-Emulation",
+            "consumer_operation": "boolean_evidence_to_genome",
+            "heldout_count": 16,
+            "verified_samples": 4,
+        })
         records = [
             self._record("a", "owner/a", "operation"),
             self._record("b", "owner/b", "invariant"),
+            receipt_record,
         ]
         manifest = {
             "schema": "agent-improv.repo-semantic-index.v2",
@@ -354,8 +375,14 @@ class RepoSemanticMemoryTests(unittest.TestCase):
             memory = RepoSemanticMemory.load(root)
             results = memory.search([1.0, 0.0], top_k=5, evidence_classes=["source_observation"], kinds=["operation"])
             empty = memory.search([1.0, 0.0], top_k=5, evidence_classes=["capability_handoff_candidate"])
+            receipts = memory.search(
+                [1.0, 0.0], top_k=5,
+                evidence_classes=["content_addressed_capability_receipt"],
+                kinds=["capability_receipt"],
+            )
         self.assertEqual([item["document_id"] for item in results], ["a"])
         self.assertEqual(empty, [])
+        self.assertEqual([item["document_id"] for item in receipts], ["c"])
 
     def test_content_addressed_capability_receipt_is_indexed_separately(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -455,6 +482,23 @@ class RepoSemanticMemoryTests(unittest.TestCase):
             }), encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "receipt_asset_sha256"):
                 build_documents(observations, summary_path, exchanges, receipt_path)
+
+    def test_tampered_capability_receipt_digest_fails_closed(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            self._write_index(root)
+            manifest_path = root / "manifest.json"
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+            receipt = next(record for record in manifest["records"] if record["kind"] == "capability_receipt")
+            receipt["capability_receipt_sha256"] = "invalid"
+            manifest_bytes = json.dumps(manifest, sort_keys=True, indent=2).encode("utf-8")
+            manifest_path.write_bytes(manifest_bytes)
+            build_receipt_path = root / "build-receipt.json"
+            build_receipt = json.loads(build_receipt_path.read_text(encoding="utf-8"))
+            build_receipt["manifest_sha256"] = hashlib.sha256(manifest_bytes).hexdigest()
+            build_receipt_path.write_text(json.dumps(build_receipt), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "invalid capability_receipt_sha256"):
+                RepoSemanticMemory.load(root)
 
     def test_28_peer_epoch_indexes_sources_and_candidates_with_distinct_status(self):
         with tempfile.TemporaryDirectory() as temporary:
