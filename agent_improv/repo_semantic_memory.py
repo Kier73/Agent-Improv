@@ -63,6 +63,13 @@ class RepoSemanticMemory:
                 raise ValueError(f"semantic index source receipt omitted valid {field}")
         if not isinstance(source.get("claim_boundary"), str) or not source["claim_boundary"]:
             raise ValueError("semantic index omitted the exchange claim boundary")
+        receipt_count = source.get("capability_receipt_count")
+        if type(receipt_count) is not int or receipt_count < 0:
+            raise ValueError("semantic index omitted a valid capability receipt count")
+        if not _is_sha256(source.get("capability_receipts_sha256")):
+            raise ValueError("semantic index omitted the capability receipt file digest")
+        if not isinstance(source.get("capability_receipts_status"), str) or not source["capability_receipts_status"]:
+            raise ValueError("semantic index omitted capability receipt status")
         external_roles = source.get("external_peer_roles")
         if not isinstance(external_roles, dict):
             raise ValueError("semantic index omitted external peer role provenance")
@@ -113,7 +120,7 @@ class RepoSemanticMemory:
             for digest_field in (
                 "source_artifact_digest", "source_artifact_content_sha256",
                 "exchange_digest", "relation_digest", "recipient_observation_digest",
-                "source_claim_digest", "target_claim_digest",
+                "source_claim_digest", "target_claim_digest", "capability_receipts_file_sha256",
             ):
                 if record.get(digest_field) is not None and not _is_sha256(record[digest_field]):
                     raise ValueError(f"semantic index record contains invalid {digest_field}")
@@ -133,6 +140,23 @@ class RepoSemanticMemory:
                 "capability_handoff_candidate",
             } and not record.get("exchange_digest"):
                 raise ValueError("candidate record omitted its exchange digest")
+            if record["evidence_class"] == "verified_capability_receipt":
+                if record.get("kind") != "capability_receipt":
+                    raise ValueError("verified capability receipt has an unexpected document kind")
+                if record.get("interpretation_status") != "content_addressed_receipt_verified_runner_unattested":
+                    raise ValueError("capability receipt was promoted beyond its trust boundary")
+                for field in (
+                    "capability_receipt_sha256", "capability_receipt_asset_sha256",
+                    "capability_manifest_asset_sha256", "capability_receipts_file_sha256",
+                ):
+                    if not _is_sha256(record.get(field)):
+                        raise ValueError(f"capability receipt record omitted valid {field}")
+                if not isinstance(record.get("producer_commit"), str) or len(record["producer_commit"]) != 40:
+                    raise ValueError("capability receipt record omitted its pinned producer commit")
+                if not isinstance(record.get("capability_release_url"), str) or not record[
+                    "capability_release_url"
+                ].startswith("https://github.com/Kier73/Intelligent-Emulation/releases/tag/"):
+                    raise ValueError("capability receipt record omitted its release URL")
         if not np.isfinite(vectors).all():
             raise ValueError("semantic index contains non-finite values")
         norms = np.linalg.norm(vectors, axis=1)
