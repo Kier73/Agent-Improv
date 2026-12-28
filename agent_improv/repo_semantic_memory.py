@@ -13,10 +13,10 @@ EXPECTED_EXCHANGE_SCHEMA = "kier73.repository-exchange/0.3"
 EXPECTED_PEER_COUNT = 28
 EXPECTED_DIRECTED_EXCHANGES = 756
 REQUIRED_EXTERNAL_PEERS = {
-    "Kier73/math": "mathematical_research_corpus",
-    "Kier73/formal-math": "formalized_mathematics",
-    "Kier73/formal-papers": "formalized_papers_and_shared_library",
-    "Kier73/rea": "software_reverse_engineering_capability",
+    "Kier73/math": ("mathematical_research_corpus", "openai/math", "Apache-2.0"),
+    "Kier73/formal-math": ("formalized_mathematics", "anthropics/formal-math", "Apache-2.0"),
+    "Kier73/formal-papers": ("formalized_papers_and_shared_library", "google-deepmind/formal-papers", "Apache-2.0"),
+    "Kier73/rea": ("software_reverse_engineering_capability", "morluto/rea", "MIT"),
 }
 REQUIRED_RECORD_FIELDS = (
     "document_id",
@@ -66,12 +66,16 @@ class RepoSemanticMemory:
         external_roles = source.get("external_peer_roles")
         if not isinstance(external_roles, dict):
             raise ValueError("semantic index omitted external peer role provenance")
-        for repository, expected_role in REQUIRED_EXTERNAL_PEERS.items():
+        for repository, (expected_role, expected_upstream, expected_license) in REQUIRED_EXTERNAL_PEERS.items():
             item = external_roles.get(repository)
-            if not isinstance(item, dict) or item.get("repository_role") != expected_role:
+            if not isinstance(item, dict):
+                raise ValueError(f"semantic index external peer provenance missing for {repository}")
+            if item.get("repository_role") != expected_role:
                 raise ValueError(f"semantic index external peer role mismatch for {repository}")
-            if not isinstance(item.get("upstream_repository"), str) or not item["upstream_repository"]:
-                raise ValueError(f"semantic index external peer upstream missing for {repository}")
+            if item.get("upstream_repository") != expected_upstream:
+                raise ValueError(f"semantic index external peer upstream mismatch for {repository}")
+            if item.get("license_spdx_id") != expected_license or item.get("is_fork") is not True:
+                raise ValueError(f"semantic index external peer license/fork provenance mismatch for {repository}")
 
         if vectors.ndim != 2 or vectors.shape[0] != len(records):
             raise ValueError("semantic index record/vector cardinality mismatch")
