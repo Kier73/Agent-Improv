@@ -68,6 +68,32 @@ class AdaptiveByteModel:
     def score(self, data):
         return math.fsum(self.observe(int(x)) for x in data)
 
+
+    def predict_distribution(self):
+        """Return the complete 256-symbol mixture without mutating state."""
+        parent = [1.0 / 256.0] * 256
+        components = []
+        for depth, context in enumerate(self._contexts()):
+            total, counts = self.counts[depth].get(context, (0, {}))
+            escape = self.beta * len(counts)
+            denominator = total + escape
+            if denominator:
+                current = [
+                    (counts.get(symbol, 0) + escape * parent[symbol]) / denominator
+                    for symbol in range(256)
+                ]
+            else:
+                current = list(parent)
+            components.append(current)
+            parent = current
+        distribution = [
+            math.fsum(self.weights[k] * components[k][symbol]
+                      for k in range(self.max_order))
+            for symbol in range(256)
+        ]
+        normalizer = math.fsum(distribution)
+        return [p / normalizer for p in distribution]
+
     def reset(self):
         self.history.clear()
         self.weights = [1.0/self.max_order] * self.max_order
