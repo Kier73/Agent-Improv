@@ -37,7 +37,6 @@ jobs:
           name: agent-improv-vld-gtn-handoff-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             ${{ runner.temp }}/vld-gtn-handoff/embeddinggemma2-text.gtn
-            ${{ runner.temp }}/vld-gtn-handoff/embeddinggemma2-text.receipt.json
             ${{ runner.temp }}/vld-gtn-handoff/gtn_handoff_receipt.json
           if-no-files-found: error
           retention-days: 30
