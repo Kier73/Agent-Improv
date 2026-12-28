@@ -74,7 +74,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: Kier73/VLD-Genomic-Algebra
-          ref: 4d6456cf693f0ea05e5a25b3c8a3b9bc6ad2a929
+          ref: 5d4ae9bde7bd8fec3974af000e7d0986e9b189a5
           path: VLD-Genomic-Algebra
       - uses: actions/setup-python@v5
         with:
