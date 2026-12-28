@@ -26,3 +26,22 @@ The corpus is synthetic and contains substantial repetition. These results do **
 ## Artifact
 
 The complete machine-readable JSON is preserved in the workflow artifact `heuristic-compression-benchmark-52359821171-1` (artifact ID `18076438024`).
+
+## Optimized quantizer rerun
+
+- Workflow run: [52360261083](https://github.com/Kier73/Agent-Improv/actions/runs/52360261083)
+- Commit: `aab8ad677879ca660372a9d28f29acc357d183c9`
+- Artifact: `heuristic-compression-benchmark-52360261083-1` (artifact ID `18078280556`)
+- The CDF quantizer was changed from sorting 256 fractional remainders per byte to a linear cumulative-rounding pass with a positive-frequency reserve for every remaining symbol.
+
+| Corpus | Input bytes | Optimized heuristic bytes | zlib -9 | bz2 -9 | lzma -6 | Heuristic encode time |
+|---|---:|---:|---:|---:|---:|---:|
+| Repeated text | 11,264 | **73** | 99 | 132 | 156 | 4.11 s |
+| Repeated source code | 11,392 | **133** | 140 | 176 | 184 | 4.21 s |
+| Structured JSON | 9,009 | 1,738 | 2,004 | **1,698** | 1,808 | 3.18 s |
+| Seeded random bytes | 4,096 | 4,207 | **4,107** | 4,582 | 4,156 | 1.18 s |
+| Regime-switching bytes | 8,192 | 2,608 | **2,145** | 2,498 | 2,180 | 2.85 s |
+
+Compared with the first smoke run, the heuristic encoder time fell by roughly 1.7–1.8× across these fixtures. Encoded sizes remained essentially unchanged (a few bytes either way). This confirms the quantizer optimization improved runtime without changing the high-level performance picture: strong results on these repeated fixtures, mixed or weaker results on JSON/random/regime-switching data, and still far slower than native standard-library codecs.
+
+The focused CI workflow passed on this rerun, including the unit/round-trip suite, benchmark smoke run, and artifact upload. The synthetic corpus and evidence limits described above still apply.
