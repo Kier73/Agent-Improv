@@ -329,9 +329,6 @@ def _load_capability_receipts(
 
 def _load_capability_receipt_relations(path, summary, by_name, exchanges, receipts):
     """Validate receipt-to-handoff joins without erasing revision or operation gaps."""
-    if path is None:
-        candidate_path = Path(summary.get("_epoch_directory", "")) / "capability_receipt_relations.json"
-        path = candidate_path if candidate_path.is_file() else None
     if path is None or not path.exists():
         if summary.get("capability_receipt_relation_count", 0):
             raise ValueError("exchange summary declares capability receipt relations but the relation file is missing")
