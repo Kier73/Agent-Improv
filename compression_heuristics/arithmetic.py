@@ -3,10 +3,11 @@ from __future__ import annotations
 
 import bisect
 import struct
+import zlib
 
 from .byte_model import AdaptiveByteModel
 
-_MAGIC = b"HIC1"
+_MAGIC = b"HIC2"
 _TOTAL = 1 << 16
 _MASK = (1 << 32) - 1
 _HALF = 1 << 31
@@ -170,27 +171,27 @@ def compress(data, model_factory=AdaptiveByteModel):
         encoder.encode(symbol, cumulative)
         model.observe(symbol)
     payload = encoder.finish() if raw else b""
-    return _MAGIC + struct.pack(">Q", len(raw)) + payload
+    return _MAGIC + struct.pack(">QI", len(raw), zlib.crc32(raw)) + payload
 
 
 def decompress(encoded, model_factory=AdaptiveByteModel):
     """Decode a stream produced by compress; rejects unknown/truncated headers."""
     encoded = bytes(encoded)
-    if len(encoded) < 12 or encoded[:4] != _MAGIC:
+    if len(encoded) < 16 or encoded[:4] != _MAGIC:
         raise ValueError("invalid heuristic-compression header")
-    length = struct.unpack(">Q", encoded[4:12])[0]
+    length, expected_crc = struct.unpack(">QI", encoded[4:16])
     if length == 0:
-        if len(encoded) != 12:
+        if len(encoded) != 16:
             raise ValueError("unexpected payload for empty stream")
         return b""
-    if len(encoded) == 12:
+    if len(encoded) == 16:
         raise ValueError("missing arithmetic payload")
     model = model_factory()
-    decoder = _ArithmeticDecoder(encoded[12:])
+    decoder = _ArithmeticDecoder(encoded[16:])
     output = bytearray()
     for _ in range(length):
         _, cumulative = _frequencies(model.predict_distribution())
         symbol = decoder.decode(cumulative)
         output.append(symbol)
         model.observe(symbol)
-    return bytes(output)
+    result = bytes(output)\n    if zlib.crc32(result) != expected_crc:\n        raise ValueError("decoded payload checksum mismatch")\n    return result
