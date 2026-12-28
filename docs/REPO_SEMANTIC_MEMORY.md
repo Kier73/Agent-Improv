@@ -54,7 +54,7 @@ The GitHub Actions workflow is:
 It selects the latest complete exchange epoch, checks the schema and top-level counts, then the builder performs full digest and relation validation. The CPU EmbeddingGemma 2 text tower embeds the resulting documents. The workflow is scheduled hourly after the In-Formation-Space exchange pulse.
 
 The artifact contains:
-- `manifest.json`: schema `agent-improv.repo-semantic-index.v2`, typed records, source roles, upstream/license/fork provenance, exchange summary digest, summary/observation/exchange file hashes, source and candidate counts, model/tokenizer provenance and vector digest;
+- `manifest.json`: schema `agent-improv.repo-semantic-index.v3`, typed records, source roles, upstream/license/fork provenance, exchange summary digest, summary/observation/exchange file hashes, source and candidate counts, model/tokenizer provenance and vector digest;
 - `vectors.f32le`: L2-normalized 768-dimensional embeddings;
 - `build-receipt.json`: schema `agent-improv.repo-semantic-index-build.v2`, execution details and a copy of the exact source receipt, including the capability-receipt index digest and count.
 
