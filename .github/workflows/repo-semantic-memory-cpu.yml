@@ -9,6 +9,7 @@ on:
       - "scripts/query_repo_semantic_index.py"
       - "docs/REPO_SEMANTIC_MEMORY.md"
       - ".github/workflows/repo-semantic-memory-cpu.yml"
+      - ".github/workflows/agent-improv-ci.yml"
   push:
     branches: [main]
     paths:

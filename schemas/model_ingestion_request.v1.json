@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "agent-improv.model-ingestion-request.v1",
+  "title": "Agent Improv external model ingestion request",
+  "type": "object",
+  "description": "A consumer-side request that references the provider-owned GitHub model pointer contract rather than copying its schema.",
+  "properties": {
+    "model_source": {
+      "$ref": "https://raw.githubusercontent.com/Kier73/VLD-Genomic-Algebra/6dd847b5f38f1d8fa49e6243b0f347f964e33cd0/schemas/github_model_pointer_ingestion.v1.json#/$defs/model_pointer"
+    },
+    "target_format": {
+      "type": "string",
+      "const": "GTN1"
+    },
+    "receipt_required": {
+      "type": "boolean",
+      "const": true
+    }
+  },
+  "required": ["model_source", "target_format", "receipt_required"],
+  "additionalProperties": false,
+  "x-status": "contract_reference_only_no_runtime_consumer_yet"
+}
