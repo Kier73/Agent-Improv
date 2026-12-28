@@ -901,6 +901,10 @@ def main() -> None:
         Path(os.environ["IFS_CAPABILITY_RECEIPTS_PATH"])
         if os.environ.get("IFS_CAPABILITY_RECEIPTS_PATH") else None
     )
+    capability_receipt_relations_path = (
+        Path(os.environ["IFS_CAPABILITY_RECEIPT_RELATIONS_PATH"])
+        if os.environ.get("IFS_CAPABILITY_RECEIPT_RELATIONS_PATH") else None
+    )
     tokenizer_path = Path(os.environ["AGENT_IMPROV_TOKENIZER_PATH"])
     output_dir = Path(os.environ.get("REPO_SEMANTIC_INDEX_DIR", "repo-semantic-index"))
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -910,7 +914,10 @@ def main() -> None:
     if tokenizer_sha256 != expected_tokenizer_sha256:
         raise RuntimeError("tokenizer digest does not match pinned EmbeddingGemma 2 revision")
 
-    documents, source_receipt = build_documents(observations_path, summary_path, exchanges_path, capability_receipts_path)
+    documents, source_receipt = build_documents(
+        observations_path, summary_path, exchanges_path,
+        capability_receipts_path, capability_receipt_relations_path,
+    )
     source_receipt["ledger_epoch_path"] = os.environ.get("IFS_EPOCH_PATH")
     source_receipt["ledger_commit"] = os.environ.get("IFS_LEDGER_COMMIT")
     source_receipt["ledger_head_commit"] = os.environ.get("IFS_LEDGER_HEAD_COMMIT")
