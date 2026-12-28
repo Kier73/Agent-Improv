@@ -1,5 +1,7 @@
 """Heuristic compression research primitives."""
 from .byte_model import AdaptiveByteModel
 from .arithmetic import compress, decompress
+from .structure import universal_features
+from .online import Earn
 
-__all__ = ["AdaptiveByteModel", "compress", "decompress"]
+__all__ = ["AdaptiveByteModel", "compress", "decompress", "universal_features", "Earn"]
