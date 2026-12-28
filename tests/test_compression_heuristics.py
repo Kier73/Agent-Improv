@@ -138,7 +138,7 @@ class AdaptiveByteModelTests(unittest.TestCase):
 
     def test_payload_corruption_is_detected(self):
         encoded = bytearray(compress(b"integrity-check" * 20))
-        encoded[-1] ^= 0x40
+        encoded[16] ^= 0x40
         with self.assertRaises(ValueError):
             decompress(encoded)
 
