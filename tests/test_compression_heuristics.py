@@ -3,7 +3,7 @@ import unittest
 
 from compression_heuristics import AdaptiveByteModel
 from compression_heuristics.arithmetic import _frequencies, compress, decompress
-from compression_heuristics import Earn, universal_features
+from compression_heuristics import Earn, Nav, universal_features
 
 
 class AdaptiveByteModelTests(unittest.TestCase):
@@ -108,6 +108,33 @@ class AdaptiveByteModelTests(unittest.TestCase):
             universal_features([1.0, 2.0], output_dim=0)
         with self.assertRaises(ValueError):
             Earn(feature_dim=0, classes=2)
+
+    def test_nav_is_deterministic_and_learns_transitions(self):
+        a = Nav(actions=3, context_order=2, seed=17)
+        b = Nav(actions=3, context_order=2, seed=17)
+        observations = ["start", "left", "goal", "start", "right", "goal"] * 4
+        actions_a, actions_b = [], []
+        for index, observation in enumerate(observations):
+            reward = 1.0 if observation == "goal" else 0.0
+            actions_a.append(a(observation, reward))
+            actions_b.append(b(observation, reward))
+        self.assertEqual(actions_a, actions_b)
+        self.assertTrue(all(0 <= action < 3 for action in actions_a))
+        self.assertTrue(a.transitions)
+        self.assertTrue(a.rewards)
+        a.reset()
+        self.assertFalse(a.transitions)
+        self.assertIsNone(a.last_state_action)
+
+    def test_nav_validation(self):
+        for kwargs in ({"actions": 0}, {"context_order": 0}, {"discount": 1.0}):
+            with self.assertRaises(ValueError):
+                Nav(**kwargs)
+        agent = Nav()
+        with self.assertRaises(TypeError):
+            agent({"unhashable": "observation"})
+        with self.assertRaises(ValueError):
+            agent("state", float("nan"))
 
     def test_payload_corruption_is_detected(self):
         encoded = bytearray(compress(b"integrity-check" * 20))
