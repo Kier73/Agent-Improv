@@ -78,6 +78,12 @@ def verify_artifact_zip(
     expected_gtn_sha256: str = EXPECTED_GTN_SHA256,
     expected_pointer_blob_sha: str = EXPECTED_POINTER_BLOB_SHA,
     expected_model_revision: str = EXPECTED_MODEL_REVISION,
+    expected_gtn_bytes: int = EXPECTED_GTNS_BYTES,
+    expected_source_bytes: int = EXPECTED_SOURCE_BYTES,
+    expected_selected_bytes: int = EXPECTED_SELECTED_BYTES,
+    expected_total_tensors: int = 413,
+    expected_total_params: int = 271_002_648,
+    current_main_pointer_blob_sha: str | None = None,
 ) -> dict:
     actual_zip_sha = sha256_file(archive_path)
     if actual_zip_sha != expected_zip_sha256:
@@ -105,7 +111,7 @@ def verify_artifact_zip(
     actual_gtn_sha = sha256_file(gtn_path)
     if actual_gtn_sha != expected_gtn_sha256:
         raise ValueError(f"GTN digest mismatch: {actual_gtn_sha}")
-    if gtn_path.stat().st_size != EXPECTED_GTNS_BYTES:
+    if gtn_path.stat().st_size != expected_gtn_bytes:
         raise ValueError("GTN byte length differs from the pinned build")
     if source_receipt.get("output_gtn_sha256") != actual_gtn_sha:
         raise ValueError("GTN digest does not match the compiler receipt")
@@ -118,18 +124,18 @@ def verify_artifact_zip(
         raise ValueError("unexpected source repository")
     if pointer.get("git_blob_sha") != expected_pointer_blob_sha:
         raise ValueError("source pointer blob SHA mismatch")
-    current_main_blob_sha = fetch_current_main_pointer_blob()
+    current_main_blob_sha = current_main_pointer_blob_sha or fetch_current_main_pointer_blob()
     if current_main_blob_sha != expected_pointer_blob_sha:
         raise ValueError("current VLD main pointer blob SHA changed")
     if pointer.get("source", {}).get("revision") != expected_model_revision:
         raise ValueError("external model revision mismatch")
     if pointer.get("declared_model_sha256_status") != "not_verified_partial_ingestion":
         raise ValueError("whole-model digest boundary was not preserved")
-    if compiler.get("source_file_bytes") != EXPECTED_SOURCE_BYTES:
+    if compiler.get("source_file_bytes") != expected_source_bytes:
         raise ValueError("source file size differs from the pinned build")
-    if compiler.get("source_scope_raw_bytes") != EXPECTED_SELECTED_BYTES:
+    if compiler.get("source_scope_raw_bytes") != expected_selected_bytes:
         raise ValueError("selected tensor source byte count differs")
-    if compiler.get("total_tensors") != 413 or compiler.get("total_params") != 271_002_648:
+    if compiler.get("total_tensors") != expected_total_tensors or compiler.get("total_params") != expected_total_params:
         raise ValueError("selected tensor/parameter counts differ from the pinned build")
 
     handoff = {
