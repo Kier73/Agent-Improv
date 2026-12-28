@@ -1,19 +1,49 @@
-# 25-peer semantic memory
+# 28-peer semantic memory
 
 ## Purpose
 
-Agent Improv can now build a CPU semantic index over the latest complete In-Formation-Space source-observation epoch. This is an external evidence memory for the connected repository system, not a trained language generator and not a claim that repository descriptions are ground truth.
+Agent Improv builds a CPU semantic index over the versioned In-Formation-Space exchange epoch. It is an evidence-retrieval layer for the connected repository system, not a trained language generator and not a claim that repository descriptions or lexical overlaps are ground truth.
 
-## Data path
+The index now consumes both:
+- typed, source-linked repository observations; and
+- directed cross-repository exchange messages and their structural, contract and capability-handoff candidates.
 
-1. In-Formation-Space publishes an hourly exchange epoch with one profile per connected repository.
-2. Profiles contain typed source observations: operation signatures and docstrings, invariant/assertion expressions, interfaces, test evidence, workflow dependencies and schema identifiers. If a peer has no typed source artifacts in the selected epoch, its bounded README excerpt is retained as a lower-confidence `readme_excerpt_only` document with the observed README digest.
-3. The semantic-index workflow selects the latest epoch containing both `observations.json` and `exchanges.json`.
-4. Agent Improv converts each typed record into a compact text document. Repository and source-path identities remain in metadata; the embedding text contains the observed operation, invariant, interface, test or schema description.
-5. The sealed EmbeddingGemma 2 text tower embeds documents on CPU. The tokenizer revision and SHA-256 are pinned, and every loaded model shard must pass seal verification.
-6. A little-endian float32 matrix and manifest are written as a content-addressed workflow artifact.
+The two evidence families remain explicitly distinguished in every indexed record.
 
-The current source set contains at least 25 peer profiles. The index builder requires at least 25 unique peer profiles and one document per peer. A peer with no typed source artifacts may contribute only its source-linked README excerpt; this fallback is explicitly labeled and must not be treated as runtime evidence. The peer set may grow beyond 25.
+## Exchange contract and integrity
+
+The builder accepts only the current `kier73.repository-exchange/0.3` epoch with exactly **28 observed public peers** and **756 directed messages**. It rejects stale 25-peer epochs, duplicate or missing directed pairs, role mismatches, unavailable peers, and mismatched source/recipient observation references.
+
+Before indexing, it recomputes and verifies:
+- exchange-summary digest;
+- each observation digest;
+- each source-artifact bundle and artifact digest;
+- structural-profile and typed-claim digests;
+- every directed exchange digest.
+
+It also reconciles the summary's source-artifact, operation, interface, invariant, test, schema, workflow-pin, typed-claim and candidate counts against the underlying records.
+
+The four external research/capability peers retain their distinct roles and upstream identities:
+
+| Peer | Role | Upstream |
+|---|---|---|
+| `Kier73/math` | Mathematical research corpus | `openai/math` |
+| `Kier73/formal-math` | Formalized mathematics | `anthropics/formal-math` |
+| `Kier73/formal-papers` | Formalized papers and shared library | `google-deepmind/formal-papers` |
+| `Kier73/rea` | Software reverse-engineering capability | `morluto/rea` |
+
+Fork status and SPDX license identifiers are preserved. This index sees bounded repository observations and source-artifact summaries; it does **not** ingest full manuscript PDFs or raw Lean proof bodies, and it does not execute REA's local analysis tools. VL-MATH's formalization intake and the future host-side REA adapter remain separate evidence paths.
+
+## Indexed document classes
+
+1. **source_observation** — static operations, invariants, interfaces, tests, workflow pins and schema identifiers derived from source artifacts.
+2. **readme_claim** — bounded README fallback when no typed source artifact is available; explicitly marked textual and unverified.
+3. **lexical_candidate** — one directed exchange message, marked `lexical_candidate_only`.
+4. **structural_candidate** — candidate relations between source claims; not proof of semantic equivalence.
+5. **contract_candidate** — candidate interface, workflow or schema relationships; not a compatibility guarantee.
+6. **capability_handoff_candidate** — possible capability transfer; does not grant execution authority or certify compatibility.
+
+One observed epoch contained 278 source artifacts, 2,081 operations, 455 invariants, 200 interfaces, 302 test-evidence records, 106 schema contracts, 38 workflow pins, 554 typed claims, 474 lexical candidates, 1,245 structural candidates, 177 contract candidates and 5 capability handoffs. These are snapshot counts, not permanent constants.
 
 ## Build
 
@@ -21,12 +51,14 @@ The GitHub Actions workflow is:
 
 `.github/workflows/repo-semantic-memory-cpu.yml`
 
-It creates an artifact containing:
-- `manifest.json`: document metadata, source observation digest, exact ledger and Agent Improv commits, model/tokenizer provenance, and vector-file digest;
-- `vectors.f32le`: L2-normalized 768-dimensional embeddings;
-- `build-receipt.json`: execution and verification receipt.
+It selects the latest complete exchange epoch, checks the schema and top-level counts, then the builder performs full digest and relation validation. The CPU EmbeddingGemma 2 text tower embeds the resulting documents. The workflow is scheduled hourly after the In-Formation-Space exchange pulse.
 
-The index is rebuilt from the latest complete epoch; it is not silently appended to. Each artifact therefore represents a reproducible snapshot.
+The artifact contains:
+- `manifest.json`: schema `agent-improv.repo-semantic-index.v2`, typed records, source roles, upstream/license/fork provenance, exchange summary digest, summary/observation/exchange file hashes, source and candidate counts, model/tokenizer provenance and vector digest;
+- `vectors.f32le`: L2-normalized 768-dimensional embeddings;
+- `build-receipt.json`: schema `agent-improv.repo-semantic-index-build.v2`, execution details and a copy of the exact source receipt, including the capability-receipt index digest and count.
+
+The index is rebuilt from a complete epoch rather than silently appended. The receipt binds the exact In-Formation-Space source commit, workflow run, epoch path, and Agent Improv commit.
 
 ## Query
 
@@ -35,23 +67,56 @@ After building or downloading an index artifact, set:
 - `AGENT_IMPROV_TOKENIZER_PATH` to the pinned tokenizer file;
 - `AGENT_IMPROV_COMMIT` to the Agent Improv commit used to build the index, when exact model-code provenance is required.
 
-Then run:
+Search source evidence only:
 
 ```bash
 python scripts/query_repo_semantic_index.py \
   --query "Find operations that enforce invariants and verify reversible state transitions." \
   --index-dir "$REPO_SEMANTIC_INDEX_DIR" \
-  --top-k 5
+  --top-k 5 \
+  --evidence-class source_observation \
+  --evidence-class readme_claim
 ```
 
-The query path verifies the vector digest, manifest against the build receipt, dimensions, normalization, tokenizer digest and model-shard receipt before returning cosine-ranked evidence records.
+Search cross-repository candidates separately:
 
-Python callers can load the index with `RepoSemanticMemory.load(path)` and call `search(query_embedding, top_k=5)` after encoding the query with the same EmbeddingGemma 2 text tower.
+```bash
+python scripts/query_repo_semantic_index.py \
+  --query "Find candidate cross-repository structural, contract and capability relationships." \
+  --index-dir "$REPO_SEMANTIC_INDEX_DIR" \
+  --top-k 5 \
+  --evidence-class lexical_candidate \
+  --evidence-class structural_candidate \
+  --evidence-class contract_candidate \
+  --evidence-class capability_handoff_candidate
+```
+
+The query path verifies vector and manifest digests, source-receipt agreement, dimensions, normalization, tokenizer digest and model-shard receipt before ranking results. Every result includes its evidence class, status, source observation digest and relevant repository roles. Similarity is a retrieval score, not a truth score.
+
+Search content-addressed capability receipts separately:
+
+```bash
+python scripts/query_repo_semantic_index.py \
+  --query "Find verified cross-repository capabilities, their producer and consumer operations, execution evidence, and trust limitations." \
+  --index-dir "$REPO_SEMANTIC_INDEX_DIR" \
+  --top-k 5 \
+  --evidence-class verified_capability_receipt \
+  --kind capability_receipt
+```
+
+Capability receipt documents are sourced from the exchange's `capability_receipts.json`. The exchange verifies the public release asset digests and canonical receipt digest before indexing them. The semantic index preserves the producer commit, consumer operation, model/source fingerprints, release URL, held-out counts, and limitations. A content-addressed receipt is not a cryptographic attestation of the GitHub runner or proof of arbitrary external source truth.
+
+
+Python callers can load the index with `RepoSemanticMemory.load(path)` and call `search(query_embedding, top_k=5, evidence_classes=[...], kinds=[...])` after encoding the query with the same EmbeddingGemma 2 text tower.
 
 ## Boundaries and next steps
 
-- The index is text-semantic retrieval over static source observations; it does not index raw code execution traces or prove runtime behavior.
-- EmbeddingGemma 2 is a bidirectional text encoder, not an autoregressive decoder.
-- The current index is not a learned audio/vision embedding space. VLD's Q16.16 audio/vision transforms remain separate until cross-modal alignment is trained and evaluated.
-- Similarity is a ranking signal, not a truth score. Agent Improv should retain source paths, digests and test evidence when using retrieved records.
-- Next: add retrieval benchmarks with repository-disjoint query sets, integrate evidence retrieval into bounded agent episodes, and learn audio/vision-to-text alignment using paired observations.
+- Exchange and relation candidates remain candidates; no lexical overlap is promoted to semantic equivalence, causality or verification.
+- Static source observations do not prove runtime behavior.
+- The index does not yet include full paper content, raw Lean proof terms, REA runtime traces, or complete model weights.
+- The CPU README and exchange byte-language models now train against the full 28-peer schema 0.3 corpus using TEMP commit `e5edbb3b9771eb393a3d9e97d0cb1ba943094644`, with a disjoint 15/4/9 train/validation/challenge split. The corrected content-addressed release is [`byte-lm-e5edbb3b-40d7184aae8a7537-9bf6f87a9b36f3cb`](https://github.com/Kier73/In-Formation-Space/releases/tag/byte-lm-e5edbb3b-40d7184aae8a7537-9bf6f87a9b36f3cb). The earlier `byte-lm-13552f95-40d7184aae8a7537-b4f92fd3bb3a9006` release is superseded because its publisher stamped the previous trainer commit even though the training job had used the new 28-peer trainer.
+- Next: benchmark retrieval with repository-disjoint queries, connect verified VL-MATH proof receipts and REA observations as new typed evidence classes, and let bounded Agent-Improv episodes propose cross-repository experiments while retaining evidence boundaries.
+
+### Repeated source observations
+
+The builder preserves repeated source observations rather than silently collapsing them. When two records produce the same base identity, later occurrences receive deterministic collision-indexed document IDs, and the build receipt records `document_id_collision_count`. This distinguishes repeated extraction positions while retaining the original source path, artifact digest, content digest, and evidence status.

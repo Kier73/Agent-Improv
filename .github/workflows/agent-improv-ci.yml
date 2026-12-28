@@ -92,18 +92,18 @@ jobs:
       - name: Test portable Gemma model asset configuration
         working-directory: Agent-Improv
         run: python -W error -m unittest tests.test_model_assets -v
-      - name: Test digest-verified 25-peer repository semantic memory
+      - name: Test digest-verified 28-peer repository semantic memory
         working-directory: Agent-Improv
         run: python -W error -m unittest tests.test_repo_semantic_memory -v
       - name: Test digest-verified VLD GTN cross-repository handoff
         working-directory: Agent-Improv
         run: python -W error -m unittest tests.test_vld_gtn_artifact_handoff -v
-      - name: Download content-addressed CPU byte-model release
+      - name: Verify pinned 28-peer CPU byte-model release
         env:
-          MODEL_RELEASE_TAG: byte-lm-13552f95-06303dbe2fe6f3eb-b55afcd6518ba074
-          MODEL_TRAINER_COMMIT: 13552f9501067f721284791429397de2125a17c2
-          MODEL_SOURCE_EXCHANGE_RUN: "52216651647"
-          MODEL_INPUT_ARTIFACT_DIGEST: 24ce6d90f26e2b1ada57d639fc07f59cb1fe6595e552748bb750788c0758f989
+          MODEL_RELEASE_TAG: byte-lm-e5edbb3b-40d7184aae8a7537-9bf6f87a9b36f3cb
+          MODEL_TRAINER_COMMIT: e5edbb3b9771eb393a3d9e97d0cb1ba943094644
+          MODEL_SOURCE_EXCHANGE_RUN: "52366522862"
+          MODEL_INPUT_ARTIFACT_DIGEST: 859ad928c1bed568846e210d79c027edb99d15698b07ff4543097973d1c5b400
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/agent-improv-model"
@@ -148,7 +148,7 @@ jobs:
               raise SystemExit("exchange model order mismatch")
           if model.manifest()["training_state"] != "integer_counts_only":
               raise SystemExit("exchange model training-state mismatch")
-          print(f"Verified 25-peer exchange model: sha256={actual} fingerprint={model.fingerprint}")
+          print(f"Verified 28-peer exchange model: sha256={actual} fingerprint={model.fingerprint}")
           PY
       - name: Test TEMP packet bridge and published CPU model adapter
         working-directory: Agent-Improv
