@@ -124,6 +124,8 @@ def _make_epoch(root: Path, *, peer_count=28, tamper_exchange=False, role_mismat
         repository = (
             "Kier73/Intelligent-Emulation"
             if include_intelligent_emulation and index == 0
+            else "Kier73/temp"
+            if include_intelligent_emulation and index == 1
             else f"Kier73/core-{index:02d}"
         )
         role = "intelligent_emulation_runtime" if repository == "Kier73/Intelligent-Emulation" else "virtual_layer_project"
