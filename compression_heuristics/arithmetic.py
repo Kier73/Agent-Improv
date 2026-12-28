@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import bisect
+import math
 import struct
 import zlib
 
@@ -16,41 +17,33 @@ _THREE_QUARTERS = 3 << 30
 
 
 def _frequencies(probabilities):
+    """Quantize a normalized distribution to positive integer frequencies."""
     if len(probabilities) != 256:
         raise ValueError("expected 256 byte probabilities")
-    total_p = sum(probabilities)
+    if any(not math.isfinite(p) or p < 0 for p in probabilities):
+        raise ValueError("probabilities must be finite and non-negative")
+    total_p = math.fsum(probabilities)
     if not total_p > 0:
         raise ArithmeticError("probability distribution has no mass")
-    scaled = [max(1, int((p / total_p) * _TOTAL)) for p in probabilities]
-    delta = _TOTAL - sum(scaled)
-    order = sorted(range(256), key=lambda i: (
-        (probabilities[i] / total_p) * _TOTAL
-        - int((probabilities[i] / total_p) * _TOTAL), i
-    ), reverse=True)
-    if delta > 0:
-        q, r = divmod(delta, 256)
-        if q:
-            scaled = [v + q for v in scaled]
-        for i in order[:r]:
-            scaled[i] += 1
-    elif delta < 0:
-        # Remove excess from the least deserving symbols without allowing zero.
-        need = -delta
-        for i in reversed(order):
-            take = min(need, scaled[i] - 1)
-            scaled[i] -= take
-            need -= take
-            if not need:
-                break
-        if need:
-            raise ArithmeticError("cannot normalize integer frequencies")
-    cumulative = [0]
-    for value in scaled:
-        cumulative.append(cumulative[-1] + value)
-    if cumulative[-1] != _TOTAL:
-        raise ArithmeticError("integer frequency total mismatch")
-    return scaled, cumulative
 
+    # Cumulative rounding with one reserved count per remaining symbol avoids
+    # a per-symbol sort while guaranteeing a strictly increasing CDF.
+    cumulative = [0]
+    running_probability = 0.0
+    for index in range(255):
+        running_probability += probabilities[index] / total_p
+        rounded = int(running_probability * _TOTAL + 0.5)
+        lower = cumulative[-1] + 1
+        upper = _TOTAL - (255 - index)
+        cumulative.append(min(max(rounded, lower), upper))
+    cumulative.append(_TOTAL)
+    frequencies = [
+        cumulative[index + 1] - cumulative[index]
+        for index in range(256)
+    ]
+    if any(value <= 0 for value in frequencies):
+        raise ArithmeticError("frequency quantization produced a zero count")
+    return frequencies, cumulative
 
 class _BitWriter:
     def __init__(self):
