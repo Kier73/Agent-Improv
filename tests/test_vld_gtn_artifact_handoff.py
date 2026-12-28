@@ -1,15 +1,19 @@
 from __future__ import annotations
 
 import hashlib
+import io
 import json
+import os
 import tempfile
 import unittest
 import zipfile
+from unittest.mock import patch
 from pathlib import Path
 
 from scripts.fetch_vld_gtn_artifact import (
     SOURCE_REPOSITORY,
     audit_zero_float_receipt,
+    download_artifact,
     verify_artifact_zip,
 )
 
@@ -90,6 +94,35 @@ class VLDGTNHandoffTests(unittest.TestCase):
                     expected_total_params=16,
                     current_main_pointer_blob_sha="different-blob",
                 )
+
+    def test_download_requires_cross_repository_read_token(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            with patch.dict(os.environ, {}, clear=True):
+                with self.assertRaisesRegex(RuntimeError, "VLD_READ_TOKEN"):
+                    download_artifact(Path(tmp) / "artifact.zip")
+
+    def test_download_uses_cross_repository_read_token(self) -> None:
+        class Response(io.BytesIO):
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *_args):
+                self.close()
+
+        with tempfile.TemporaryDirectory() as tmp:
+            destination = Path(tmp) / "artifact.zip"
+            with patch.dict(os.environ, {"VLD_READ_TOKEN": "fine-grained-test-token"}):
+                with patch(
+                    "scripts.fetch_vld_gtn_artifact.urlopen",
+                    return_value=Response(b"zip-bytes"),
+                ) as mocked:
+                    download_artifact(destination)
+            request = mocked.call_args.args[0]
+            self.assertEqual(
+                request.get_header("Authorization"),
+                "Bearer fine-grained-test-token",
+            )
+            self.assertEqual(destination.read_bytes(), b"zip-bytes")
 
     def test_zero_float_audit_rejects_json_float_tokens(self) -> None:
         with self.assertRaisesRegex(ValueError, "floating-point JSON token"):

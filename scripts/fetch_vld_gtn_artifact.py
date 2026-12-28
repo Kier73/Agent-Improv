@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Fetch and verify a pinned VLD GTN Actions artifact from its public repository."""
+"""Fetch and verify a pinned VLD GTN Actions artifact with cross-repository read access."""
 from __future__ import annotations
 
 import argparse
 import hashlib
 import json
+import os
 import re
 import shutil
 import sys
@@ -207,6 +208,12 @@ def fetch_current_main_pointer_blob() -> str:
 
 
 def download_artifact(destination: Path) -> None:
+    token = os.environ.get("VLD_READ_TOKEN", "").strip()
+    if not token:
+        raise RuntimeError(
+            "VLD_READ_TOKEN is not configured; add a fine-grained token with "
+            "Actions: read access to Kier73/VLD-Genomic-Algebra in Agent-Improv secrets"
+        )
     url = (
         f"https://api.github.com/repos/{SOURCE_REPOSITORY}/actions/"
         f"artifacts/{SOURCE_ARTIFACT_ID}/zip"
@@ -217,6 +224,7 @@ def download_artifact(destination: Path) -> None:
             "Accept": "application/vnd.github+json",
             "X-GitHub-Api-Version": "2022-11-28",
             "User-Agent": "Agent-Improv-VLD-GTN-Handoff/1.0",
+            "Authorization": f"Bearer {token}",
         },
         method="GET",
     )
@@ -225,7 +233,7 @@ def download_artifact(destination: Path) -> None:
             shutil.copyfileobj(response, target)
     except HTTPError as exc:
         raise RuntimeError(
-            f"public Actions artifact download returned HTTP {exc.code}; "
+            f"cross-repository Actions artifact download returned HTTP {exc.code}; "
             "a durable release asset or cross-repository Actions credential may be required"
         ) from exc
     except URLError as exc:
