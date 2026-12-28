@@ -56,7 +56,7 @@ It selects the latest complete exchange epoch, checks the schema and top-level c
 The artifact contains:
 - `manifest.json`: schema `agent-improv.repo-semantic-index.v2`, typed records, source roles, upstream/license/fork provenance, exchange summary digest, summary/observation/exchange file hashes, source and candidate counts, model/tokenizer provenance and vector digest;
 - `vectors.f32le`: L2-normalized 768-dimensional embeddings;
-- `build-receipt.json`: schema `agent-improv.repo-semantic-index-build.v2`, execution details and a copy of the exact source receipt.
+- `build-receipt.json`: schema `agent-improv.repo-semantic-index-build.v2`, execution details and a copy of the exact source receipt, including the capability-receipt index digest and count.
 
 The index is rebuilt from a complete epoch rather than silently appended. The receipt binds the exact In-Formation-Space source commit, workflow run, epoch path, and Agent Improv commit.
 
@@ -92,6 +92,20 @@ python scripts/query_repo_semantic_index.py \
 ```
 
 The query path verifies vector and manifest digests, source-receipt agreement, dimensions, normalization, tokenizer digest and model-shard receipt before ranking results. Every result includes its evidence class, status, source observation digest and relevant repository roles. Similarity is a retrieval score, not a truth score.
+
+Search content-addressed capability receipts separately:
+
+```bash
+python scripts/query_repo_semantic_index.py \
+  --query "Find verified cross-repository capabilities, their producer and consumer operations, execution evidence, and trust limitations." \
+  --index-dir "$REPO_SEMANTIC_INDEX_DIR" \
+  --top-k 5 \
+  --evidence-class verified_capability_receipt \
+  --kind capability_receipt
+```
+
+Capability receipt documents are sourced from the exchange's `capability_receipts.json`. The exchange verifies the public release asset digests and canonical receipt digest before indexing them. The semantic index preserves the producer commit, consumer operation, model/source fingerprints, release URL, held-out counts, and limitations. A content-addressed receipt is not a cryptographic attestation of the GitHub runner or proof of arbitrary external source truth.
+
 
 Python callers can load the index with `RepoSemanticMemory.load(path)` and call `search(query_embedding, top_k=5, evidence_classes=[...], kinds=[...])` after encoding the query with the same EmbeddingGemma 2 text tower.
 
