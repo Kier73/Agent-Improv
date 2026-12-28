@@ -1,10 +1,6 @@
 name: VLD GTN cross-repository artifact handoff
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - ".github/requests/vld-gtn-handoff.once"
   workflow_dispatch:
 
 permissions:
