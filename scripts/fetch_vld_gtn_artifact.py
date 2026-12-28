@@ -27,7 +27,7 @@ EXPECTED_GTNS_BYTES = 149_827_840
 
 _FLOAT_TOKEN = re.compile(
     r'"(?:\\.|[^"\\])*"|'
-    r'(?P<float>-?(?:0|[1-9]\\d*)(?:\\.\\d+(?:[eE][+-]?\\d+)?|[eE][+-]?\\d+))'
+    r'(?P<float>-?(?:0|[1-9]\d*)(?:\.\d+(?:[eE][+-]?\d+)?|[eE][+-]?\d+))'
 )
 
 
@@ -118,6 +118,9 @@ def verify_artifact_zip(
         raise ValueError("unexpected source repository")
     if pointer.get("git_blob_sha") != expected_pointer_blob_sha:
         raise ValueError("source pointer blob SHA mismatch")
+    current_main_blob_sha = fetch_current_main_pointer_blob()
+    if current_main_blob_sha != expected_pointer_blob_sha:
+        raise ValueError("current VLD main pointer blob SHA changed")
     if pointer.get("source", {}).get("revision") != expected_model_revision:
         raise ValueError("external model revision mismatch")
     if pointer.get("declared_model_sha256_status") != "not_verified_partial_ingestion":
@@ -161,15 +164,40 @@ def verify_artifact_zip(
             "gtn_digest_matches_receipt": True,
             "gtn_size_matches_receipt": True,
             "receipt_zero_float_audit": True,
-            "pointer_blob_matches_main": True,
+            "pointer_blob_matches_main": current_main_blob_sha == pointer.get("git_blob_sha"),
             "whole_source_sha256": "not_verified_partial_ingestion",
         },
     }
     (output_dir / "gtn_handoff_receipt.json").write_text(
-        json.dumps(handoff, indent=2, sort_keys=True) + "\\n",
+        json.dumps(handoff, indent=2, sort_keys=True) + chr(10),
         encoding="utf-8",
     )
     return handoff
+
+
+def fetch_current_main_pointer_blob() -> str:
+    url = (
+        f"https://api.github.com/repos/{SOURCE_REPOSITORY}/contents/"
+        "model_sources/embeddinggemma2.model_source.json?ref=main"
+    )
+    request = Request(
+        url,
+        headers={
+            "Accept": "application/vnd.github+json",
+            "X-GitHub-Api-Version": "2022-11-28",
+            "User-Agent": "Agent-Improv-VLD-GTN-Handoff/1.0",
+        },
+        method="GET",
+    )
+    try:
+        with urlopen(request, timeout=30) as response:
+            data = json.load(response)
+    except (HTTPError, URLError) as exc:
+        raise RuntimeError(f"could not verify current VLD main pointer: {exc}") from exc
+    blob_sha = data.get("sha")
+    if not isinstance(blob_sha, str):
+        raise ValueError("current VLD pointer response omitted its Git blob SHA")
+    return blob_sha
 
 
 def download_artifact(destination: Path) -> None:
