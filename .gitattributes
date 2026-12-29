@@ -1,0 +1,6 @@
+teacher_free_gtn/*.py text eol=lf
+teacher_free_gtn/teacher_free_gtn_receipt.json text eol=lf
+teacher_free_gtn/patches/*.gtnp binary
+capabilities/*.capability.json text eol=lf
+tests/test_teacher_free_gtn_polyploid.py text eol=lf
+DISCOVERY_LOG_TEACHER_FREE_GTN.md text eol=lf

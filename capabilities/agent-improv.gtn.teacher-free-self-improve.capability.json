@@ -1,0 +1,267 @@
+{
+  "compatibility": {
+    "delta_patch_format": "GTNP1",
+    "envelope_schema": "vl.capability-envelope.v1",
+    "platforms": [
+      "windows",
+      "linux",
+      "darwin"
+    ],
+    "python": ">=3.11.0,<4.0.0",
+    "zero_float_runtime": true
+  },
+  "dependencies": [
+    {
+      "identity": "vld.gtn.delta-patch-repair",
+      "version_constraint": ">=1.0.0,<2.0.0"
+    }
+  ],
+  "executable_artifacts": [
+    {
+      "entrypoint": "teacher_free_gtn.remote_gtn_pipeline:capability_remote_teacher_free_self_improve",
+      "id": "remote_teacher_free_self_improve_entrypoint",
+      "kind": "python_callable",
+      "path": "teacher_free_gtn/remote_gtn_pipeline.py",
+      "pythonpath": [
+        "."
+      ],
+      "sha256": "fec979ac8062a95534f89d6dc7dee25e6414dac114462f141a4ef50f8777e911"
+    },
+    {
+      "entrypoint": "teacher_free_gtn.q16_self_improve_core",
+      "id": "q16_zero_float_core_module",
+      "kind": "python_module",
+      "path": "teacher_free_gtn/q16_self_improve_core.py",
+      "pythonpath": [
+        "."
+      ],
+      "sha256": "5503b323f987c26f3f7d49c7777df6d34faf8007e9b1e83c3867be60352b409d"
+    }
+  ],
+  "identity": "agent-improv.gtn.teacher-free-self-improve",
+  "input_contract": {
+    "additional_properties": false,
+    "properties": {
+      "domain": {
+        "enum": [
+          "domain_a",
+          "domain_b"
+        ],
+        "type": "string"
+      },
+      "k_con": {
+        "maximum": 8,
+        "minimum": 0,
+        "type": "integer"
+      },
+      "k_cone": {
+        "maximum": 6,
+        "minimum": 1,
+        "type": "integer"
+      },
+      "max_patch_bytes": {
+        "maximum": 65536,
+        "minimum": 4096,
+        "type": "integer"
+      },
+      "n_steps": {
+        "maximum": 32,
+        "minimum": 1,
+        "type": "integer"
+      }
+    },
+    "required": [
+      "domain"
+    ],
+    "type": "object"
+  },
+  "intention": {
+    "domain": "teacher-free-compressed-self-improvement",
+    "goal": "Acquire targeted compressed GTN1 loci (< 2% bytes) over HTTP-206 with strong-ETag pinning and synthesize a compact (< 64 KB) zero-float Triple-Master-Sealed GTNP1 self-improvement patch with zero BF16 weights and fail-closed adversarial rollback",
+    "operations": [
+      "acquire_remote_http206_gtn_slices",
+      "synthesize_zero_float_q16_gtnp1_patch",
+      "verify_rollback_and_bit_exact_parity"
+    ],
+    "tags": [
+      "teacher-free",
+      "zero-bf16",
+      "zero-float",
+      "gtn1",
+      "gtnp1",
+      "http-206",
+      "self-improvement",
+      "fail-closed-rollback"
+    ]
+  },
+  "invariants": [
+    {
+      "description": "Remote GTN1 acquisition transfers strictly less than 20,000 ppm (2%) of total model bytes",
+      "field": "acquisition_ratio_ppm",
+      "id": "sub_2_percent_http206_transfer",
+      "op": "lt",
+      "value": 20000
+    },
+    {
+      "description": "Zero HTTP 200 full-object GET requests allowed",
+      "field": "full_get_requests",
+      "id": "zero_full_file_gets",
+      "op": "eq",
+      "value": 0
+    },
+    {
+      "description": "Triple-Master-Sealed GTNP1 patch is strictly <= 65,536 bytes (64 KiB)",
+      "field": "patch_bytes",
+      "id": "compact_sub_64kb_gtnp1_patch",
+      "op": "le",
+      "value": 65536
+    },
+    {
+      "description": "Held-out retrieval MRR strictly improves over frozen compressed baseline",
+      "field": "improved_mrr_ppm",
+      "id": "strict_held_out_mrr_gain",
+      "op": "field_gt_field",
+      "other_field": "baseline_mrr_ppm"
+    },
+    {
+      "description": "Synthesized GTNP1 patch digest is a valid 64-hex SHA-256",
+      "field": "patch_sha256",
+      "id": "gtnp1_patch_digest_verified",
+      "op": "sha256_hex"
+    },
+    {
+      "description": "Adversarial degrading candidate is rejected fail-closed with bit-identical rollback",
+      "field": "adversarial_rollback_verified",
+      "id": "adversarial_rollback_verified",
+      "op": "eq",
+      "value": true
+    },
+    {
+      "description": "Engine runs strictly zero-float with zero BF16 weight access",
+      "field": "zero_float_verified",
+      "id": "zero_float_and_zero_bf16",
+      "op": "eq",
+      "value": true
+    },
+    {
+      "description": "Pure-integer Q16.16 core matches VLD GTNP1 and full GtnRibosome with 0 LSB drift",
+      "field": "bit_exact_parity_verified",
+      "id": "bit_exact_substrate_parity",
+      "op": "eq",
+      "value": true
+    }
+  ],
+  "output_contract": {
+    "additional_properties": false,
+    "properties": {
+      "acquisition_ratio_ppm": {
+        "maximum": 20000,
+        "minimum": 1,
+        "type": "integer"
+      },
+      "adversarial_rollback_verified": {
+        "type": "boolean"
+      },
+      "baseline_mrr_ppm": {
+        "maximum": 1000000,
+        "minimum": 0,
+        "type": "integer"
+      },
+      "bit_exact_parity_verified": {
+        "type": "boolean"
+      },
+      "bytes_fetched": {
+        "minimum": 1,
+        "type": "integer"
+      },
+      "domain": {
+        "type": "string"
+      },
+      "full_get_requests": {
+        "maximum": 0,
+        "minimum": 0,
+        "type": "integer"
+      },
+      "improved_mrr_ppm": {
+        "maximum": 1000000,
+        "minimum": 0,
+        "type": "integer"
+      },
+      "mrr_gain_ppm": {
+        "minimum": 1,
+        "type": "integer"
+      },
+      "patch_bytes": {
+        "maximum": 65536,
+        "minimum": 128,
+        "type": "integer"
+      },
+      "patch_sha256": {
+        "pattern": "^[0-9a-f]{64}$",
+        "type": "string"
+      },
+      "target_locus_sha256": {
+        "pattern": "^[0-9a-f]{64}$",
+        "type": "string"
+      },
+      "total_model_bytes": {
+        "minimum": 1,
+        "type": "integer"
+      },
+      "zero_bf16_verified": {
+        "type": "boolean"
+      },
+      "zero_float_verified": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "zero_float_verified",
+      "zero_bf16_verified",
+      "domain",
+      "bytes_fetched",
+      "total_model_bytes",
+      "acquisition_ratio_ppm",
+      "full_get_requests",
+      "patch_bytes",
+      "patch_sha256",
+      "target_locus_sha256",
+      "baseline_mrr_ppm",
+      "improved_mrr_ppm",
+      "mrr_gain_ppm",
+      "adversarial_rollback_verified",
+      "bit_exact_parity_verified"
+    ],
+    "type": "object"
+  },
+  "provenance": {
+    "author": "Agent Improv",
+    "digest_algorithm": "sha256",
+    "envelope_sha256": "87adff93b1359eb13ee5fbbfba6bef1ba6a346fef78c2927e5d4fc911b74b926",
+    "producer": "teacher_free_gtn.capability_export",
+    "source_repository": "Agent Improv",
+    "source_revision": "fa419ebb922f290f075e9c57256c4963a2f1dad2"
+  },
+  "resource_requirements": {
+    "deterministic": true,
+    "max_bytes_transferred": 4194304,
+    "max_memory_bytes": 536870912,
+    "max_wall_seconds": 60,
+    "network_policy": "loopback_only",
+    "requires_gpu": false,
+    "requires_native_rust": false
+  },
+  "schema": "vl.capability-envelope.v1",
+  "source_repository": "Agent Improv",
+  "source_revision": "fa419ebb922f290f075e9c57256c4963a2f1dad2",
+  "verification_evidence": {
+    "failed_count": 0,
+    "passed": true,
+    "seal_format": "GTNP1-SL2-Val5-SHA256",
+    "status": "verified",
+    "suite": "tests/test_teacher_free_gtn_polyploid.py",
+    "zero_bf16_verified": true,
+    "zero_float_ast_audited": true
+  },
+  "version": "1.0.0"
+}

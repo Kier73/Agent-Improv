@@ -1,0 +1,320 @@
+{
+  "compatibility": {
+    "delta_patch_format": "GTNP1",
+    "envelope_schema": "vl.capability-envelope.v1",
+    "platforms": [
+      "windows",
+      "linux",
+      "darwin"
+    ],
+    "python": ">=3.11.0,<4.0.0",
+    "zero_float_runtime": true
+  },
+  "dependencies": [
+    {
+      "identity": "agent-improv.gtn.teacher-free-self-improve",
+      "version_constraint": ">=1.0.0,<2.0.0"
+    }
+  ],
+  "executable_artifacts": [
+    {
+      "entrypoint": "teacher_free_gtn.remote_gtn_pipeline:capability_polyploid_zero_forgetting_compose",
+      "id": "polyploid_zero_forgetting_entrypoint",
+      "kind": "python_callable",
+      "path": "teacher_free_gtn/remote_gtn_pipeline.py",
+      "pythonpath": [
+        "."
+      ],
+      "sha256": "fec979ac8062a95534f89d6dc7dee25e6414dac114462f141a4ef50f8777e911"
+    },
+    {
+      "entrypoint": "teacher_free_gtn.q16_self_improve_core",
+      "id": "q16_zero_float_core_module",
+      "kind": "python_module",
+      "path": "teacher_free_gtn/q16_self_improve_core.py",
+      "pythonpath": [
+        "."
+      ],
+      "sha256": "5503b323f987c26f3f7d49c7777df6d34faf8007e9b1e83c3867be60352b409d"
+    }
+  ],
+  "identity": "agent-improv.gtn.polyploid-zero-forgetting",
+  "input_contract": {
+    "additional_properties": false,
+    "properties": {
+      "k_con": {
+        "maximum": 6,
+        "minimum": 1,
+        "type": "integer"
+      },
+      "k_cone": {
+        "maximum": 4,
+        "minimum": 1,
+        "type": "integer"
+      },
+      "max_overlap_ppm": {
+        "maximum": 100000,
+        "minimum": 1000,
+        "type": "integer"
+      },
+      "max_patch_bytes": {
+        "maximum": 65536,
+        "minimum": 4096,
+        "type": "integer"
+      },
+      "n_steps": {
+        "maximum": 32,
+        "minimum": 1,
+        "type": "integer"
+      }
+    },
+    "required": [],
+    "type": "object"
+  },
+  "intention": {
+    "domain": "polyploid-zero-forgetting-compounding",
+    "goal": "Compose two disjoint teacher-free GTNP1 domain skill patches into a compact (< 64 KB) polyploid cartridge via SAVCE Gate-2a MGS2 orthogonal subspace projection with zero forgetting, refusing naive Sheaf H^1 overlap and adversarial regressions fail-closed",
+    "operations": [
+      "synthesize_disjoint_skill_patches",
+      "compose_gate2a_orthogonal_polyploid_cartridge",
+      "audit_naive_vs_orthogonal_forgetting",
+      "verify_fail_closed_rollback_and_parity"
+    ],
+    "tags": [
+      "polyploid",
+      "zero-forgetting",
+      "savce-gate-2a",
+      "sheaf-h1",
+      "orthogonal-subspace",
+      "gtnp1",
+      "zero-float",
+      "teacher-free"
+    ]
+  },
+  "invariants": [
+    {
+      "description": "Remote GTN1 acquisition transfers strictly < 2% of total bytes with 0 full GETs",
+      "field": "acquisition_ratio_ppm",
+      "id": "sub_2_percent_http206_transfer",
+      "op": "lt",
+      "value": 20000
+    },
+    {
+      "description": "Zero HTTP 200 full-object GET requests allowed",
+      "field": "full_get_requests",
+      "id": "zero_full_file_gets",
+      "op": "eq",
+      "value": 0
+    },
+    {
+      "description": "Single-pass composed polyploid GTNP1 cartridge stays <= 65,536 bytes (64 KiB)",
+      "field": "composed_patch_bytes",
+      "id": "compact_composed_polyploid_cartridge",
+      "op": "le",
+      "value": 65536
+    },
+    {
+      "description": "Gate-2a MGS2 orthogonalized Skill B has strictly lower factor overlap than naive Skill B",
+      "field": "orth_gate2a_max_cos_ppm",
+      "id": "gate2a_orthogonal_subspace_isolation",
+      "op": "field_lt_field",
+      "other_field": "naive_gate2a_max_cos_ppm"
+    },
+    {
+      "description": "Polyploid Gate-2a composition preserves Skill A with <= 5,000 ppm forgetting (0 ppm on EG2)",
+      "field": "orth_forgetting_on_a_ppm",
+      "id": "bounded_or_zero_forgetting_on_skill_a",
+      "op": "le",
+      "value": 5000
+    },
+    {
+      "description": "Polyploid cartridge strictly outperforms baseline on Domain A, Domain B, and Pooled AB",
+      "field": "pool_ab_polyploid_mrr_ppm",
+      "id": "polyploid_beats_baseline_on_both_domains",
+      "op": "field_gt_field",
+      "other_field": "pool_ab_baseline_mrr_ppm"
+    },
+    {
+      "description": "Naive unprojected summation is refused fail-closed by Sheaf H^1 / Gate-2a verifier",
+      "field": "naive_sheaf_h1_refused",
+      "id": "naive_sheaf_h1_obstruction_refused",
+      "op": "eq",
+      "value": true
+    },
+    {
+      "description": "Adversarial degrading patch is refused and active cartridge preserved bit-identically",
+      "field": "adversarial_rollback_verified",
+      "id": "adversarial_rollback_verified",
+      "op": "eq",
+      "value": true
+    },
+    {
+      "description": "Composed GTNP1 cartridge digest is a valid 64-hex SHA-256",
+      "field": "composed_patch_sha256",
+      "id": "composed_patch_digest_verified",
+      "op": "sha256_hex"
+    }
+  ],
+  "output_contract": {
+    "additional_properties": false,
+    "properties": {
+      "acquisition_ratio_ppm": {
+        "maximum": 20000,
+        "minimum": 1,
+        "type": "integer"
+      },
+      "adversarial_rollback_verified": {
+        "type": "boolean"
+      },
+      "baseline_a_mrr_ppm": {
+        "maximum": 1000000,
+        "minimum": 0,
+        "type": "integer"
+      },
+      "baseline_b_mrr_ppm": {
+        "maximum": 1000000,
+        "minimum": 0,
+        "type": "integer"
+      },
+      "bit_exact_parity_verified": {
+        "type": "boolean"
+      },
+      "bytes_fetched": {
+        "minimum": 1,
+        "type": "integer"
+      },
+      "composed_patch_bytes": {
+        "maximum": 65536,
+        "minimum": 128,
+        "type": "integer"
+      },
+      "composed_patch_sha256": {
+        "pattern": "^[0-9a-f]{64}$",
+        "type": "string"
+      },
+      "full_get_requests": {
+        "maximum": 0,
+        "minimum": 0,
+        "type": "integer"
+      },
+      "naive_ab_a_mrr_ppm": {
+        "maximum": 1000000,
+        "minimum": 0,
+        "type": "integer"
+      },
+      "naive_forgetting_on_a_ppm": {
+        "minimum": 0,
+        "type": "integer"
+      },
+      "naive_gate2a_max_cos_ppm": {
+        "maximum": 1000000,
+        "minimum": 0,
+        "type": "integer"
+      },
+      "naive_sheaf_h1_refused": {
+        "type": "boolean"
+      },
+      "orth_forgetting_on_a_ppm": {
+        "maximum": 5000,
+        "minimum": 0,
+        "type": "integer"
+      },
+      "orth_gate2a_max_cos_ppm": {
+        "maximum": 50000,
+        "minimum": 0,
+        "type": "integer"
+      },
+      "polyploid_ab_a_mrr_ppm": {
+        "maximum": 1000000,
+        "minimum": 0,
+        "type": "integer"
+      },
+      "polyploid_ab_b_mrr_ppm": {
+        "maximum": 1000000,
+        "minimum": 0,
+        "type": "integer"
+      },
+      "pool_ab_baseline_mrr_ppm": {
+        "maximum": 1000000,
+        "minimum": 0,
+        "type": "integer"
+      },
+      "pool_ab_polyploid_mrr_ppm": {
+        "maximum": 1000000,
+        "minimum": 0,
+        "type": "integer"
+      },
+      "skill_a_mrr_ppm": {
+        "maximum": 1000000,
+        "minimum": 0,
+        "type": "integer"
+      },
+      "total_model_bytes": {
+        "minimum": 1,
+        "type": "integer"
+      },
+      "zero_bf16_verified": {
+        "type": "boolean"
+      },
+      "zero_float_verified": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "zero_float_verified",
+      "zero_bf16_verified",
+      "bytes_fetched",
+      "total_model_bytes",
+      "acquisition_ratio_ppm",
+      "full_get_requests",
+      "composed_patch_bytes",
+      "composed_patch_sha256",
+      "baseline_a_mrr_ppm",
+      "skill_a_mrr_ppm",
+      "naive_ab_a_mrr_ppm",
+      "polyploid_ab_a_mrr_ppm",
+      "baseline_b_mrr_ppm",
+      "polyploid_ab_b_mrr_ppm",
+      "pool_ab_baseline_mrr_ppm",
+      "pool_ab_polyploid_mrr_ppm",
+      "naive_forgetting_on_a_ppm",
+      "orth_forgetting_on_a_ppm",
+      "naive_gate2a_max_cos_ppm",
+      "orth_gate2a_max_cos_ppm",
+      "naive_sheaf_h1_refused",
+      "adversarial_rollback_verified",
+      "bit_exact_parity_verified"
+    ],
+    "type": "object"
+  },
+  "provenance": {
+    "author": "Agent Improv",
+    "digest_algorithm": "sha256",
+    "envelope_sha256": "47cd5002ef3cb722622484987da789b961b9e248ce3bf0daa3872e621488eb42",
+    "producer": "teacher_free_gtn.capability_export",
+    "source_repository": "Agent Improv",
+    "source_revision": "fa419ebb922f290f075e9c57256c4963a2f1dad2"
+  },
+  "resource_requirements": {
+    "deterministic": true,
+    "max_bytes_transferred": 4194304,
+    "max_memory_bytes": 536870912,
+    "max_wall_seconds": 60,
+    "network_policy": "loopback_only",
+    "requires_gpu": false,
+    "requires_native_rust": false
+  },
+  "schema": "vl.capability-envelope.v1",
+  "source_repository": "Agent Improv",
+  "source_revision": "fa419ebb922f290f075e9c57256c4963a2f1dad2",
+  "verification_evidence": {
+    "failed_count": 0,
+    "gate2a_sheaf_h1_verified": true,
+    "passed": true,
+    "status": "verified",
+    "suite": "tests/test_teacher_free_gtn_polyploid.py",
+    "zero_bf16_verified": true,
+    "zero_float_ast_audited": true
+  },
+  "version": "1.0.0"
+}
