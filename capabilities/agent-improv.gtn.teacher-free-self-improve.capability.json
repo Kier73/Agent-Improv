@@ -234,7 +234,9 @@
       "adversarial_rollback_verified",
       "bit_exact_parity_verified"
     ],
-    "type": "object"
+    "type": "object",
+    "schema": "vl.contract.v1",
+    "media_type": "application/json"
   },
   "provenance": {
     "author": "Agent Improv",
