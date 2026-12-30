@@ -241,7 +241,7 @@
   "provenance": {
     "author": "Agent Improv",
     "digest_algorithm": "sha256",
-    "envelope_sha256": "87adff93b1359eb13ee5fbbfba6bef1ba6a346fef78c2927e5d4fc911b74b926",
+    "envelope_sha256": "4d27e3b1a353d9e4ae5c70dbb1f5b787a9038d82e9d838ef6a36ebd192f23db9",
     "producer": "teacher_free_gtn.capability_export",
     "source_repository": "Agent Improv",
     "source_revision": "fa419ebb922f290f075e9c57256c4963a2f1dad2"
