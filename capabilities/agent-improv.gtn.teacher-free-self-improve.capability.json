@@ -73,7 +73,9 @@
     "required": [
       "domain"
     ],
-    "type": "object"
+    "type": "object",
+    "schema": "vl.contract.v1",
+    "media_type": "application/json"
   },
   "intention": {
     "domain": "teacher-free-compressed-self-improvement",
