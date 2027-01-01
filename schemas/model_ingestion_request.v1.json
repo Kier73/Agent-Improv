@@ -19,5 +19,5 @@
   },
   "required": ["model_source", "target_format", "receipt_required"],
   "additionalProperties": false,
-  "x-status": "contract_reference_only_no_runtime_consumer_yet"
+  "x-status": "runtime_consumer_implemented_pending_authenticated_artifact_fetch"
 }
