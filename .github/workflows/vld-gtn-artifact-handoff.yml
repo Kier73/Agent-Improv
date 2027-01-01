@@ -2,6 +2,11 @@ name: VLD GTN cross-repository artifact handoff
 
 on:
   workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: "Optional exact successful VLD run ID; blank selects the newest successful main run with an unexpired GTN artifact"
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -26,9 +31,16 @@ jobs:
       - name: Fetch VLD Actions artifact with cross-repository read token
         env:
           VLD_READ_TOKEN: ${{ secrets.VLD_READ_TOKEN }}
+          SOURCE_RUN_ID: ${{ inputs.source_run_id }}
         run: |
-          python -W error scripts/fetch_vld_gtn_artifact.py \
-            --output-dir "$RUNNER_TEMP/vld-gtn-handoff"
+          if [ -n "$SOURCE_RUN_ID" ]; then
+            python -W error scripts/fetch_vld_gtn_artifact.py \
+              --output-dir "$RUNNER_TEMP/vld-gtn-handoff" \
+              --source-run-id "$SOURCE_RUN_ID"
+          else
+            python -W error scripts/fetch_vld_gtn_artifact.py \
+              --output-dir "$RUNNER_TEMP/vld-gtn-handoff"
+          fi
       - name: Preserve fetched GTN and cross-repository handoff receipt
         uses: actions/upload-artifact@v4
         with:
