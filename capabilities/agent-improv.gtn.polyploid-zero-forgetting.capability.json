@@ -41,6 +41,7 @@
   "identity": "agent-improv.gtn.polyploid-zero-forgetting",
   "input_contract": {
     "additional_properties": false,
+    "media_type": "application/json",
     "properties": {
       "k_con": {
         "maximum": 6,
@@ -69,10 +70,9 @@
       }
     },
     "required": [],
-    "type": "object",
+    "required_fields": [],
     "schema": "vl.contract.v1",
-    "media_type": "application/json",
-    "required_fields": []
+    "type": "object"
   },
   "intention": {
     "domain": "polyploid-zero-forgetting-compounding",
@@ -160,6 +160,7 @@
   ],
   "output_contract": {
     "additional_properties": false,
+    "media_type": "application/json",
     "properties": {
       "acquisition_ratio_ppm": {
         "maximum": 20000,
@@ -288,17 +289,16 @@
       "adversarial_rollback_verified",
       "bit_exact_parity_verified"
     ],
-    "type": "object",
     "schema": "vl.contract.v1",
-    "media_type": "application/json"
+    "type": "object"
   },
   "provenance": {
     "author": "Agent Improv",
     "digest_algorithm": "sha256",
+    "envelope_sha256": "74892d9f7ed22f51a692f87ed955f8d29e8ec02ee64f7d6de25c75cac2d60c3c",
     "producer": "teacher_free_gtn.capability_export",
     "source_repository": "Agent Improv",
-    "source_revision": "fa419ebb922f290f075e9c57256c4963a2f1dad2",
-    "envelope_sha256": "74892d9f7ed22f51a692f87ed955f8d29e8ec02ee64f7d6de25c75cac2d60c3c"
+    "source_revision": "fa419ebb922f290f075e9c57256c4963a2f1dad2"
   },
   "resource_requirements": {
     "deterministic": true,
