@@ -9,7 +9,7 @@ This establishes a typed boundary for a future handoff:
 - Agent Improv can request a model source through the provider's schema rather than duplicating its definition.
 - The requested output is GTN1 with a required source-bound receipt.
 
-**Current status:** this is a static contract reference only. Agent Improv does not yet execute the VLD ingestion workflow or consume its GTN artifact. The reference is commit-pinned so future schema changes cannot silently alter the contract observed by this repository.
+**Current status:** the runtime consumer and cross-repository handoff verifier are implemented. The consumer can discover the newest successful VLD main-branch GTN artifact, or accept an exact run ID, then verify the artifact receipt against the current VLD model pointer and selected workflow-run commit. The actual authenticated artifact fetch still requires the `VLD_READ_TOKEN` repository secret with Actions: read access; this implementation does not claim that a live cross-repository fetch has completed until that workflow succeeds. The provider schema reference remains commit-pinned so future schema changes cannot silently alter the contract observed by this repository.
 
 ## Observed provider-consumer relation
 
