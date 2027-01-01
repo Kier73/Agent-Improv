@@ -368,9 +368,9 @@ def verify_artifact_zip(
             "query_free_source_locators": True,
             "pointer_blob_matches_main": current_main_blob_sha == pointer_blob_sha,
             "source_run_head_matches_pointer_commit": (
-                source_run is None or source_run.get("head_sha") == pointer.get("commit_sha")
+                source_run.get("head_sha") == pointer.get("commit_sha") if source_run else None
             ),
-            "source_model_pointer_matches_main": current_main_pointer is not None,
+            "source_model_pointer_matches_main": (current_main_pointer is not None),
             "whole_source_sha256": "not_verified_partial_ingestion",
         },
     }
@@ -522,12 +522,30 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--archive", type=Path)
+    parser.add_argument(
+        "--source-run-id",
+        type=int,
+        help="Optional exact successful VLD workflow run; defaults to newest successful main run with an unexpired GTN artifact",
+    )
     args = parser.parse_args()
     args.output_dir.mkdir(parents=True, exist_ok=True)
     archive = args.archive or (args.output_dir / "vld-gtn-artifact.zip")
+    source_run = None
+    source_artifact = None
     if args.archive is None:
-        download_artifact(archive)
-    handoff = verify_artifact_zip(archive, args.output_dir)
+        source_run, source_artifact = download_artifact(
+            archive,
+            source_run_id=args.source_run_id,
+        )
+    current_main_blob_sha, current_main_pointer = fetch_current_main_pointer()
+    handoff = verify_artifact_zip(
+        archive,
+        args.output_dir,
+        current_main_pointer_blob_sha=current_main_blob_sha,
+        current_main_pointer=current_main_pointer,
+        source_run=source_run,
+        source_artifact=source_artifact,
+    )
     print(json.dumps(handoff, indent=2, sort_keys=True))
     return 0
 
