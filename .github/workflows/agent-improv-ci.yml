@@ -22,6 +22,7 @@ on:
       - "agent_improv/**"
       - "scripts/**"
       - "tests/**"
+      - "capabilities/**"
       - ".github/workflows/agent-improv-ci.yml"
       - "README.md"
   workflow_dispatch:
