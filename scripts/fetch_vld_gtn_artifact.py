@@ -283,10 +283,12 @@ def verify_artifact_zip(
         if pointer.get("commit_sha") != source_run.get("head_sha"):
             raise ValueError("source pointer commit differs from the selected VLD workflow run")
     if source_artifact is not None:
+        if source_run is None:
+            raise ValueError("selected VLD artifact requires its workflow-run metadata")
         if source_artifact.get("expired") is not False:
             raise ValueError("selected VLD artifact is expired")
         if not str(source_artifact.get("name", "")).startswith(
-            f"github-model-pointer-gtn-{source_run.get('id') if source_run else SOURCE_RUN_ID}-"
+            f"github-model-pointer-gtn-{source_run.get('id')}-"
         ):
             raise ValueError("selected VLD artifact name is not bound to the selected run")
 
@@ -318,12 +320,12 @@ def verify_artifact_zip(
         "status": "verified",
         "source": {
             "repository": SOURCE_REPOSITORY,
-            "workflow_run_id": source_run.get("id", SOURCE_RUN_ID) if source_run else SOURCE_RUN_ID,
+            "workflow_run_id": source_run.get("id") if source_run else None,
             "workflow_run_url": source_run.get("html_url") if source_run else None,
             "workflow_run_head_sha": source_run.get("head_sha") if source_run else pointer.get("commit_sha"),
             "workflow_run_created_at": source_run.get("created_at") if source_run else None,
-            "artifact_id": source_artifact.get("id", SOURCE_ARTIFACT_ID) if source_artifact else SOURCE_ARTIFACT_ID,
-            "artifact_name": source_artifact.get("name", SOURCE_ARTIFACT_NAME) if source_artifact else SOURCE_ARTIFACT_NAME,
+            "artifact_id": source_artifact.get("id") if source_artifact else None,
+            "artifact_name": source_artifact.get("name") if source_artifact else None,
             "artifact_created_at": source_artifact.get("created_at") if source_artifact else None,
             "artifact_zip_sha256": actual_zip_sha,
             "pointer_commit": pointer.get("commit_sha"),
@@ -356,7 +358,7 @@ def verify_artifact_zip(
         "verification": {
             "artifact_zip_sha256_computed": True,
             "artifact_zip_digest_matches_expected": (
-                expected_zip_sha256 is not None and actual_zip_sha == expected_zip_sha256
+                actual_zip_sha == expected_zip_sha256 if expected_zip_sha256 is not None else None
             ),
             "gtn_digest_matches_receipt": True,
             "gtn_size_matches_receipt": True,
@@ -370,7 +372,7 @@ def verify_artifact_zip(
             "source_run_head_matches_pointer_commit": (
                 source_run.get("head_sha") == pointer.get("commit_sha") if source_run else None
             ),
-            "source_model_pointer_matches_main": (current_main_pointer is not None),
+            "source_model_pointer_matches_main": (True if current_main_pointer is not None else None),
             "whole_source_sha256": "not_verified_partial_ingestion",
         },
     }
