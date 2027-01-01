@@ -139,6 +139,38 @@ class VLDGTNHandoffTests(unittest.TestCase):
             self.assertEqual(result["source"]["artifact_id"], 88)
             self.assertTrue((root / "out" / "gtn_handoff_receipt.json").is_file())
 
+
+    def test_rejects_artifact_when_run_head_does_not_match_pointer_commit(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            archive, zip_sha, gtn_sha = self._fixture_archive(root)
+            with self.assertRaisesRegex(ValueError, "pointer commit differs"):
+                verify_artifact_zip(
+                    archive,
+                    root / "out",
+                    expected_zip_sha256=zip_sha,
+                    expected_gtn_sha256=gtn_sha,
+                    expected_pointer_blob_sha="a" * 40,
+                    expected_model_revision="d" * 40,
+                    expected_gtn_bytes=len(b"small deterministic GTN fixture"),
+                    expected_source_bytes=100,
+                    expected_selected_bytes=50,
+                    expected_total_tensors=2,
+                    expected_total_params=16,
+                    current_main_pointer_blob_sha="a" * 40,
+                    source_run={
+                        "id": 77,
+                        "head_branch": "main",
+                        "conclusion": "success",
+                        "head_sha": "f" * 40,
+                    },
+                    source_artifact={
+                        "id": 88,
+                        "name": "github-model-pointer-gtn-77-1",
+                        "expired": False,
+                    },
+                )
+
     def test_rejects_master_seal_receipt_divergence(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
