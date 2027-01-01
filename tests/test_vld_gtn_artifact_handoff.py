@@ -48,7 +48,7 @@ class VLDGTNHandoffTests(unittest.TestCase):
             "source_resolution": {
                 "requested_locator": "https://huggingface.co/google/embeddinggemma-2/resolve/dddddddddddddddddddddddddddddddddddddddd/model.safetensors",
                 "final_locator": "https://cdn.example.test/xet/object-id",
-                "redirect_chain": [[302, "https://huggingface.co/google/embeddinggemma-2/resolve/fixture-revision/model.safetensors", "https://cdn.example.test/xet/object-id"]],
+                "redirect_chain": [[302, "https://huggingface.co/google/embeddinggemma-2/resolve/dddddddddddddddddddddddddddddddddddddddd/model.safetensors", "https://cdn.example.test/xet/object-id"]],
             },
             "information_envelopes": [
                 {"source": {"uri": "https://cdn.example.test/xet/object-id"}}
@@ -213,8 +213,8 @@ class VLDGTNHandoffTests(unittest.TestCase):
                     root / "out",
                     expected_zip_sha256=zip_sha,
                     expected_gtn_sha256=gtn_sha,
-                    expected_pointer_blob_sha="fixture-blob",
-                    expected_model_revision="fixture-revision",
+                    expected_pointer_blob_sha="a" * 40,
+                    expected_model_revision="d" * 40,
                     expected_gtn_bytes=len(b"small deterministic GTN fixture"),
                     expected_source_bytes=100,
                     expected_selected_bytes=50,
