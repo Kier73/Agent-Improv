@@ -71,7 +71,8 @@
     "required": [],
     "type": "object",
     "schema": "vl.contract.v1",
-    "media_type": "application/json"
+    "media_type": "application/json",
+    "required_fields": []
   },
   "intention": {
     "domain": "polyploid-zero-forgetting-compounding",
@@ -294,10 +295,10 @@
   "provenance": {
     "author": "Agent Improv",
     "digest_algorithm": "sha256",
-    "envelope_sha256": "7325d38688ebc3fcaf24a80e78a98780073d9190d94cd3177975d635d6f76226",
     "producer": "teacher_free_gtn.capability_export",
     "source_repository": "Agent Improv",
-    "source_revision": "fa419ebb922f290f075e9c57256c4963a2f1dad2"
+    "source_revision": "fa419ebb922f290f075e9c57256c4963a2f1dad2",
+    "envelope_sha256": "74892d9f7ed22f51a692f87ed955f8d29e8ec02ee64f7d6de25c75cac2d60c3c"
   },
   "resource_requirements": {
     "deterministic": true,

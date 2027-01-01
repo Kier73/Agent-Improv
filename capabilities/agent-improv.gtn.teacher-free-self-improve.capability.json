@@ -75,7 +75,10 @@
     ],
     "type": "object",
     "schema": "vl.contract.v1",
-    "media_type": "application/json"
+    "media_type": "application/json",
+    "required_fields": [
+      "domain"
+    ]
   },
   "intention": {
     "domain": "teacher-free-compressed-self-improvement",
@@ -241,10 +244,10 @@
   "provenance": {
     "author": "Agent Improv",
     "digest_algorithm": "sha256",
-    "envelope_sha256": "4d27e3b1a353d9e4ae5c70dbb1f5b787a9038d82e9d838ef6a36ebd192f23db9",
     "producer": "teacher_free_gtn.capability_export",
     "source_repository": "Agent Improv",
-    "source_revision": "fa419ebb922f290f075e9c57256c4963a2f1dad2"
+    "source_revision": "fa419ebb922f290f075e9c57256c4963a2f1dad2",
+    "envelope_sha256": "e2b47a09efe0142e1601f00e93aa395d40382a2da5453f1eb3ec91b450a140c9"
   },
   "resource_requirements": {
     "deterministic": true,
