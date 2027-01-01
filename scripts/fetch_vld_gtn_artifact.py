@@ -189,19 +189,22 @@ def verify_artifact_zip(
     archive_path: Path,
     output_dir: Path,
     *,
-    expected_zip_sha256: str = EXPECTED_ZIP_SHA256,
-    expected_gtn_sha256: str = EXPECTED_GTN_SHA256,
-    expected_pointer_blob_sha: str = EXPECTED_POINTER_BLOB_SHA,
-    expected_model_revision: str = EXPECTED_MODEL_REVISION,
-    expected_gtn_bytes: int = EXPECTED_GTNS_BYTES,
-    expected_source_bytes: int = EXPECTED_SOURCE_BYTES,
-    expected_selected_bytes: int = EXPECTED_SELECTED_BYTES,
-    expected_total_tensors: int = 413,
-    expected_total_params: int = 271_002_648,
+    expected_zip_sha256: str | None = None,
+    expected_gtn_sha256: str | None = None,
+    expected_pointer_blob_sha: str | None = None,
+    expected_model_revision: str | None = None,
+    expected_gtn_bytes: int | None = None,
+    expected_source_bytes: int | None = None,
+    expected_selected_bytes: int | None = None,
+    expected_total_tensors: int | None = None,
+    expected_total_params: int | None = None,
     current_main_pointer_blob_sha: str | None = None,
+    current_main_pointer: dict | None = None,
+    source_run: dict | None = None,
+    source_artifact: dict | None = None,
 ) -> dict:
     actual_zip_sha = sha256_file(archive_path)
-    if actual_zip_sha != expected_zip_sha256:
+    if expected_zip_sha256 is not None and actual_zip_sha != expected_zip_sha256:
         raise ValueError(f"artifact ZIP digest mismatch: {actual_zip_sha}")
 
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -225,9 +228,9 @@ def verify_artifact_zip(
     source_receipt = audit_zero_float_receipt(receipt_text)
     audit_source_locator_privacy(source_receipt)
     actual_gtn_sha = sha256_file(gtn_path)
-    if actual_gtn_sha != expected_gtn_sha256:
+    if expected_gtn_sha256 is not None and actual_gtn_sha != expected_gtn_sha256:
         raise ValueError(f"GTN digest mismatch: {actual_gtn_sha}")
-    if gtn_path.stat().st_size != expected_gtn_bytes:
+    if expected_gtn_bytes is not None and gtn_path.stat().st_size != expected_gtn_bytes:
         raise ValueError("GTN byte length differs from the pinned build")
     if source_receipt.get("output_gtn_sha256") != actual_gtn_sha:
         raise ValueError("GTN digest does not match the compiler receipt")
@@ -243,34 +246,89 @@ def verify_artifact_zip(
     compiler = source_receipt["compiler_receipt"]
     if pointer.get("repository") != SOURCE_REPOSITORY:
         raise ValueError("unexpected source repository")
-    if pointer.get("git_blob_sha") != expected_pointer_blob_sha:
+    pointer_blob_sha = pointer.get("git_blob_sha")
+    if not isinstance(pointer_blob_sha, str) or not re.fullmatch(r"[0-9a-f]{40}", pointer_blob_sha):
+        raise ValueError("source pointer blob SHA is malformed")
+    if expected_pointer_blob_sha is not None and pointer_blob_sha != expected_pointer_blob_sha:
         raise ValueError("source pointer blob SHA mismatch")
-    current_main_blob_sha = current_main_pointer_blob_sha or fetch_current_main_pointer_blob()
-    if current_main_blob_sha != expected_pointer_blob_sha:
+
+    if current_main_pointer is None and current_main_pointer_blob_sha is None:
+        current_main_pointer_blob_sha, current_main_pointer = fetch_current_main_pointer()
+    current_main_blob_sha = current_main_pointer_blob_sha or pointer_blob_sha
+    if current_main_blob_sha != pointer_blob_sha:
         raise ValueError("current VLD main pointer blob SHA changed")
-    if pointer.get("source", {}).get("revision") != expected_model_revision:
+    if current_main_pointer is not None:
+        current_model = current_main_pointer.get("model", {})
+        current_source = current_main_pointer.get("source", {})
+        receipt_model = pointer.get("model", {})
+        receipt_source = pointer.get("source", {})
+        for field in ("name", "format", "scope"):
+            if receipt_model.get(field) != current_model.get(field):
+                raise ValueError(f"source model pointer {field} differs from current VLD main")
+        for field in ("revision", "url", "sha256"):
+            if receipt_source.get(field) != current_source.get(field):
+                raise ValueError(f"source model pointer {field} differs from current VLD main")
+
+    model_revision = pointer.get("source", {}).get("revision")
+    if not isinstance(model_revision, str) or not re.fullmatch(r"[0-9a-f]{40,64}", model_revision):
+        raise ValueError("external model revision is malformed")
+    if expected_model_revision is not None and model_revision != expected_model_revision:
         raise ValueError("external model revision mismatch")
     if pointer.get("declared_model_sha256_status") != "not_verified_partial_ingestion":
         raise ValueError("whole-model digest boundary was not preserved")
-    if compiler.get("source_file_bytes") != expected_source_bytes:
-        raise ValueError("source file size differs from the pinned build")
-    if compiler.get("source_scope_raw_bytes") != expected_selected_bytes:
-        raise ValueError("selected tensor source byte count differs")
-    if compiler.get("total_tensors") != expected_total_tensors or compiler.get("total_params") != expected_total_params:
-        raise ValueError("selected tensor/parameter counts differ from the pinned build")
+
+    if source_run is not None:
+        if source_run.get("head_branch") != "main" or source_run.get("conclusion") != "success":
+            raise ValueError("source workflow run is not a successful main-branch run")
+        if pointer.get("commit_sha") != source_run.get("head_sha"):
+            raise ValueError("source pointer commit differs from the selected VLD workflow run")
+    if source_artifact is not None:
+        if source_artifact.get("expired") is not False:
+            raise ValueError("selected VLD artifact is expired")
+        if not str(source_artifact.get("name", "")).startswith(
+            f"github-model-pointer-gtn-{source_run.get('id') if source_run else SOURCE_RUN_ID}-"
+        ):
+            raise ValueError("selected VLD artifact name is not bound to the selected run")
+
+    source_file_bytes = compiler.get("source_file_bytes")
+    selected_source_bytes = compiler.get("source_scope_raw_bytes")
+    total_tensors = compiler.get("total_tensors")
+    total_params = compiler.get("total_params")
+    for field, value in (
+        ("source_file_bytes", source_file_bytes),
+        ("source_scope_raw_bytes", selected_source_bytes),
+        ("total_tensors", total_tensors),
+        ("total_params", total_params),
+    ):
+        if type(value) is not int or value <= 0:
+            raise ValueError(f"compiler receipt {field} must be a positive integer")
+    if selected_source_bytes > source_file_bytes:
+        raise ValueError("selected source bytes exceed the source file size")
+    if expected_source_bytes is not None and source_file_bytes != expected_source_bytes:
+        raise ValueError("source file size differs from the expected build")
+    if expected_selected_bytes is not None and selected_source_bytes != expected_selected_bytes:
+        raise ValueError("selected tensor source byte count differs from the expected build")
+    if expected_total_tensors is not None and total_tensors != expected_total_tensors:
+        raise ValueError("selected tensor count differs from the expected build")
+    if expected_total_params is not None and total_params != expected_total_params:
+        raise ValueError("selected parameter count differs from the expected build")
 
     handoff = {
         "schema": "agent_improv.vld_gtn_handoff_receipt/1.0",
         "status": "verified",
         "source": {
             "repository": SOURCE_REPOSITORY,
-            "workflow_run_id": SOURCE_RUN_ID,
-            "artifact_id": SOURCE_ARTIFACT_ID,
-            "artifact_name": SOURCE_ARTIFACT_NAME,
+            "workflow_run_id": source_run.get("id", SOURCE_RUN_ID) if source_run else SOURCE_RUN_ID,
+            "workflow_run_url": source_run.get("html_url") if source_run else None,
+            "workflow_run_head_sha": source_run.get("head_sha") if source_run else pointer.get("commit_sha"),
+            "workflow_run_created_at": source_run.get("created_at") if source_run else None,
+            "artifact_id": source_artifact.get("id", SOURCE_ARTIFACT_ID) if source_artifact else SOURCE_ARTIFACT_ID,
+            "artifact_name": source_artifact.get("name", SOURCE_ARTIFACT_NAME) if source_artifact else SOURCE_ARTIFACT_NAME,
+            "artifact_created_at": source_artifact.get("created_at") if source_artifact else None,
             "artifact_zip_sha256": actual_zip_sha,
             "pointer_commit": pointer.get("commit_sha"),
-            "pointer_blob_sha": pointer.get("git_blob_sha"),
-            "model_revision": pointer.get("source", {}).get("revision"),
+            "pointer_blob_sha": pointer_blob_sha,
+            "model_revision": model_revision,
         },
         "model": {
             "name": pointer.get("model", {}).get("name"),
@@ -296,7 +354,10 @@ def verify_artifact_zip(
             "pre_seal_sha256": container_verification["pre_seal_sha256"],
         },
         "verification": {
-            "artifact_zip_digest_matches": True,
+            "artifact_zip_sha256_computed": True,
+            "artifact_zip_digest_matches_expected": (
+                expected_zip_sha256 is not None and actual_zip_sha == expected_zip_sha256
+            ),
             "gtn_digest_matches_receipt": True,
             "gtn_size_matches_receipt": True,
             "receipt_zero_float_audit": True,
@@ -305,7 +366,11 @@ def verify_artifact_zip(
             "master_val5_verified": True,
             "locus_seals_verified": True,
             "query_free_source_locators": True,
-            "pointer_blob_matches_main": current_main_blob_sha == pointer.get("git_blob_sha"),
+            "pointer_blob_matches_main": current_main_blob_sha == pointer_blob_sha,
+            "source_run_head_matches_pointer_commit": (
+                source_run is None or source_run.get("head_sha") == pointer.get("commit_sha")
+            ),
+            "source_model_pointer_matches_main": current_main_pointer is not None,
             "whole_source_sha256": "not_verified_partial_ingestion",
         },
     }
