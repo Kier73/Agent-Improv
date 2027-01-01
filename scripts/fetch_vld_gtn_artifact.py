@@ -17,7 +17,7 @@ from urllib.parse import parse_qs, urlsplit
 from urllib.request import Request, urlopen
 
 SOURCE_REPOSITORY = "Kier73/VLD-Genomic-Algebra"
-SOURCE_WORKFLOW_PATH = ".github/workflows/compile-github-model-pointer.yml"
+SOURCE_WORKFLOW_PATH = "compile-github-model-pointer.yml"
 GITHUB_API_ROOT = "https://api.github.com"
 SOURCE_RUN_ID = 52221319248
 SOURCE_ARTIFACT_ID = 18020153751
