@@ -1,6 +1,23 @@
 name: VLD GTN cross-repository artifact handoff
 
 on:
+  pull_request:
+    paths:
+      - "scripts/fetch_vld_gtn_artifact.py"
+      - "tests/test_vld_gtn_artifact_handoff.py"
+      - "schemas/model_ingestion_request.v1.json"
+      - "docs/VLD_GTN_HANDOFF.md"
+      - "docs/MODEL_INGESTION_CONTRACT.md"
+      - ".github/workflows/vld-gtn-artifact-handoff.yml"
+  push:
+    branches: [main]
+    paths:
+      - "scripts/fetch_vld_gtn_artifact.py"
+      - "tests/test_vld_gtn_artifact_handoff.py"
+      - "schemas/model_ingestion_request.v1.json"
+      - "docs/VLD_GTN_HANDOFF.md"
+      - "docs/MODEL_INGESTION_CONTRACT.md"
+      - ".github/workflows/vld-gtn-artifact-handoff.yml"
   workflow_dispatch:
     inputs:
       source_run_id:
@@ -29,6 +46,8 @@ jobs:
       - name: Test handoff verifier
         run: python -W error -m unittest tests.test_vld_gtn_artifact_handoff -v
       - name: Fetch VLD Actions artifact with cross-repository read token
+        id: fetch
+        if: github.event_name == 'workflow_dispatch'
         env:
           VLD_READ_TOKEN: ${{ secrets.VLD_READ_TOKEN }}
           SOURCE_RUN_ID: ${{ inputs.source_run_id }}
@@ -42,6 +61,7 @@ jobs:
               --output-dir "$RUNNER_TEMP/vld-gtn-handoff"
           fi
       - name: Preserve fetched GTN and cross-repository handoff receipt
+        if: steps.fetch.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
           name: agent-improv-vld-gtn-handoff-${{ github.run_id }}-${{ github.run_attempt }}
