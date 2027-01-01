@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import base64
 import hashlib
 import json
 import os
@@ -16,6 +17,8 @@ from urllib.parse import parse_qs, urlsplit
 from urllib.request import Request, urlopen
 
 SOURCE_REPOSITORY = "Kier73/VLD-Genomic-Algebra"
+SOURCE_WORKFLOW_PATH = ".github/workflows/compile-github-model-pointer.yml"
+GITHUB_API_ROOT = "https://api.github.com"
 SOURCE_RUN_ID = 52221319248
 SOURCE_ARTIFACT_ID = 18020153751
 SOURCE_ARTIFACT_NAME = "github-model-pointer-gtn-52221319248-1"
@@ -313,41 +316,119 @@ def verify_artifact_zip(
     return handoff
 
 
-def fetch_current_main_pointer_blob() -> str:
-    url = (
-        f"https://api.github.com/repos/{SOURCE_REPOSITORY}/contents/"
-        "model_sources/embeddinggemma2.model_source.json?ref=main"
-    )
-    request = Request(
-        url,
-        headers={
-            "Accept": "application/vnd.github+json",
-            "X-GitHub-Api-Version": "2022-11-28",
-            "User-Agent": "Agent-Improv-VLD-GTN-Handoff/1.0",
-        },
-        method="GET",
-    )
+def _api_get_json(url: str, token: str | None = None) -> dict:
+    headers = {
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+        "User-Agent": "Agent-Improv-VLD-GTN-Handoff/1.0",
+    }
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    request = Request(url, headers=headers, method="GET")
     try:
         with urlopen(request, timeout=30) as response:
-            data = json.load(response)
+            payload = json.load(response)
     except (HTTPError, URLError) as exc:
-        raise RuntimeError(f"could not verify current VLD main pointer: {exc}") from exc
+        raise RuntimeError(f"GitHub API request failed for {url}: {exc}") from exc
+    if not isinstance(payload, dict):
+        raise ValueError("GitHub API returned a non-object response")
+    return payload
+
+
+def discover_latest_vld_artifact(token: str, source_run_id: int | None = None) -> tuple[dict, dict]:
+    """Find the newest successful main-branch GTN artifact, skipping expired artifacts."""
+    workflow_url = (
+        f"{GITHUB_API_ROOT}/repos/{SOURCE_REPOSITORY}/actions/workflows/"
+        f"{SOURCE_WORKFLOW_PATH}/runs?branch=main&status=success&per_page=100"
+    )
+    runs_payload = _api_get_json(workflow_url, token)
+    runs = runs_payload.get("workflow_runs")
+    if not isinstance(runs, list):
+        raise ValueError("VLD workflow-runs response omitted workflow_runs")
+    if source_run_id is not None:
+        runs = [run for run in runs if isinstance(run, dict) and run.get("id") == source_run_id]
+        if not runs:
+            raise ValueError(f"requested VLD workflow run {source_run_id} was not found")
+    runs = sorted(
+        (
+            run for run in runs
+            if isinstance(run, dict)
+            and run.get("head_branch") == "main"
+            and run.get("status") == "completed"
+            and run.get("conclusion") == "success"
+            and type(run.get("id")) is int
+        ),
+        key=lambda run: (run.get("run_number", 0), run.get("created_at", "")),
+        reverse=True,
+    )
+    for run in runs:
+        run_id = run["id"]
+        artifacts_url = (
+            f"{GITHUB_API_ROOT}/repos/{SOURCE_REPOSITORY}/actions/runs/"
+            f"{run_id}/artifacts?per_page=100"
+        )
+        artifact_payload = _api_get_json(artifacts_url, token)
+        artifacts = artifact_payload.get("artifacts")
+        if not isinstance(artifacts, list):
+            raise ValueError(f"VLD run {run_id} artifact response omitted artifacts")
+        prefix = f"github-model-pointer-gtn-{run_id}-"
+        candidates = [
+            artifact for artifact in artifacts
+            if isinstance(artifact, dict)
+            and isinstance(artifact.get("id"), int)
+            and isinstance(artifact.get("name"), str)
+            and artifact["name"].startswith(prefix)
+            and artifact.get("expired") is False
+        ]
+        if candidates:
+            candidates.sort(key=lambda artifact: artifact.get("created_at", ""), reverse=True)
+            return run, candidates[0]
+        if source_run_id is not None:
+            raise ValueError(f"VLD run {run_id} has no unexpired GTN artifact")
+    raise RuntimeError("no successful main-branch VLD GTN artifact is currently available")
+
+
+def fetch_current_main_pointer() -> tuple[str, dict]:
+    url = (
+        f"{GITHUB_API_ROOT}/repos/{SOURCE_REPOSITORY}/contents/"
+        "model_sources/embeddinggemma2.model_source.json?ref=main"
+    )
+    data = _api_get_json(url)
     blob_sha = data.get("sha")
-    if not isinstance(blob_sha, str):
+    encoded = data.get("content")
+    if not isinstance(blob_sha, str) or not re.fullmatch(r"[0-9a-f]{40}", blob_sha):
         raise ValueError("current VLD pointer response omitted its Git blob SHA")
-    return blob_sha
+    if not isinstance(encoded, str) or not encoded.strip():
+        raise ValueError("current VLD pointer response omitted base64 content")
+    try:
+        pointer = json.loads(base64.b64decode(encoded).decode("utf-8"))
+    except (ValueError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise ValueError("current VLD pointer content is not valid base64 JSON") from exc
+    if not isinstance(pointer, dict):
+        raise ValueError("current VLD pointer content must be an object")
+    return blob_sha, pointer
 
 
-def download_artifact(destination: Path) -> None:
+def fetch_current_main_pointer_blob() -> str:
+    return fetch_current_main_pointer()[0]
+
+
+def download_artifact(
+    destination: Path,
+    *,
+    source_run_id: int | None = None,
+) -> tuple[dict, dict]:
     token = os.environ.get("VLD_READ_TOKEN", "").strip()
     if not token:
         raise RuntimeError(
             "VLD_READ_TOKEN is not configured; add a fine-grained token with "
             "Actions: read access to Kier73/VLD-Genomic-Algebra in Agent-Improv secrets"
         )
+    run, artifact = discover_latest_vld_artifact(token, source_run_id=source_run_id)
+    artifact_id = artifact["id"]
     url = (
-        f"https://api.github.com/repos/{SOURCE_REPOSITORY}/actions/"
-        f"artifacts/{SOURCE_ARTIFACT_ID}/zip"
+        f"{GITHUB_API_ROOT}/repos/{SOURCE_REPOSITORY}/actions/"
+        f"artifacts/{artifact_id}/zip"
     )
     request = Request(
         url,
@@ -360,15 +441,16 @@ def download_artifact(destination: Path) -> None:
         method="GET",
     )
     try:
-        with urlopen(request, timeout=120) as response, destination.open("wb") as target:
+        with urlopen(request, timeout=180) as response, destination.open("wb") as target:
             shutil.copyfileobj(response, target)
     except HTTPError as exc:
         raise RuntimeError(
             f"cross-repository Actions artifact download returned HTTP {exc.code}; "
-            "a durable release asset or cross-repository Actions credential may be required"
+            "confirm the VLD_READ_TOKEN has Actions: read permission"
         ) from exc
     except URLError as exc:
         raise RuntimeError(f"could not reach VLD Actions artifact: {exc}") from exc
+    return run, artifact
 
 
 def main() -> int:
