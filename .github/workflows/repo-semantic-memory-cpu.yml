@@ -95,6 +95,9 @@ jobs:
           if [ -s "$selected/capability_receipts.json" ]; then
             echo "IFS_CAPABILITY_RECEIPTS_PATH=$selected/capability_receipts.json" >> "$GITHUB_ENV"
           fi
+          if [ -s "$selected/capability_receipt_relations.json" ]; then
+            echo "IFS_CAPABILITY_RECEIPT_RELATIONS_PATH=$selected/capability_receipt_relations.json" >> "$GITHUB_ENV"
+          fi
           echo "IFS_EPOCH_PATH=${selected#"$IFS_ROOT"/}" >> "$GITHUB_ENV"
           echo "IFS_LEDGER_COMMIT=$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["execution"]["source_commit"])' "$selected/summary.json")" >> "$GITHUB_ENV"
           echo "IFS_LEDGER_HEAD_COMMIT=$(git -C "$IFS_ROOT" rev-parse HEAD)" >> "$GITHUB_ENV"
@@ -115,16 +118,24 @@ jobs:
           python -W error scripts/query_repo_semantic_index.py \
             --query "Find source operations that enforce invariants and verify reversible state transitions." \
             --index-dir "$REPO_SEMANTIC_INDEX_DIR" --top-k 5 \
-            --evidence-class source_observation --evidence-class readme_claim
+            --evidence-class source_observation --evidence-class readme_claim \
+            --output "$REPO_SEMANTIC_INDEX_DIR/query-results/invariants.json"
           python -W error scripts/query_repo_semantic_index.py \
             --query "Find candidate cross-repository structural, contract and capability relationships." \
             --index-dir "$REPO_SEMANTIC_INDEX_DIR" --top-k 5 \
             --evidence-class lexical_candidate --evidence-class structural_candidate \
-            --evidence-class contract_candidate --evidence-class capability_handoff_candidate
+            --evidence-class contract_candidate --evidence-class capability_handoff_candidate \
+            --output "$REPO_SEMANTIC_INDEX_DIR/query-results/candidates.json"
           python -W error scripts/query_repo_semantic_index.py \
             --query "Find verified content-addressed cross-repository capabilities, their producer and consumer operations, execution evidence, and trust limitations." \
             --index-dir "$REPO_SEMANTIC_INDEX_DIR" --top-k 5 \
-            --evidence-class verified_capability_receipt --kind capability_receipt
+            --evidence-class verified_capability_receipt --kind capability_receipt \
+            --output "$REPO_SEMANTIC_INDEX_DIR/query-results/verified-capabilities.json"
+          python -W error scripts/query_repo_semantic_index.py \
+            --query "Find capability receipt relations where an earlier verified execution matches the repository pair and schema but not the current producer revision or consumer operation." \
+            --index-dir "$REPO_SEMANTIC_INDEX_DIR" --top-k 10 \
+            --evidence-class capability_receipt_relation --kind capability_receipt_relation \
+            --output "$REPO_SEMANTIC_INDEX_DIR/query-results/receipt-revision-gaps.json"
       - name: Preserve semantic index, manifest and build receipt
         uses: actions/upload-artifact@v4
         with:

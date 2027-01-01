@@ -327,9 +327,111 @@ def _load_capability_receipts(
     return data, sha256_bytes(raw)
 
 
+def _load_capability_receipt_relations(path, summary, by_name, exchanges, receipts):
+    """Validate receipt-to-handoff joins without erasing revision or operation gaps."""
+    if path is None or not path.exists():
+        if summary.get("capability_receipt_relation_count", 0):
+            raise ValueError("exchange summary declares capability receipt relations but the relation file is missing")
+        return [], sha256_bytes(canonical_json([]))
+    raw = path.read_bytes()
+    if len(raw) > 2_000_000:
+        raise ValueError("capability receipt relation index exceeds the size limit")
+    relations = json.loads(raw)
+    if not isinstance(relations, list):
+        raise ValueError("capability receipt relation index must be a JSON array")
+    if summary.get("capability_receipt_relation_count", 0) != len(relations):
+        raise ValueError("exchange summary capability receipt relation count mismatch")
+    receipts_by_tag = {item.get("tag"): item for item in receipts if isinstance(item, dict)}
+    handoffs, attached = {}, []
+    for exchange in exchanges:
+        for handoff in as_list(exchange.get("capability_handoffs")):
+            if isinstance(handoff.get("candidate_digest"), str):
+                candidate_body = {key: value for key, value in handoff.items() if key != "candidate_digest"}
+                if sha256_bytes(canonical_json(candidate_body)) != handoff["candidate_digest"]:
+                    raise ValueError("capability handoff candidate digest mismatch")
+                handoffs[handoff["candidate_digest"]] = (handoff, exchange)
+        attached.extend(as_list(exchange.get("capability_receipt_relations")))
+    if canonical_json(attached) != canonical_json(relations):
+        raise ValueError("capability receipt relation file disagrees with directed exchanges")
+    seen = set()
+    for relation in relations:
+        if not isinstance(relation, dict):
+            raise ValueError("capability receipt relation index contains a non-object item")
+        relation_digest = relation.get("relation_digest")
+        if not isinstance(relation_digest, str) or re.fullmatch(r"[0-9a-f]{64}", relation_digest) is None:
+            raise ValueError("capability receipt relation digest is invalid")
+        body = {key: value for key, value in relation.items() if key != "relation_digest"}
+        if sha256_bytes(canonical_json(body)) != relation_digest:
+            raise ValueError("capability receipt relation digest mismatch")
+        if relation_digest in seen:
+            raise ValueError("capability receipt relation index contains duplicate digests")
+        seen.add(relation_digest)
+        if relation.get("relation") != "capability_receipt_context_candidate":
+            raise ValueError("capability receipt relation has an unsupported type")
+        source, target = relation.get("source"), relation.get("target")
+        if source not in by_name or target not in by_name:
+            raise ValueError("capability receipt relation references a peer outside the 28-peer epoch")
+        handoff_digest = relation.get("handoff_candidate_digest")
+        if handoff_digest not in handoffs:
+            raise ValueError("capability receipt relation does not reference an observed handoff candidate")
+        handoff, exchange = handoffs[handoff_digest]
+        for relation_field, handoff_field in (
+            ("source", "source"), ("target", "target"), ("schema_id", "schema_id"),
+            ("candidate_pinned_ref", "pinned_ref"), ("candidate_target_operation", "target_operation"),
+        ):
+            if relation.get(relation_field) != handoff.get(handoff_field):
+                raise ValueError(f"capability receipt relation {relation_field} disagrees with its handoff")
+        if exchange.get("source") != source or exchange.get("recipient") != target:
+            raise ValueError("capability receipt relation handoff belongs to a different directed exchange")
+        producer_commit, candidate_pin = relation.get("producer_commit"), relation.get("candidate_pinned_ref")
+        consumer_operation, candidate_operation = relation.get("receipt_consumer_operation"), relation.get("candidate_target_operation")
+        if not isinstance(producer_commit, str) or re.fullmatch(r"[0-9a-f]{40}", producer_commit) is None:
+            raise ValueError("capability receipt relation producer commit is not pinned")
+        if not isinstance(candidate_pin, str) or re.fullmatch(r"[0-9a-f]{40}", candidate_pin) is None:
+            raise ValueError("capability receipt relation candidate pin is not pinned")
+        if not isinstance(consumer_operation, str) or not consumer_operation or not isinstance(candidate_operation, str) or not candidate_operation:
+            raise ValueError("capability receipt relation omitted an operation identity")
+        if relation.get("producer_commit_matches_candidate_pin") is not (producer_commit == candidate_pin):
+            raise ValueError("capability receipt relation producer revision comparison is inconsistent")
+        if relation.get("consumer_operation_matches_candidate") is not (consumer_operation == candidate_operation):
+            raise ValueError("capability receipt relation consumer operation comparison is inconsistent")
+        exact = producer_commit == candidate_pin and consumer_operation == candidate_operation
+        expected_status = "receipt_identity_matches_candidate_runner_unattested" if exact else "historical_receipt_context_candidate_not_revision_or_operation_equivalent"
+        if relation.get("interpretation_status") != expected_status:
+            raise ValueError("capability receipt relation interpretation status overstates or misstates identity")
+        if relation.get("receipt_interpretation_status") != "content_addressed_receipt_verified_runner_unattested":
+            raise ValueError("capability receipt relation references a receipt outside its trust boundary")
+        tag = relation.get("receipt_tag")
+        if not isinstance(tag, str) or re.fullmatch(r"temp-anf-capability-[0-9a-f]{24}", tag) is None:
+            raise ValueError("capability receipt relation tag is not content-addressed")
+        if relation.get("receipt_release_url") != f"https://github.com/Kier73/Intelligent-Emulation/releases/tag/{tag}":
+            raise ValueError("capability receipt relation release URL does not match its tag")
+        if not isinstance(relation.get("receipt_sha256"), str) or re.fullmatch(r"[0-9a-f]{64}", relation["receipt_sha256"]) is None:
+            raise ValueError("capability receipt relation receipt digest is invalid")
+        receipt = receipts_by_tag.get(tag)
+        if receipt is None:
+            raise ValueError("capability receipt relation references a receipt absent from the verified receipt index")
+        if receipt.get("receipt_sha256") != relation.get("receipt_sha256"):
+            raise ValueError("capability receipt relation digest disagrees with the verified receipt")
+        producer = receipt.get("producer") or {}
+        consumer = receipt.get("consumer") or {}
+        if (
+            producer.get("repository") != source
+            or consumer.get("repository") != target
+            or producer.get("schema") != relation.get("schema_id")
+            or producer.get("commit") != producer_commit
+            or consumer.get("operation") != consumer_operation
+        ):
+            raise ValueError("capability receipt relation identity disagrees with the verified receipt")
+        if relation.get("receipt_heldout_passed") is not True or relation.get("receipt_independent_execution") is not True:
+            raise ValueError("capability receipt relation omitted successful declared checks")
+    return relations, sha256_bytes(raw)
+
+
 def build_documents(
     observations_path: Path, summary_path: Path, exchanges_path: Path,
     capability_receipts_path: Path | None = None,
+    capability_receipt_relations_path: Path | None = None,
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     profiles, by_name, exchanges, summary = _validate_exchange_epoch(
         observations_path, summary_path, exchanges_path
@@ -341,6 +443,18 @@ def build_documents(
     capability_receipts, capability_receipts_sha256 = _load_capability_receipts(
         capability_receipts_path, summary, by_name
     )
+    if capability_receipt_relations_path is None:
+        candidate_path = observations_path.with_name("capability_receipt_relations.json")
+        if candidate_path.exists():
+            capability_receipt_relations_path = candidate_path
+    capability_receipt_relations, capability_receipt_relations_sha256 = _load_capability_receipt_relations(
+        capability_receipt_relations_path, summary, by_name, exchanges, capability_receipts.get("items", [])
+    )
+    handoff_exchange_digests = {
+        handoff.get("candidate_digest"): exchange["exchange_digest"]
+        for exchange in exchanges
+        for handoff in as_list(exchange.get("capability_handoffs"))
+    }
     records: list[dict[str, Any]] = []
     texts: list[str] = []
     artifact_count = 0
@@ -597,6 +711,61 @@ def build_documents(
                 },
             )
 
+    for relation in capability_receipt_relations:
+        source = relation["source"]
+        target = relation["target"]
+        profile = by_name[source]
+        recipient = by_name[target]
+        relation_digest = relation["relation_digest"]
+        exchange_digest = handoff_exchange_digests[relation["handoff_candidate_digest"]]
+        text = (
+            f"Capability receipt context relation from {source} to {target}. "
+            f"Schema: {relation['schema_id']}. Producer commit: {relation['producer_commit']}; "
+            f"candidate pin: {relation['candidate_pinned_ref']}; "
+            f"revision match: {relation['producer_commit_matches_candidate_pin']}. "
+            f"Receipt consumer operation: {relation['receipt_consumer_operation']}; "
+            f"candidate operation: {relation['candidate_target_operation']}; "
+            f"operation match: {relation['consumer_operation_matches_candidate']}. "
+            f"Held-out checks passed: {relation['receipt_heldout_passed']}; "
+            f"independent execution recorded: {relation['receipt_independent_execution']}. "
+            f"Interpretation: {relation['interpretation_status']}. "
+            f"Release: {relation['receipt_release_url']}. "
+            f"Limitations: {'; '.join(relation.get('limitations', []))}."
+        )
+        add(
+            profile,
+            f"exchange-ledger/capability_receipt_relations.json#{relation_digest}",
+            "capability_receipt_relation",
+            "capability_receipt_relation",
+            relation["interpretation_status"],
+            text,
+            interpretation_status=relation["interpretation_status"],
+            extra={
+                "recipient_repository": target,
+                "recipient_role": recipient.get("repository_role"),
+                "recipient_upstream_repository": recipient.get("upstream_repository"),
+                "recipient_license_spdx_id": recipient.get("license_spdx_id"),
+                "recipient_observation_digest": recipient.get("observation_digest"),
+                "exchange_digest": exchange_digest,
+                "relation_digest": relation_digest,
+                "handoff_candidate_digest": relation["handoff_candidate_digest"],
+                "schema_id": relation["schema_id"],
+                "capability_release_tag": relation["receipt_tag"],
+                "capability_release_url": relation["receipt_release_url"],
+                "capability_receipt_sha256": relation["receipt_sha256"],
+                "producer_commit": relation["producer_commit"],
+                "candidate_pinned_ref": relation["candidate_pinned_ref"],
+                "producer_commit_matches_candidate_pin": relation["producer_commit_matches_candidate_pin"],
+                "receipt_consumer_operation": relation["receipt_consumer_operation"],
+                "candidate_target_operation": relation["candidate_target_operation"],
+                "consumer_operation_matches_candidate": relation["consumer_operation_matches_candidate"],
+                "receipt_heldout_passed": relation["receipt_heldout_passed"],
+                "receipt_independent_execution": relation["receipt_independent_execution"],
+                "capability_receipt_relations_file_sha256": capability_receipt_relations_sha256,
+                "limitations": relation.get("limitations", []),
+            },
+        )
+
     for item in capability_receipts.get("items", []):
         producer = item["producer"]
         consumer = item["consumer"]
@@ -653,7 +822,7 @@ def build_documents(
         raise ValueError("source observations produced no semantic documents")
 
     source_artifact_count = sum(int((profile.get("source_artifacts") or {}).get("file_count", 0)) for profile in profiles)
-    candidate_count = sum(record["evidence_class"] in {"lexical_candidate", "structural_candidate", "contract_candidate", "capability_handoff_candidate"} for record in records)
+    candidate_count = sum(record["evidence_class"] in {"lexical_candidate", "structural_candidate", "contract_candidate", "capability_handoff_candidate", "capability_receipt_relation"} for record in records)
     receipt = {
         "exchange_schema": summary["schema"],
         "peer_count": EXPECTED_PEER_COUNT,
@@ -679,6 +848,8 @@ def build_documents(
         "capability_receipt_count": len(capability_receipts.get("items", [])),
         "capability_receipts_status": capability_receipts.get("status", "not_configured"),
         "capability_receipts_sha256": capability_receipts_sha256,
+        "capability_receipt_relation_count": len(capability_receipt_relations),
+        "capability_receipt_relations_sha256": capability_receipt_relations_sha256,
         "source_counts": {
             key: summary.get(key)
             for key in (
@@ -687,6 +858,8 @@ def build_documents(
                 "source_schema_contract_count", "source_workflow_pin_count",
                 "typed_claim_count", "lexical_candidate_count", "structural_candidate_count",
                 "contract_candidate_count", "capability_handoff_candidate_count",
+                "capability_receipt_relation_count", "capability_receipt_relation_exact_match_count",
+                "capability_receipt_relation_historical_count",
             )
         },
         "profile_count": len(profiles),
@@ -695,6 +868,7 @@ def build_documents(
         "document_id_collision_count": document_id_collision_count,
         "candidate_document_count": candidate_count,
         "verified_capability_receipt_document_count": sum(record["kind"] == "capability_receipt" for record in records),
+        "capability_receipt_relation_document_count": sum(record["kind"] == "capability_receipt_relation" for record in records),
         "documents_by_repository": {
             repository: sum(1 for record in records if record["repository"] == repository)
             for repository in sorted(repositories)
@@ -724,6 +898,10 @@ def main() -> None:
         Path(os.environ["IFS_CAPABILITY_RECEIPTS_PATH"])
         if os.environ.get("IFS_CAPABILITY_RECEIPTS_PATH") else None
     )
+    capability_receipt_relations_path = (
+        Path(os.environ["IFS_CAPABILITY_RECEIPT_RELATIONS_PATH"])
+        if os.environ.get("IFS_CAPABILITY_RECEIPT_RELATIONS_PATH") else None
+    )
     tokenizer_path = Path(os.environ["AGENT_IMPROV_TOKENIZER_PATH"])
     output_dir = Path(os.environ.get("REPO_SEMANTIC_INDEX_DIR", "repo-semantic-index"))
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -733,7 +911,10 @@ def main() -> None:
     if tokenizer_sha256 != expected_tokenizer_sha256:
         raise RuntimeError("tokenizer digest does not match pinned EmbeddingGemma 2 revision")
 
-    documents, source_receipt = build_documents(observations_path, summary_path, exchanges_path, capability_receipts_path)
+    documents, source_receipt = build_documents(
+        observations_path, summary_path, exchanges_path,
+        capability_receipts_path, capability_receipt_relations_path,
+    )
     source_receipt["ledger_epoch_path"] = os.environ.get("IFS_EPOCH_PATH")
     source_receipt["ledger_commit"] = os.environ.get("IFS_LEDGER_COMMIT")
     source_receipt["ledger_head_commit"] = os.environ.get("IFS_LEDGER_HEAD_COMMIT")
@@ -794,7 +975,7 @@ def main() -> None:
         records.append(record)
 
     manifest = {
-        "schema": "agent-improv.repo-semantic-index.v2",
+        "schema": "agent-improv.repo-semantic-index.v3",
         "model": "google/embeddinggemma-2",
         "model_role": "bidirectional_text_embedding_encoder",
         "embedding_dimensions": 768,

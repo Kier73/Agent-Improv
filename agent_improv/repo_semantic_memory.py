@@ -3,12 +3,13 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 
-EXPECTED_SCHEMA = "agent-improv.repo-semantic-index.v2"
+EXPECTED_SCHEMA = "agent-improv.repo-semantic-index.v3"
 EXPECTED_EXCHANGE_SCHEMA = "kier73.repository-exchange/0.3"
 EXPECTED_PEER_COUNT = 28
 EXPECTED_DIRECTED_EXCHANGES = 756
@@ -70,6 +71,11 @@ class RepoSemanticMemory:
             raise ValueError("semantic index omitted the capability receipt file digest")
         if not isinstance(source.get("capability_receipts_status"), str) or not source["capability_receipts_status"]:
             raise ValueError("semantic index omitted capability receipt status")
+        relation_count = source.get("capability_receipt_relation_count")
+        if type(relation_count) is not int or relation_count < 0:
+            raise ValueError("semantic index omitted a valid capability receipt relation count")
+        if not _is_sha256(source.get("capability_receipt_relations_sha256")):
+            raise ValueError("semantic index omitted the capability receipt relation file digest")
         external_roles = source.get("external_peer_roles")
         if not isinstance(external_roles, dict):
             raise ValueError("semantic index omitted external peer role provenance")
@@ -137,7 +143,7 @@ class RepoSemanticMemory:
                 raise ValueError("exchange candidate was promoted beyond lexical_candidate_only")
             if record["evidence_class"] in {
                 "lexical_candidate", "structural_candidate", "contract_candidate",
-                "capability_handoff_candidate",
+                "capability_handoff_candidate", "capability_receipt_relation",
             } and not record.get("exchange_digest"):
                 raise ValueError("candidate record omitted its exchange digest")
             if record["evidence_class"] == "verified_capability_receipt":
@@ -157,6 +163,56 @@ class RepoSemanticMemory:
                     "capability_release_url"
                 ].startswith("https://github.com/Kier73/Intelligent-Emulation/releases/tag/"):
                     raise ValueError("capability receipt record omitted its release URL")
+            if record["evidence_class"] == "capability_receipt_relation":
+                if record.get("kind") != "capability_receipt_relation":
+                    raise ValueError("capability receipt relation has an unexpected document kind")
+                allowed_statuses = {
+                    "receipt_identity_matches_candidate_runner_unattested",
+                    "historical_receipt_context_candidate_not_revision_or_operation_equivalent",
+                }
+                status = record.get("interpretation_status")
+                if status not in allowed_statuses or record.get("evidence_status") != status:
+                    raise ValueError("capability receipt relation was promoted beyond its identity boundary")
+                for field in (
+                    "relation_digest", "handoff_candidate_digest", "capability_receipt_sha256",
+                    "capability_receipt_relations_file_sha256", "exchange_digest",
+                ):
+                    if not _is_sha256(record.get(field)):
+                        raise ValueError(f"capability receipt relation omitted valid {field}")
+                for field in ("producer_commit", "candidate_pinned_ref"):
+                    value = record.get(field)
+                    if not isinstance(value, str) or re.fullmatch(r"[0-9a-f]{40}", value) is None:
+                        raise ValueError(f"capability receipt relation {field} is not a pinned revision")
+                receipt_operation = record.get("receipt_consumer_operation")
+                candidate_operation = record.get("candidate_target_operation")
+                if not isinstance(receipt_operation, str) or not receipt_operation:
+                    raise ValueError("capability receipt relation omitted its receipt consumer operation")
+                if not isinstance(candidate_operation, str) or not candidate_operation:
+                    raise ValueError("capability receipt relation omitted its candidate target operation")
+                if record.get("producer_commit_matches_candidate_pin") is not (
+                    record["producer_commit"] == record["candidate_pinned_ref"]
+                ):
+                    raise ValueError("capability receipt relation producer revision comparison is inconsistent")
+                if record.get("consumer_operation_matches_candidate") is not (
+                    receipt_operation == candidate_operation
+                ):
+                    raise ValueError("capability receipt relation operation comparison is inconsistent")
+                exact = record["producer_commit"] == record["candidate_pinned_ref"] and receipt_operation == candidate_operation
+                expected_status = (
+                    "receipt_identity_matches_candidate_runner_unattested"
+                    if exact else
+                    "historical_receipt_context_candidate_not_revision_or_operation_equivalent"
+                )
+                if status != expected_status:
+                    raise ValueError("capability receipt relation status disagrees with its identity comparisons")
+                tag = record.get("capability_release_tag")
+                if not isinstance(tag, str) or re.fullmatch(r"temp-anf-capability-[0-9a-f]{24}", tag) is None:
+                    raise ValueError("capability receipt relation release tag is invalid")
+                expected_url = f"https://github.com/Kier73/Intelligent-Emulation/releases/tag/{tag}"
+                if record.get("capability_release_url") != expected_url:
+                    raise ValueError("capability receipt relation release URL is invalid")
+                if record.get("receipt_heldout_passed") is not True or record.get("receipt_independent_execution") is not True:
+                    raise ValueError("capability receipt relation omitted successful declared checks")
         if not np.isfinite(vectors).all():
             raise ValueError("semantic index contains non-finite values")
         norms = np.linalg.norm(vectors, axis=1)

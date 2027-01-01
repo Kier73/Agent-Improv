@@ -54,7 +54,7 @@ The GitHub Actions workflow is:
 It selects the latest complete exchange epoch, checks the schema and top-level counts, then the builder performs full digest and relation validation. The CPU EmbeddingGemma 2 text tower embeds the resulting documents. The workflow is scheduled hourly after the In-Formation-Space exchange pulse.
 
 The artifact contains:
-- `manifest.json`: schema `agent-improv.repo-semantic-index.v2`, typed records, source roles, upstream/license/fork provenance, exchange summary digest, summary/observation/exchange file hashes, source and candidate counts, model/tokenizer provenance and vector digest;
+- `manifest.json`: schema `agent-improv.repo-semantic-index.v3`, typed records, source roles, upstream/license/fork provenance, exchange summary digest, summary/observation/exchange file hashes, source and candidate counts, model/tokenizer provenance and vector digest;
 - `vectors.f32le`: L2-normalized 768-dimensional embeddings;
 - `build-receipt.json`: schema `agent-improv.repo-semantic-index-build.v2`, execution details and a copy of the exact source receipt, including the capability-receipt index digest and count.
 
@@ -120,3 +120,25 @@ Python callers can load the index with `RepoSemanticMemory.load(path)` and call 
 ### Repeated source observations
 
 The builder preserves repeated source observations rather than silently collapsing them. When two records produce the same base identity, later occurrences receive deterministic collision-indexed document IDs, and the build receipt records `document_id_collision_count`. This distinguishes repeated extraction positions while retaining the original source path, artifact digest, content digest, and evidence status.
+
+## Receipt-to-handoff provenance queries
+
+The semantic index also consumes `capability_receipt_relations.json` when the selected exchange epoch provides it. These records join a verified historical receipt to a static handoff candidate by producer repository, consumer repository and schema ID, while preserving two separate comparisons:
+
+- producer commit versus the candidate's workflow pin;
+- receipt consumer operation versus the candidate's inferred target operation.
+
+A repository-pair/schema match is not an exact capability match. Relations with either mismatch are indexed as `historical_receipt_context_candidate_not_revision_or_operation_equivalent`; exact matches remain runner-unattested. The builder checks the relation digest, the referenced handoff digest, the enclosing directed exchange, the relation's agreement with the verified receipt index, and the explicit comparison flags before indexing.
+
+Query the revision/operation gaps with:
+
+```bash
+python scripts/query_repo_semantic_index.py \
+  --query "Find capability receipt relations where an earlier verified execution matches the repository pair and schema but not the current producer revision or consumer operation." \
+  --index-dir "$REPO_SEMANTIC_INDEX_DIR" \
+  --top-k 10 \
+  --evidence-class capability_receipt_relation \
+  --kind capability_receipt_relation
+```
+
+The workflow preserves the query output JSON alongside the index so subsequent repository workers can inspect and act on the same retrieval result without repeating the CPU embedding pass.

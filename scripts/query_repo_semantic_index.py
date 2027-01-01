@@ -28,6 +28,7 @@ def main() -> None:
     parser.add_argument("--query", required=True)
     parser.add_argument("--index-dir", default=os.environ.get("REPO_SEMANTIC_INDEX_DIR", "repo-semantic-index"))
     parser.add_argument("--top-k", type=int, default=5)
+    parser.add_argument("--output", type=Path, default=None, help="Optional path to preserve the query result JSON.")
     parser.add_argument(
         "--evidence-class",
         action="append",
@@ -77,7 +78,7 @@ def main() -> None:
         kinds=args.kind,
     )
     source = memory.manifest["source"]
-    print(json.dumps({
+    payload = {
         "query": args.query,
         "index_schema": memory.manifest["schema"],
         "index_document_count": memory.manifest["document_count"],
@@ -87,7 +88,12 @@ def main() -> None:
         "evidence_class_filter": args.evidence_class,
         "kind_filter": args.kind,
         "results": results,
-    }, sort_keys=True, indent=2, ensure_ascii=False, allow_nan=False))
+    }
+    rendered = json.dumps(payload, sort_keys=True, indent=2, ensure_ascii=False, allow_nan=False) + "\n"
+    if args.output is not None:
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        args.output.write_text(rendered, encoding="utf-8")
+    print(rendered, end="")
 
 
 if __name__ == "__main__":
