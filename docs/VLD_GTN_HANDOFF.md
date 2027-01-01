@@ -36,7 +36,17 @@ decision; the current workflow does not create a public release.
 
 ## Current verified VLD build
 
-The pinned build currently consumed by the handoff is:
+The handoff now discovers the newest successful run of
+`compile-github-model-pointer.yml` on VLD's `main` branch that still has an
+unexpired artifact named `github-model-pointer-gtn-{run_id}-{attempt}`. It
+skips expired artifacts and binds the receipt to both the selected workflow
+run's head SHA and the current main-branch model-pointer blob. An optional
+`source_run_id` workflow input selects one exact successful run instead of
+the newest available run.
+
+The following is the known verified baseline build that originally established
+the handoff contract; it is retained as historical evidence, not as a
+hardcoded download target:
 
 - Workflow run: [52221319248](https://github.com/Kier73/VLD-Genomic-Algebra/actions/runs/52221319248)
 - Actions artifact: `18020153751` (`github-model-pointer-gtn-52221319248-1`)
@@ -56,5 +66,13 @@ against the compiler receipt before writing its own receipt. The full source
 model SHA-256 remains explicitly unverified because only selected tensor
 ranges were ingested; do not describe this as a full-file integrity check.
 
-The Actions artifact expires on 2027-01-27. Its receipt contains a
-commit-pinned, query-free source locator and no temporary signed CDN URL.
+The historical baseline artifact expires on 2027-01-27. Dynamic selection
+will skip it after expiration and will fail closed if no successful run has an
+unexpired GTN artifact. Re-run the VLD compile workflow to publish a fresh
+artifact when required. Receipts contain a commit-pinned, query-free source
+locator and no temporary signed CDN URL.
+
+The handoff verifies the GTN artifact and its selected tensor seals, but the
+full source model SHA-256 remains explicitly unverified because only selected
+tensor ranges were ingested. This boundary is preserved in every generated
+receipt.
