@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import base64
 import hashlib
 import io
 import json
@@ -16,6 +17,7 @@ from scripts.fetch_vld_gtn_artifact import (
     audit_zero_float_receipt,
     download_artifact,
     discover_latest_vld_artifact,
+    fetch_current_main_pointer,
     verify_artifact_zip,
 )
 
@@ -223,6 +225,35 @@ class VLDGTNHandoffTests(unittest.TestCase):
                     current_main_pointer_blob_sha="b" * 40,
                 )
 
+
+
+    def test_fetch_current_pointer_decodes_git_blob_content(self) -> None:
+        class Response(io.BytesIO):
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *_args):
+                self.close()
+
+        pointer = {
+            "model": {"name": "google/embeddinggemma-2", "format": "safetensors", "scope": "text"},
+            "source": {
+                "revision": "d" * 40,
+                "url": "https://huggingface.co/google/embeddinggemma-2/resolve/" + "d" * 40 + "/model.safetensors",
+                "sha256": "e" * 64,
+            },
+        }
+        payload = {
+            "sha": "a" * 40,
+            "content": base64.b64encode(json.dumps(pointer).encode("utf-8")).decode("ascii"),
+        }
+        with patch(
+            "scripts.fetch_vld_gtn_artifact.urlopen",
+            return_value=Response(json.dumps(payload).encode("utf-8")),
+        ):
+            blob_sha, decoded = fetch_current_main_pointer()
+        self.assertEqual(blob_sha, "a" * 40)
+        self.assertEqual(decoded, pointer)
 
     def test_discovery_skips_expired_latest_artifact_and_uses_newest_available(self) -> None:
         class Response(io.BytesIO):
