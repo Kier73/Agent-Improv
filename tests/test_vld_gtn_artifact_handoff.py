@@ -37,7 +37,7 @@ class VLDGTNHandoffTests(unittest.TestCase):
                 "commit_sha": "c" * 40,
                 "git_blob_sha": "a" * 40,
                 "declared_model_sha256_status": "not_verified_partial_ingestion",
-                "model": {"name": "google/embeddinggemma-2", "scope": "text"},
+                "model": {"name": "google/embeddinggemma-2", "format": "safetensors", "scope": "text"},
                 "source": {
                     "revision": "d" * 40,
                     "sha256": "e" * 64,
@@ -46,7 +46,7 @@ class VLDGTNHandoffTests(unittest.TestCase):
             },
             "source": {"locator": "https://cdn.example.test/xet/object-id"},
             "source_resolution": {
-                "requested_locator": "https://huggingface.co/google/embeddinggemma-2/resolve/fixture-revision/model.safetensors",
+                "requested_locator": "https://huggingface.co/google/embeddinggemma-2/resolve/dddddddddddddddddddddddddddddddddddddddd/model.safetensors",
                 "final_locator": "https://cdn.example.test/xet/object-id",
                 "redirect_chain": [[302, "https://huggingface.co/google/embeddinggemma-2/resolve/fixture-revision/model.safetensors", "https://cdn.example.test/xet/object-id"]],
             },
@@ -161,14 +161,14 @@ class VLDGTNHandoffTests(unittest.TestCase):
                     root / "out",
                     expected_zip_sha256=tampered_zip_sha,
                     expected_gtn_sha256=gtn_sha,
-                    expected_pointer_blob_sha="fixture-blob",
-                    expected_model_revision="fixture-revision",
+                    expected_pointer_blob_sha="a" * 40,
+                    expected_model_revision="d" * 40,
                     expected_gtn_bytes=len(gtn),
                     expected_source_bytes=100,
                     expected_selected_bytes=50,
                     expected_total_tensors=2,
                     expected_total_params=16,
-                    current_main_pointer_blob_sha="fixture-blob",
+                    current_main_pointer_blob_sha="a" * 40,
                 )
 
     def test_rejects_current_main_pointer_drift(self) -> None:
