@@ -14,8 +14,40 @@ from pathlib import Path
 from typing import Any
 
 CAPABILITY_ENVELOPE_SCHEMA = "vl.capability-envelope.v1"
+CONTRACT_SCHEMA_DEFAULT = "vl.contract.v1"
 SOURCE_REPOSITORY = "Agent Improv"
 BASE_SOURCE_REVISION = "fa419ebb922f290f075e9c57256c4963a2f1dad2"
+MANIFEST_CREATED_AT = "2026-12-28T19:49:33Z"
+
+_JSON_SCHEMA_TO_FIELD_TYPE: dict[str, str] = {
+    "integer": "int",
+    "string": "str",
+    "boolean": "bool",
+    "array": "list",
+    "object": "dict",
+    "any": "any",
+}
+
+
+def _canonicalize_contract(contract: dict[str, Any], *, is_output: bool) -> dict[str, Any]:
+    """Attach canonical dual-conformant (TVL + IFS) typed contract metadata without dropping JSON-Schema."""
+    out = copy.deepcopy(contract)
+    out.setdefault("schema", CONTRACT_SCHEMA_DEFAULT)
+    out.setdefault("media_type", "application/json")
+    field_key = "provided_fields" if is_output else "required_fields"
+    inv_key = "guaranteed_invariants" if is_output else "required_invariants"
+    req_fields = list(out.get("required", []))
+    out.setdefault(field_key, req_fields)
+    props = out.get("properties") or {}
+    field_types: dict[str, str] = {}
+    for pname, pspec in props.items():
+        raw_t = pspec.get("type") if isinstance(pspec, dict) else "any"
+        field_types[pname] = _JSON_SCHEMA_TO_FIELD_TYPE.get(str(raw_t), "any")
+    for fname in out[field_key]:
+        field_types.setdefault(fname, "any")
+    out["field_types"] = dict(sorted(field_types.items()))
+    out.setdefault(inv_key, [])
+    return out
 
 
 def file_sha256(path: Path) -> str:
@@ -47,6 +79,8 @@ def compute_envelope_sha256(envelope: dict[str, Any]) -> str:
 
 def _seal(envelope: dict[str, Any], repo_root: Path) -> dict[str, Any]:
     out = copy.deepcopy(envelope)
+    out["input_contract"] = _canonicalize_contract(out["input_contract"], is_output=False)
+    out["output_contract"] = _canonicalize_contract(out["output_contract"], is_output=True)
     for art in out["executable_artifacts"]:
         art_path = (repo_root / art["path"]).resolve()
         if not art_path.is_file():
@@ -226,6 +260,7 @@ def build_capability_envelopes(
             "status": "verified",
             "passed": True,
             "failed_count": 0,
+            "protocol": "Zero-Float Q16.16 Teacher-Free GTNP1 + HTTP-206 Rollback Audit",
             "suite": "tests/test_teacher_free_gtn_polyploid.py",
             "zero_float_ast_audited": True,
             "zero_bf16_verified": True,
@@ -249,6 +284,7 @@ def build_capability_envelopes(
         },
         "provenance": {
             "author": "Agent Improv",
+            "created_at": MANIFEST_CREATED_AT,
             "producer": "teacher_free_gtn.capability_export",
             "source_repository": SOURCE_REPOSITORY,
             "source_revision": source_revision,
@@ -440,6 +476,7 @@ def build_capability_envelopes(
             "status": "verified",
             "passed": True,
             "failed_count": 0,
+            "protocol": "Zero-Float Q16.16 Polyploid Gate-2a MGS2 + HTTP-206 Rollback Audit",
             "suite": "tests/test_teacher_free_gtn_polyploid.py",
             "zero_float_ast_audited": True,
             "zero_bf16_verified": True,
@@ -463,6 +500,7 @@ def build_capability_envelopes(
         },
         "provenance": {
             "author": "Agent Improv",
+            "created_at": MANIFEST_CREATED_AT,
             "producer": "teacher_free_gtn.capability_export",
             "source_repository": SOURCE_REPOSITORY,
             "source_revision": source_revision,
