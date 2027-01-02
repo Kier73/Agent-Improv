@@ -41,6 +41,13 @@
   "identity": "agent-improv.gtn.polyploid-zero-forgetting",
   "input_contract": {
     "additional_properties": false,
+    "field_types": {
+      "k_con": "int",
+      "k_cone": "int",
+      "max_overlap_ppm": "int",
+      "max_patch_bytes": "int",
+      "n_steps": "int"
+    },
     "media_type": "application/json",
     "properties": {
       "k_con": {
@@ -71,6 +78,7 @@
     },
     "required": [],
     "required_fields": [],
+    "required_invariants": [],
     "schema": "vl.contract.v1",
     "type": "object"
   },
@@ -160,6 +168,32 @@
   ],
   "output_contract": {
     "additional_properties": false,
+    "field_types": {
+      "acquisition_ratio_ppm": "int",
+      "adversarial_rollback_verified": "bool",
+      "baseline_a_mrr_ppm": "int",
+      "baseline_b_mrr_ppm": "int",
+      "bit_exact_parity_verified": "bool",
+      "bytes_fetched": "int",
+      "composed_patch_bytes": "int",
+      "composed_patch_sha256": "str",
+      "full_get_requests": "int",
+      "naive_ab_a_mrr_ppm": "int",
+      "naive_forgetting_on_a_ppm": "int",
+      "naive_gate2a_max_cos_ppm": "int",
+      "naive_sheaf_h1_refused": "bool",
+      "orth_forgetting_on_a_ppm": "int",
+      "orth_gate2a_max_cos_ppm": "int",
+      "polyploid_ab_a_mrr_ppm": "int",
+      "polyploid_ab_b_mrr_ppm": "int",
+      "pool_ab_baseline_mrr_ppm": "int",
+      "pool_ab_polyploid_mrr_ppm": "int",
+      "skill_a_mrr_ppm": "int",
+      "total_model_bytes": "int",
+      "zero_bf16_verified": "bool",
+      "zero_float_verified": "bool"
+    },
+    "guaranteed_invariants": [],
     "media_type": "application/json",
     "properties": {
       "acquisition_ratio_ppm": {
@@ -264,6 +298,31 @@
         "type": "boolean"
       }
     },
+    "provided_fields": [
+      "zero_float_verified",
+      "zero_bf16_verified",
+      "bytes_fetched",
+      "total_model_bytes",
+      "acquisition_ratio_ppm",
+      "full_get_requests",
+      "composed_patch_bytes",
+      "composed_patch_sha256",
+      "baseline_a_mrr_ppm",
+      "skill_a_mrr_ppm",
+      "naive_ab_a_mrr_ppm",
+      "polyploid_ab_a_mrr_ppm",
+      "baseline_b_mrr_ppm",
+      "polyploid_ab_b_mrr_ppm",
+      "pool_ab_baseline_mrr_ppm",
+      "pool_ab_polyploid_mrr_ppm",
+      "naive_forgetting_on_a_ppm",
+      "orth_forgetting_on_a_ppm",
+      "naive_gate2a_max_cos_ppm",
+      "orth_gate2a_max_cos_ppm",
+      "naive_sheaf_h1_refused",
+      "adversarial_rollback_verified",
+      "bit_exact_parity_verified"
+    ],
     "required": [
       "zero_float_verified",
       "zero_bf16_verified",
@@ -294,8 +353,9 @@
   },
   "provenance": {
     "author": "Agent Improv",
+    "created_at": "2026-12-28T19:49:33Z",
     "digest_algorithm": "sha256",
-    "envelope_sha256": "74892d9f7ed22f51a692f87ed955f8d29e8ec02ee64f7d6de25c75cac2d60c3c",
+    "envelope_sha256": "ae88a4874cd3a75402fcd1094d3400c874079f040e0e3cfc99623d7aea12052c",
     "producer": "teacher_free_gtn.capability_export",
     "source_repository": "Agent Improv",
     "source_revision": "fa419ebb922f290f075e9c57256c4963a2f1dad2"
@@ -316,6 +376,7 @@
     "failed_count": 0,
     "gate2a_sheaf_h1_verified": true,
     "passed": true,
+    "protocol": "Zero-Float Q16.16 Polyploid Gate-2a MGS2 + HTTP-206 Rollback Audit",
     "status": "verified",
     "suite": "tests/test_teacher_free_gtn_polyploid.py",
     "zero_bf16_verified": true,

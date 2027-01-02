@@ -41,6 +41,13 @@
   "identity": "agent-improv.gtn.teacher-free-self-improve",
   "input_contract": {
     "additional_properties": false,
+    "field_types": {
+      "domain": "str",
+      "k_con": "int",
+      "k_cone": "int",
+      "max_patch_bytes": "int",
+      "n_steps": "int"
+    },
     "media_type": "application/json",
     "properties": {
       "domain": {
@@ -77,6 +84,7 @@
     "required_fields": [
       "domain"
     ],
+    "required_invariants": [],
     "schema": "vl.contract.v1",
     "type": "object"
   },
@@ -158,6 +166,24 @@
   ],
   "output_contract": {
     "additional_properties": false,
+    "field_types": {
+      "acquisition_ratio_ppm": "int",
+      "adversarial_rollback_verified": "bool",
+      "baseline_mrr_ppm": "int",
+      "bit_exact_parity_verified": "bool",
+      "bytes_fetched": "int",
+      "domain": "str",
+      "full_get_requests": "int",
+      "improved_mrr_ppm": "int",
+      "mrr_gain_ppm": "int",
+      "patch_bytes": "int",
+      "patch_sha256": "str",
+      "target_locus_sha256": "str",
+      "total_model_bytes": "int",
+      "zero_bf16_verified": "bool",
+      "zero_float_verified": "bool"
+    },
+    "guaranteed_invariants": [],
     "media_type": "application/json",
     "properties": {
       "acquisition_ratio_ppm": {
@@ -221,6 +247,23 @@
         "type": "boolean"
       }
     },
+    "provided_fields": [
+      "zero_float_verified",
+      "zero_bf16_verified",
+      "domain",
+      "bytes_fetched",
+      "total_model_bytes",
+      "acquisition_ratio_ppm",
+      "full_get_requests",
+      "patch_bytes",
+      "patch_sha256",
+      "target_locus_sha256",
+      "baseline_mrr_ppm",
+      "improved_mrr_ppm",
+      "mrr_gain_ppm",
+      "adversarial_rollback_verified",
+      "bit_exact_parity_verified"
+    ],
     "required": [
       "zero_float_verified",
       "zero_bf16_verified",
@@ -243,8 +286,9 @@
   },
   "provenance": {
     "author": "Agent Improv",
+    "created_at": "2026-12-28T19:49:33Z",
     "digest_algorithm": "sha256",
-    "envelope_sha256": "e2b47a09efe0142e1601f00e93aa395d40382a2da5453f1eb3ec91b450a140c9",
+    "envelope_sha256": "8da4f557c6793715c65b2f46dee588a70893f4fb690421c604813cdd346192ac",
     "producer": "teacher_free_gtn.capability_export",
     "source_repository": "Agent Improv",
     "source_revision": "fa419ebb922f290f075e9c57256c4963a2f1dad2"
@@ -264,6 +308,7 @@
   "verification_evidence": {
     "failed_count": 0,
     "passed": true,
+    "protocol": "Zero-Float Q16.16 Teacher-Free GTNP1 + HTTP-206 Rollback Audit",
     "seal_format": "GTNP1-SL2-Val5-SHA256",
     "status": "verified",
     "suite": "tests/test_teacher_free_gtn_polyploid.py",
